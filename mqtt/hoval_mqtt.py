@@ -20,10 +20,10 @@ REGMAP = {r["reg"]: r for r in json.load(open("/home/admin/hoval-bridge/register
 
 # ---------- Enum-Texte ----------
 HK_STATUS = {0:"Abgeschaltet",1:"Heizen Normal",2:"Heizen Komfort",3:"Heizen Spar",4:"Frostschutz",
-             7:"Ferien",8:"Party",9:"Kuehlen Normal",10:"Kuehlen Komfort",11:"Kuehlen Spar",
+             5:"Zwangsabnahme",6:"Zwangsdrosselung",7:"Ferien",8:"Party",9:"Kuehlen Normal",10:"Kuehlen Komfort",11:"Kuehlen Spar",
              12:"Stoerung",13:"Handbetrieb",14:"Schutz Kuehlen",22:"Kuehlen extern",23:"Heizen extern",
              26:"SmartGrid Vorzug"}
-DHW_STATUS = {0:"Aus",1:"Laden Normal",2:"Laden Komfort",5:"Stoerung",6:"Zapfung",8:"Laden reduziert",
+DHW_STATUS = {0:"Aus",1:"Laden Normal",2:"Laden Komfort",3:"Zwangsdrosselung",4:"Zwangsladung",5:"Stoerung",6:"Zapfung",8:"Laden reduziert",
               12:"SmartGrid Vorzug",13:"SmartGrid Zwang"}
 SG_STATUS = {0:"Normal",1:"Vorzugbetrieb",2:"Gesperrt",3:"Abnahmezwang",255:"inaktiv"}
 WEZ_STATUS = {0:"Aus",1:"Heizen",2:"Kuehlen",4:"Warmwasser",16:"Wiedereinschaltsperre",17:"Verriegelung (Stoerung)",

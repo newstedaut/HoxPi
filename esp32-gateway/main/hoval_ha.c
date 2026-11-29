@@ -14,11 +14,11 @@
 /* ---------- Enum-Texte (1:1 hoval_mqtt.py) ---------- */
 static const ha_enum_t HK_STATUS[] = {
     {0,"Abgeschaltet"},{1,"Heizen Normal"},{2,"Heizen Komfort"},{3,"Heizen Spar"},{4,"Frostschutz"},
-    {7,"Ferien"},{8,"Party"},{9,"Kuehlen Normal"},{10,"Kuehlen Komfort"},{11,"Kuehlen Spar"},
+    {5,"Zwangsabnahme"},{6,"Zwangsdrosselung"},{7,"Ferien"},{8,"Party"},{9,"Kuehlen Normal"},{10,"Kuehlen Komfort"},{11,"Kuehlen Spar"},
     {12,"Stoerung"},{13,"Handbetrieb"},{14,"Schutz Kuehlen"},{22,"Kuehlen extern"},{23,"Heizen extern"},
     {26,"SmartGrid Vorzug"} };
 static const ha_enum_t DHW_STATUS[] = {
-    {0,"Aus"},{1,"Laden Normal"},{2,"Laden Komfort"},{5,"Stoerung"},{6,"Zapfung"},{8,"Laden reduziert"},
+    {0,"Aus"},{1,"Laden Normal"},{2,"Laden Komfort"},{3,"Zwangsdrosselung"},{4,"Zwangsladung"},{5,"Stoerung"},{6,"Zapfung"},{8,"Laden reduziert"},
     {12,"SmartGrid Vorzug"},{13,"SmartGrid Zwang"} };
 static const ha_enum_t SG_STATUS[]  = { {0,"Normal"},{1,"Vorzugbetrieb"},{2,"Gesperrt"},{3,"Abnahmezwang"},{255,"inaktiv"} };
 static const ha_enum_t WEZ_STATUS[] = {

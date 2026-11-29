@@ -166,10 +166,11 @@ def _whitelist():
         return set()
 
 ST_HC = {0: "Abgeschaltet", 1: "Heizen normal", 2: "Heizen Komfort", 3: "Heizen Eco",
-         4: "Frostschutz", 6: "Zwangsdrosselung (WW-Vorrang)", 7: "Ferien", 8: "Party", 9: "Kühlen normal", 10: "Kühlen Komfort",
+         4: "Frostschutz", 5: "Zwangsabnahme", 6: "Zwangsdrosselung (WW-Vorrang)", 7: "Ferien", 8: "Party", 9: "Kühlen normal", 10: "Kühlen Komfort",
          11: "Kühlen Eco", 12: "STÖRUNG", 13: "Handbetrieb", 14: "Schutz-Kühlbetrieb",
          22: "Kühlen extern/konstant", 23: "Heizen extern/konstant", 26: "SmartGrid-Vorzug"}
-ST_DHW = {0: "Aus", 1: "Laden normal", 2: "Laden Komfort", 5: "STÖRUNG", 6: "Zapfung",
+ST_DHW = {0: "Aus", 1: "Laden normal", 2: "Laden Komfort", 3: "Zwangsdrosselung", 4: "Zwangsladung",
+          5: "STÖRUNG", 6: "Zapfung",
           8: "Laden reduziert", 12: "SmartGrid-Vorzug", 13: "SmartGrid-Zwang"}
 ST_HP = {0: "Aus", 1: "Heizen", 2: "Aktiv-Kühlen", 3: "Sperre", 4: "Warmwasser-Laden",
          5: "Frostschutz", 8: "Abtauen", 9: "Passiv-Kühlen", 11: "HOCHDRUCK-STÖRUNG",

@@ -32,7 +32,7 @@ def curlang():
 ST_HC  = {0:"Aus",1:"Heizen normal",2:"Heizen Komfort",3:"Heizen Eco",4:"Frostschutz",
           5:"Zwangsabnahme",6:"Zwangsreduktion",7:"Ferien",8:"Party",9:"Kühlen normal",
           12:"Störung",13:"Handbetrieb",22:"Kühlen extern",23:"Heizen extern",26:"SmartGrid"}
-ST_DHW = {0:"Aus",1:"Laden normal",2:"Laden Komfort",5:"Störung",6:"Zapfung",
+ST_DHW = {0:"Aus",1:"Laden normal",2:"Laden Komfort",3:"Zwangsdrosselung",4:"Zwangsladung",5:"Störung",6:"Zapfung",
           8:"Laden reduziert",12:"SmartGrid",13:"SmartGrid Zwang"}
 ST_HP  = {0:"Aus",1:"Heizen",2:"Aktiv-Kühlen",3:"Sperre",4:"WW-Laden",5:"Frostschutz",
           6:"WEZ-Temp zu tief",7:"VL zu hoch",8:"Abtauen",9:"Passiv-Kühlen",
@@ -41,7 +41,7 @@ ST_HP  = {0:"Aus",1:"Heizen",2:"Aktiv-Kühlen",3:"Sperre",4:"WW-Laden",5:"Frosts
 ST_HC_EN  = {0:"Off",1:"Heating normal",2:"Heating comfort",3:"Heating eco",4:"Frost protection",
           5:"Forced offtake",6:"Forced reduction",7:"Holiday",8:"Party",9:"Cooling normal",
           12:"Fault",13:"Manual mode",22:"Cooling external",23:"Heating external",26:"SmartGrid"}
-ST_DHW_EN = {0:"Off",1:"Charging normal",2:"Charging comfort",5:"Fault",6:"Tapping",
+ST_DHW_EN = {0:"Off",1:"Charging normal",2:"Charging comfort",3:"Forced reduction",4:"Forced charging",5:"Fault",6:"Tapping",
           8:"Charging reduced",12:"SmartGrid",13:"SmartGrid forced"}
 ST_HP_EN  = {0:"Off",1:"Heating",2:"Active cooling",3:"Blocked",4:"DHW charging",5:"Frost protection",
           6:"Generator temp. too low",7:"Flow too high",8:"Defrosting",9:"Passive cooling",
