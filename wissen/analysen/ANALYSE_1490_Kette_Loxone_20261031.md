@@ -1,6 +1,6 @@
 # F54 Rest: Welcher Loxone-Ausgang schreibt Reg 1490? (Orchestrator 31.10.2026 11:00)
 
-Quelle: `[lokaler Pfad]` (neuester Projektstand, 25.10.2026 11:05), nur gelesen.
+Quelle: `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261025_1340.Loxone` (neuester Projektstand, 25.10.2026 11:05), nur gelesen.
 
 ## Kette (Projektdatei, sicher)
 | Schritt | Baustein (Zeile) | UUID Ausgang/Eingang | Rolle |
@@ -18,6 +18,6 @@ Quelle: `[lokaler Pfad]` (neuester Projektstand, 25.10.2026 11:05), nur gelesen.
 - **offen (Loop, nachts, nur lesen):** warum OutHeat1 nachts 0 wird - demandHeat/Bedarf je Raum gegen Schwelle (Modus 2, 30 %).
 
 ## Was bringt uns das
-Der Pausen-Ausloeser ist eindeutig ein einzelner Loxone-Ausgang. Fuer den Zwilling reicht ein Signal: OutHeat1 (bzw. 1490 > 0). Ein Hebel waere nur die Klimacontroller-Schwelle/der Modus - Entscheidung der Betreiber, nichts geaendert.
+Der Pausen-Ausloeser ist eindeutig ein einzelner Loxone-Ausgang. Fuer den Zwilling reicht ein Signal: OutHeat1 (bzw. 1490 > 0). Ein Hebel waere nur die Klimacontroller-Schwelle/der Modus - Entscheidung Betreiber, nichts geaendert.
 
 Loxone-Doku: Klimacontroller https://www.loxone.com/dede/kb/klimacontroller/ · Analog-Multiplexer https://www.loxone.com/dede/kb/analogmultiplexer/ · Formel https://www.loxone.com/dede/kb/formel/ · Mischerregler (Heatmixer) https://www.loxone.com/dede/kb/mischerregler/

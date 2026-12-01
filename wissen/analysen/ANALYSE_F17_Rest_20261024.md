@@ -1,6 +1,6 @@
 # F17-Rest: #12, Abendanforderungen mit 30,0 °C, Herkunft der 30,0-°C-Sollwerte, neue Starts (24.10.2026)
 Analyse-Agent 24.10.2026, 15:00 bis 15:20. Strikt nur lesend: kein Schreiben an Anlage, CAN, X26, X4 oder Kälteregler, keine Bus-Probes, kein Dienst neu gestartet, nichts gelöscht. Katalogfrage F17.
-Vorlauf: `[lokaler Pfad]` (Modell A, 49/54 Segmente).
+Vorlauf: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F17_Ausnahmen_20261024.md` (Modell A, 49/54 Segmente).
 
 ## Frage
 Das Modell A erklärt #4 und #25. Offen waren noch:
@@ -20,10 +20,10 @@ Das Modell A erklärt #4 und #25. Offen waren noch:
 5. **Regelstand:** Mit Modell A+VL passen **30 von 31 Heizstarts** (16.10. bis 24.10. 14:55) und **61 von 62 Segmenten**. Einziger Ausreißer ist #12.
 
 ## Datenbasis (alles nur gelesen)
-- **X26-Ereignisliste 16. bis 23.10.:** `[lokaler Pfad]` aus der Vorarbeit.
-- **X26 am 24.10. (neu):** Quelle am Pi `/home/<user>/rs485_sniff/log/rs485_2026-10-24.log` (laufende Datei, 93 MB, Stand 14:56). Ausgewertet mit dem vorhandenen Parser `/home/<user>/rs485_sniff/rs485_9600parse.py`, nur CRC-gültige Rahmen. Ergebnis lokal: `[lokaler Pfad]`. Ein zweiter Lauf bis 15:04 liegt am Pi unter `/tmp/or_f17r_ev24b.txt`. Danach kam nur noch WW (15:00:58, M0 = M1 = 112), kein Heizstart.
-- **Volllogger am Pi**, 5 min, Rohwerte ×10: `/home/<user>/hoxpi_fulllog/2026-10-16.csv.gz` … `2026-10-24.csv`, Register 1490, 1520, 1501, 1510. Auszug lokal: `[lokaler Pfad]`.
-- **Log der Bridge (neu als Quelle):** `journalctl -u hoval-bridge`, Zeilen `SET reg 1490 … <- N (raw)` mit Millisekunden. Das Journal reicht nur zurück bis **23.10. 19:47:10**. Auszug lokal: `[lokaler Pfad]` (303 Schreibvorgänge).
+- **X26-Ereignisliste 16. bis 23.10.:** `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17x_20261024_1100_ev3.txt` aus der Vorarbeit.
+- **X26 am 24.10. (neu):** Quelle am Pi `/home/<user>/rs485_sniff/log/rs485_2026-10-24.log` (laufende Datei, 93 MB, Stand 14:56). Ausgewertet mit dem vorhandenen Parser `/home/<user>/rs485_sniff/rs485_9600parse.py`, nur CRC-gültige Rahmen. Ergebnis lokal: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17r_20261024_1500_ev24.txt`. Ein zweiter Lauf bis 15:04 liegt am Pi unter `/tmp/or_f17r_ev24b.txt`. Danach kam nur noch WW (15:00:58, M0 = M1 = 112), kein Heizstart.
+- **Volllogger am Pi**, 5 min, Rohwerte ×10: `/home/<user>/hoxpi_fulllog/2026-10-16.csv.gz` … `2026-10-24.csv`, Register 1490, 1520, 1501, 1510. Auszug lokal: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17r_20261024_1500_vl.out`.
+- **Log der Bridge (neu als Quelle):** `journalctl -u hoval-bridge`, Zeilen `SET reg 1490 … <- N (raw)` mit Millisekunden. Das Journal reicht nur zurück bis **23.10. 19:47:10**. Auszug lokal: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17r_20261024_1500_set1490.txt` (303 Schreibvorgänge).
 - **Definitionen** wie in der Vorarbeit:
   - S = M0 · 0,5 °C,
   - RL = (B29 − 21)/2, VL = (B17 − 21)/2,
@@ -166,22 +166,22 @@ Neu ist vor allem: Die vier Fälle **ohne** Start sind jetzt erklärt. Damit sag
 ## Offene Reste
 1. **#12 (Δ −2,8 min):** Am wahrscheinlichsten ist ein Auflösungs-Grenzfall bei RL (B29 in 0,5-K-Stufen). Klären lässt sich das nur mit einem feiner aufgelösten RL-Wert aus dem Kälteregler (Werteblöcke Obj 0x50–0x5F im X26, noch nicht dekodiert) oder durch Lesen des Codes.
 2. **Wo genau die VL-Schwelle liegt** (S − 1,0 … S + 0,5), und ob der Kälteregler B17 oder einen anderen Vorlauffühler nimmt. Eingrenzen lässt sich das nur mit weiteren Anforderungen, bei denen VL0 nahe an S liegt.
-3. **Ursache des 15-°C-Zwischenwerts** in Loxone. Prüfbar mit der Projektdatei `[lokaler Pfad]` (Klimacontroller HC1 / Heatmixer2 / AnalogMultiplexer „Sollwert Heizen 1490“), nur lesen.
+3. **Ursache des 15-°C-Zwischenwerts** in Loxone. Prüfbar mit der Projektdatei `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261023_1929.Loxone` (Klimacontroller HC1 / Heatmixer2 / AnalogMultiplexer „Sollwert Heizen 1490“), nur lesen.
 4. Für die Fälle vor dem 23.10. 19:47 fehlt ein Beleg, dass die Spitzen von Loxone kamen (Journal zu kurz).
 5. `FRAGENKATALOG.md` ist laut Auftrag nicht geändert.
 
 ## Rohbelege zum Gegenprüfen
-- **Abendfall ohne Freigabe**, `[lokaler Pfad]` (TAG 16):
+- **Abendfall ohne Freigabe**, `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17x_20261024_1100_ev3.txt` (TAG 16):
   - Zeile 2505: `20:02:33 M0 0 60`. Dabei gilt B17 = 85 (VL 32,0 > S 30,0) und B29 = 73 (RL 26,0).
   - Zeile 2506: `20:02:38 B17 85 84`
   - Zeile 2522: `20:02:57 B29 78 79` (RL 28,5 → 29,0, ab hier dauerhaft über der Schwelle)
   - Bis zum Tagesende kommt kein `B22 0 …`.
   - Volllogger dazu: `2026-10-16 20:05:02 240 300 23 227` (1490 [Nummer]).
-- **Gegenstück mit gleichem S, sofort freigegeben**, `[lokaler Pfad]`:
+- **Gegenstück mit gleichem S, sofort freigegeben**, `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17r_20261024_1500_ev24.txt`:
   - Zeile 314: `05:26:28 M0 0 60` (RL 25,5, VL 26,0 < 30,0)
   - Zeile 315: `05:26:29 B22 0 60`
   - Zeile 325: `05:26:44 M0 60 68`
-- **Loxone-Zwischenwert**, `[lokaler Pfad]`:
+- **Loxone-Zwischenwert**, `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17r_20261024_1500_set1490.txt`:
   - Zeile 137: `2026-10-24 05:26:03.545 151`
   - Zeile 138: `2026-10-24 05:26:13.374 313`
   - Zeile 267: `2026-10-24 13:30:14.222 153`
@@ -192,7 +192,7 @@ Neu ist vor allem: Die vier Fälle **ohne** Start sind jetzt erklärt. Damit sag
   - `11:23:47 B33 4 0`, `11:28:49 B29 86 85`, `11:43:28 B22 0 67`
 
 ## Verwendete Skripte (alle nur lesend)
-Alle Skripte liegen unter `[lokaler Pfad]`:
+Alle Skripte liegen unter `C:\Users\user\Claude\Projects\Heizung\Emulation\`:
 - `or_f17r_20261024_1500_a.py`: Fensterausgabe mit X26-Ereignissen samt RL/VL-Kontext (ev3 + ev24).
 - `or_f17r_20261024_1500_b.py`: Tabelle je Anforderung (RL0, VL0, Freigabe, Bedingungssekunden). Ausgaben `_b.out` (16.–23.10.) und `_b24.out` (24.10.).
 - `or_f17r_20261024_1500_mk.py` erzeugt `or_f17r_20261024_1500_c.py`: Timersimulation abgeleitet von `or_f17x_20261024_1100_h.py`, plus Fühler RLVL (RL ≤ S − dK und VL ≤ S − dK2) und mehrere ev-Dateien. Ausgabe `_c24.out`.

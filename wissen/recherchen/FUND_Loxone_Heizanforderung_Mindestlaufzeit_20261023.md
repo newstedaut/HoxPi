@@ -1,6 +1,6 @@
 # FUND Loxone Heizanforderung Mindestlaufzeit (23.10.2026)
 Orchestrator-Rechercheagent 23.10.2026 ~11:00, nur öffentliche Seiten. Prüfvermerk Claude: EN-KB https://www.loxone.com/enen/kb/climate-controller/ per WebFetch selbst gelesen – MinHr (min, Default 0), Sot (%, Default 30), MaxTp (%, Default 0 = aus) und 3-min-Sperre nach Abschalten wortgleich ✓. DE-Seite /dede/kb/klima-controller/ lieferte beim Gegenlesen nur „vorübergehend nicht verfügbar“. Forenzitate ungeprüft.
-**Wichtig (Projektdatei, Orchestrator):** Bei der Betreiber steht MinHr am Klimacontroller HC1 schon seit 08./11.10. auf 40 min – siehe `HoxPi-Doku\ANALYSE_Loxone_MinHr40_Startverzug_20261023.md`.
+**Wichtig (Projektdatei, Orchestrator):** Bei Betreiber steht MinHr am Klimacontroller HC1 schon seit 08./11.10. auf 40 min – siehe `HoxPi-Doku\ANALYSE_Loxone_MinHr40_Startverzug_20261023.md`.
 
 ## Belegt
 **Klimacontroller / „Heiz- und Kühlsteuerung“** (https://www.loxone.com/dede/kb/klima-controller/, EN https://www.loxone.com/enen/kb/climate-controller/)

@@ -47,7 +47,7 @@ Weitere Belege:
 - 1510 schadet bei 03-007 = 0 nach heutigem Stand nicht, ist aber als Führungsgröße ungeeignet (Nachtknick, Fühlerort). Vor jedem Umstellen auf 03-032 = 1 zuerst den Fühlerort/Schreiber klären.
 - Alternative zu Loxone-Kurve: 03-032 = 1 mit 03-007 = 0 wäre faktisch reine Witterungsführung (= 0); das wäre ein eigener Versuch, nicht Teil dieser Frage.
 
-## Was der Betreiber am Bedienteil ablesen soll (nur lesen)
+## Was Betreiber am Bedienteil ablesen soll (nur lesen)
 Pfad wie `Hoval_Parameter_Fachmann.md`: Service → TTE-WEZ → Heizkreis 1 → Parameter / Konfiguration. 2-3 s warten, bis Werte geladen sind.
 1. 03-007 Raumtemperatur Kompensation (erwartet 0,0) – Bestätigung.
 2. 03-032 Regelstrategie (erwartet 3).

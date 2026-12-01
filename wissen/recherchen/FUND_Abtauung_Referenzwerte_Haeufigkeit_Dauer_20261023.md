@@ -1,6 +1,6 @@
 # FUND: Abtauung – Referenzwerte Häufigkeit, Dauer, Energie, Signatur (23.10.2026)
 
-Anlage: Hoval UltraSource B comfort C17 (L/W-Split-Inverter, R410A, Abtauung vermutlich Kreislaufumkehr), Alpenort (~rund 1000 m) ~rund 1000 m.
+Anlage: Hoval UltraSource B comfort C17 (L/W-Split-Inverter, R410A, Abtauung vermutlich Kreislaufumkehr), Alpenort ~rund 1000 m.
 Zweck: Referenz für die sekundengenaue Abtau-Messung im Winter 2026/27 (Lüfter-Merker X4, Verdichter, VL/RL).
 Hinweis: Hoval-eigene Abtau-Kennwerte sind öffentlich nicht gefunden. Alle Werte unten sind fremde oder allgemeine Referenzen.
 

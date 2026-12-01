@@ -13,10 +13,10 @@
 Katalogfrage F68: Arbeitszahl (AZ) je WW-Ladung gegen Starttemperatur WW oben (Reg 1500), Uhrzeit, Außentemperatur (Reg 1477) und Ladedauer. Welche Ladungen sind teuer (AZ < 2,8)? Bringt Zusammenlegen (weniger, größere Ladungen; je Ladung Fixanteil Q0 ≈ 1,3–2,2 kWh_th für Wärmetauscher/Leitungen) mehr als Verschieben der Morgenladung (04:30–07:30, Soll 52 °C) auf den Nachmittag (13:00–16:00)?
 
 ## 2. Datenquelle (nur gelesen)
-- Volllogger-Kopien: `[lokaler Pfad]` … `2026-10-22.csv.gz`, `[lokaler Pfad]` … `2026-11-02.csv` (9.252 Zeilen, 5-min-Raster, 2026-10-01 00:00:02 bis 2026-11-02 01:55:01). Spalten: 1500 (WW oben ×10), 27483 (WW unten ×10), 1477 (AT ×10), 1539 (WEZ-Betriebsart, 4 = WW-Ladung), 25611 (P_el ×100 kW), 27489 (Wärmezähler WW, kWh), 25614 (elektr. Energiezähler, kWh), 1497 (WW-Soll ×10).
-- 1-min-Reihe während WW-Ladung: `[lokaler Pfad]` (Spalten `25611_pel` in kW, `27489_q_ww`, `25614_e_el`).
-- Vorarbeit (nur Köpfe gelesen): `[lokaler Pfad]` (111 WW-Läufe im selben Zeitraum, deckt sich mit meinen 111 Blöcken), `[lokaler Pfad]` (C = 0,47 kWh/K, Q0 ≈ 1,3 kWh, Ruheverlust).
-- Skript: `[lokaler Pfad]` (Aufruf ohne Argument = Auswertung; mit Ladungsnummern, z. B. `11 57 62`, = Rohzeilen-Stichprobe). Kein Bus-, HoxPi- oder Loxone-Zugriff, nichts geschrieben außer Skript und dieser Datei.
+- Volllogger-Kopien: `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-01.csv.gz` … `2026-10-22.csv.gz`, `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-23.csv` … `2026-11-02.csv` (9.252 Zeilen, 5-min-Raster, 2026-10-01 00:00:02 bis 2026-11-02 01:55:01). Spalten: 1500 (WW oben ×10), 27483 (WW unten ×10), 1477 (AT ×10), 1539 (WEZ-Betriebsart, 4 = WW-Ladung), 25611 (P_el ×100 kW), 27489 (Wärmezähler WW, kWh), 25614 (elektr. Energiezähler, kWh), 1497 (WW-Soll ×10).
+- 1-min-Reihe während WW-Ladung: `C:\Users\user\Claude\data\ww_abnahme.csv` (Spalten `25611_pel` in kW, `27489_q_ww`, `25614_e_el`).
+- Vorarbeit (nur Köpfe gelesen): `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ARGON_WW_Kapazitaet_Nov2026.md` (111 WW-Läufe im selben Zeitraum, deckt sich mit meinen 111 Blöcken), `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_WW_Volumen_verbindlich_20261023.md` (C = 0,47 kWh/K, Q0 ≈ 1,3 kWh, Ruheverlust).
+- Skript: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\cc_or_f68_20261102.py` (Aufruf ohne Argument = Auswertung; mit Ladungsnummern, z. B. `11 57 62`, = Rohzeilen-Stichprobe). Kein Bus-, HoxPi- oder Loxone-Zugriff, nichts geschrieben außer Skript und dieser Datei.
 
 ## 3. Methode
 - **Ladung** = zusammenhängende 5-min-Zeilen mit 1539 = 4 (Lücke > 10 min trennt). Beginn/Ende = erste/letzte Zeile mit 1539 = 4, Dauer = Ende − Beginn + 5 min. **[sicher]**
@@ -218,12 +218,12 @@ Basis (Monat × 7/32): **23,8 Ladungen/Woche, 154 kWh_th, 49,7 kWh_el** für WW.
 
 - **Zusammenlegen bringt wahrscheinlich mehr als Verschieben**, solange es über späteres Nachladen geschieht, nicht über ein höheres Soll. **[wahrscheinlich]** für die Richtung, **[Vermutung]** für die Höhe.
 - Beides schließt sich nicht aus: Fällt die Morgenladung weg und wird am Nachmittag in eine ohnehin fällige Ladung mitgenommen, addieren sich AT-Gewinn und ein eingesparter Fixanteil.
-- **Vorschlag für der Betreiber:** Ob WW oben morgens tiefer als heute (Start-1500 morgens im Mittel 46,9 °C) für euch reicht, kannst nur du entscheiden. Wenn ja, wäre eine Testwoche mit weniger Ladungen die sauberste Messung; dieselbe Auswertung (Skript oben) zeigt dann vorher/nachher.
+- **Vorschlag für Betreiber:** Ob WW oben morgens tiefer als heute (Start-1500 morgens im Mittel 46,9 °C) für euch reicht, kannst nur du entscheiden. Wenn ja, wäre eine Testwoche mit weniger Ladungen die sauberste Messung; dieselbe Auswertung (Skript oben) zeigt dann vorher/nachher.
 
 ## 5. Stichprobe (Rohzeilen, Volllogger, Rohwerte ungeskaliert)
 Spalten: 1500/27483/1477 ×10 °C, 1539 Betriebsart, 25611 ×100 kW, 27489 kWh, 25614 kWh, 1497 ×10 °C.
 
-### 5.1 Ladung #11 – Morgen, 05.10.2026 06:05 (Datei `[lokaler Pfad]`)
+### 5.1 Ladung #11 – Morgen, 05.10.2026 06:05 (Datei `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-05.csv.gz`)
 | zeit | 1500 | 27483 | 1477 | 1539 | 25611 | 27489 | 25614 | 1497 |
 |---|---|---|---|---|---|---|---|---|
 | 2026-10-05 06:00:01 | 472 | 427 | 121 | 0 | 0 | 39547 | 30188 | 520 |
@@ -240,7 +240,7 @@ Spalten: 1500/27483/1477 ×10 °C, 1539 Betriebsart, 25611 ×100 kW, 27489 kWh, 
 
 Q = 39552 − 39547 = **5 kWh**; Σ25611 = 2273 → 22,73 kW × 5 min = 1,89 kWh (5-min), 1-min-Integral `ww_abnahme.csv` **1,73 kWh** → **AZ 2,90**. 1500 Start 47,2 → Ende 53,0 °C, AT 12,0 °C, Soll 52 °C. **[sicher]**
 
-### 5.2 Ladung #62 – Nachmittag (Smart Grid 57 °C), 19.10.2026 14:00 (Datei `[lokaler Pfad]`)
+### 5.2 Ladung #62 – Nachmittag (Smart Grid 57 °C), 19.10.2026 14:00 (Datei `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-19.csv.gz`)
 | zeit | 1500 | 27483 | 1477 | 1539 | 25611 | 27489 | 25614 | 1497 |
 |---|---|---|---|---|---|---|---|---|
 | 2026-10-19 13:55:02 | 500 | 479 | 140 | 0 | 0 | 39876 | 30340 | 500 |
@@ -258,7 +258,7 @@ Q = 39552 − 39547 = **5 kWh**; Σ25611 = 2273 → 22,73 kW × 5 min = 1,89 kWh
 
 Q = 39883 − 39876 = **7 kWh**; Σ25611 = 2419 → 2,02 kWh (5-min), 1-min **2,03 kWh** → **AZ 3,45** bei AT 14,6 °C und Ende 56,3 °C. Trotz 4 K höherem Ende als #11 besser – AT 2,6 K höher, Ladung größer. **[sicher]** für die Werte, **[wahrscheinlich]** für die Deutung.
 
-### 5.3 Ladung #57 – ausgeschlossen, 18.10.2026 10:35 (Datei `[lokaler Pfad]`, Auszug)
+### 5.3 Ladung #57 – ausgeschlossen, 18.10.2026 10:35 (Datei `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-18.csv.gz`, Auszug)
 | zeit | 1500 | 27483 | 1477 | 1539 | 25611 | 27489 | 25614 | 1497 |
 |---|---|---|---|---|---|---|---|---|
 | 2026-10-18 10:30:01 | 452 | 485 | 113 | 0 | 0 | 39850 | 30330 | 500 |

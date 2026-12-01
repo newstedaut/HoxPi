@@ -3,20 +3,20 @@
 Stand: 01.11.2026, Daten bis 15:50:01 Ortszeit. Erstellt von Claude (Analyse-Agent, nur lesend). Keine Schreibzugriffe auf Anlage oder Pi.
 
 ## Frage
-07-001 (Reg 30684, „WEZ Überhöhung/Abschlag VL-Sollwert“) wurde am 31.10.2026 22:01 von 3,0 K (Rohwert 30) auf 2,0 K (Rohwert 20) gesetzt (Quelle: `[lokaler Pfad]`, Eintrag „07-001 auf 2,0 K gesetzt“). Rückweg: 30684 = 30.
+07-001 (Reg 30684, „WEZ Überhöhung/Abschlag VL-Sollwert“) wurde am 31.10.2026 22:01 von 3,0 K (Rohwert 30) auf 2,0 K (Rohwert 20) gesetzt (Quelle: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\02_Status_Offen.md`, Eintrag „07-001 auf 2,0 K gesetzt“). Rückweg: 30684 = 30.
 1. Fällt der HK1-Vorlauf-Ist im Heizbetrieb unter das HK1-Soll (Reg 1490)?
 2. Ändern sich Laufzeit je Start, kWh_el und Arbeitszahl gegen 24.–31.10. (3,0 K) im selben Außentemperaturband?
 3. Sinken die Raumtemperaturen UG?
 
 ## Datenquelle
 - Volllogger Pi `/home/<user>/hoxpi_fulllog/2026-10-20.csv.gz` … `2026-10-30.csv.gz`, `2026-10-31.csv`, `2026-11-01.csv` (5-min-Raster, Rohwerte). Kopfzeilen aller Dateien geprüft: identisch [sicher].
-- Ausgeschnittene Spalten (Kopie auf Windows-PC): `[lokaler Pfad]`, `[lokaler Pfad]`.
+- Ausgeschnittene Spalten (Kopie auf Windows-PC): `C:\Users\user\Claude\data\f55_raw.csv`, `C:\Users\user\Claude\data\f55_raum.csv`.
 - Register (Bedeutung per `hoxpi__read_register` / `search_registers` geprüft, 01.11.2026 ~16:00):
   - 1477 Außen ×10, 1490 HK1-Vorlauf-Soll ×10 (von Loxone geschrieben), 1513 **HK1 „Vorlauf-Ist“** ×10, 1525 WP-Vorlauf ×10 (bei 0 Ersatz 31893), 1539 WEZ-Status (1 = Heizen, 4 = WW), 1504 WW-Status, 1501 HK1-Status (23 = Heizen), 25611 P_el ×100 kW, 25612 P_th kW (ganzzahlig), 1506 Gesamtwärmezähler kWh, 27489 WW-Wärmezähler kWh, 30684 07-001 ×10, 1510 „Raum Ist HK1“ ×10.
   - Hinweis: 18760 („Anlage Vorlauftemperatur Heizen“), im Statuseintrag als HK1-VL-Ist genannt, ist **nicht** der HK1-Vorlauf, sondern läuft mit 1525 mit (z. B. 01.11. 05:45:01: 1525 = 380, 18760 = 380, 1513 = HK1). Für diese Analyse daher 1513 verwendet [sicher, aus Registername + Rohdaten].
 - Raumtemperatur: Reg 1510 (Quelle der Zuordnung: `/home/<user>/hoval_exporter.py` Zeile 12 „hoval_raum_ist_c: (1510, 0.1)“). Die Loxone-Raumregler (`IRoomControllerV2`) haben keine abrufbare Statistik (control_statistics: „not chartable“).
-- Methodik-Vorlage: `[lokaler Pfad]` (MD-12).
-- Skripte (nur lesend): `[lokaler Pfad]`, `f55_summary.py`, `f55_extra.py`, `f55_steady.py`, `f55_raum.py`.
+- Methodik-Vorlage: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ARGON_Heiz_AZ_Vorlauf_Okt2026.md` (MD-12).
+- Skripte (nur lesend): `C:\Users\user\Claude\data\f55_analyse.py`, `f55_summary.py`, `f55_extra.py`, `f55_steady.py`, `f55_raum.py`.
 
 ## Methode
 - **Heiztakt** (5-min-Probe): 1539 = 1 und 1504 = 0 und 25611 ≥ 30 (P_el ≥ 0,30 kW) – wie MD-12. Aufeinanderfolgende Heiztakte (Abstand < 400 s) = ein Heizlauf. Dauer = Anzahl Takte × 5 min.
@@ -155,7 +155,7 @@ Rohwerte, Spalten: zeit, 1477, 1490, 1501, 1504, 1506, 1513, 1525, 1539, 25611, 
 - HK1-Vorlauf: liegt **schon mit 3,0 K** in 73 % der Heizminuten unter 1490 (Sägezahn durch Takten, HK1 bekommt das Soll erst gegen Laufende). Mit 2,0 K: 81 %, im Mittel −1,28 statt −1,03 K (−0,25 K). Das Kriterium „< 2 % der Heizminuten unter Soll“ aus `02_Status_Offen.md` war mit 3,0 K nie erfüllt und ist damit kein brauchbares Abnahmekriterium [sicher].
 - Effizienz: **kein messbarer Gewinn** in 10 Läufen. Stationär-AZ AT-bereinigt ≈ −0,07 (Rauschen), Lauf-AZ −0,15 Residuum bei sd 0,27 [wahrscheinlich]. Gegenwirkung: Läufe ~6–8 min kürzer, Anlauftakte machen 29 % statt 24 % der Laufzeit aus, Anlauf-AZ ~3,4–3,7 [wahrscheinlich]. Erwarteter Gewinn laut MD-12 nur +2 %/K ≈ +0,09 AZ – das ist mit 10 Läufen nicht auflösbar [sicher].
 - Auffällig, aber **nicht** durch 07-001 erklärbar: im Fenster 31.10./01.11. 11 Starts, 10,9 kWh_el und 45,8 kWh_th – deutlich mehr Wärme als am kälteren 24./25.10. (34,2 kWh_th bei 3,96 °C). Weniger Überhöhung kann den Wärmebedarf nicht erhöhen; Ursache wahrscheinlich Haus/N [entfernt] (Feiertag 01.11., kein Ofen – 1510-Maximum nur 22,0 °C) [Vermutung].
-- Rückweg (30684 = 30) nur, wenn bis 07.11. Raum 1510 im Mittel < 20,8 °C fällt oder der Betreiber Komfortverlust meldet.
+- Rückweg (30684 = 30) nur, wenn bis 07.11. Raum 1510 im Mittel < 20,8 °C fällt oder Betreiber Komfortverlust meldet.
 
 ## Was bringt uns das
 - Bestätigt: 07-001 senkt die Vorlauf-Spitze 1:1 (−1 K Überhöhung → −1,05 K am Laufende). Die Hoval setzt den Parameter so um, wie die Doku sagt [sicher].
@@ -164,8 +164,8 @@ Rohwerte, Spalten: zeit, 1477, 1490, 1501, 1504, 1506, 1513, 1525, 1539, 25611, 
 - Für die Abnahme am 07.11. gilt als besseres Kriterium: Mittel 1513 − 1490 über alle Heizminuten (Ziel: nicht schlechter als −1,5 K) plus Raum 1510, statt „< 2 % unter Soll“.
 
 ## Offen
-- 7-Tage-Abnahme bis 07.11.2026 18:00 mit derselben Methode wiederholen (Skript `[lokaler Pfad]` + `f55_summary.py`, Rohdaten neu ziehen). Erst ab ~30 Läufen nach Umstellung ist ein AZ-Unterschied von ±0,1 auflösbar [wahrscheinlich].
+- 7-Tage-Abnahme bis 07.11.2026 18:00 mit derselben Methode wiederholen (Skript `C:\Users\user\Claude\data\f55_analyse.py` + `f55_summary.py`, Rohdaten neu ziehen). Erst ab ~30 Läufen nach Umstellung ist ein AZ-Unterschied von ±0,1 auflösbar [wahrscheinlich].
 - Raumtemperaturen je UG-Raum: Loxone-Raumregler (`IRoomControllerV2`, z. B. Wohnzimmer `<UUID>`) liefern keine Statistik. Klären, welcher Fühler Reg 1510 speist (Loxone-Schreibwert oder Hoval-Raumfühler) – Doku: https://www.loxone.com/dede/kb/intelligente-raumregelung/
-- Ursache des hohen Wärmebedarfs 31.10./01.11. (45,8 kWh_th in 17,8 h): Ofen-Nutzung, Fenster, Wind? der Betreiber fragen oder Loxone-Ofen-Nachlauf nachsehen.
+- Ursache des hohen Wärmebedarfs 31.10./01.11. (45,8 kWh_th in 17,8 h): Ofen-Nutzung, Fenster, Wind? Betreiber fragen oder Loxone-Ofen-Nachlauf nachsehen.
 - Mehr Starts (14,8/24 h hochgerechnet gegen 7,6–12,1/24 h): beobachten, ob das an 07-001 (früheres Abschalten) oder am Wärmebedarf hängt.
 - Statuseintrag `02_Status_Offen.md` korrigieren: HK1-VL-Ist ist Reg **1513**, nicht 18760 (18760 = Anlagen-Vorlauf, ≈ 1525).

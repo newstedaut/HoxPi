@@ -17,7 +17,7 @@
 - Ladung: `1550` = 1 zusammenhängend, mindestens 10 min. E_el = Integral `25611`. Wärme = Differenz `27489` (1 Zeile vor Start bis 2 Zeilen nach Ende, Auflösung 1 kWh). AZ = Σ Wärme / Σ E_el je Gruppe.
 - Gruppe „SG“, wenn `27537` während der Ladung = 1 war. „SG57“ = SG und Soll ≥ 56 (seit 20.09. aktiv, vorher SG-Soll 54, im August keine Anhebung).
 - Strom/Netz: Loxone „Hauptstromzähler“ (Meter, bidirektional, `actual` in 10-min-Stützpunkten, + = Bezug, − = Einspeisung, Vorzeichen **wahrscheinlich**, passt zu −2,7 kW mittags). Doku: https://www.loxone.com/dede/kb/zaehler/ · Energiemanager: https://www.loxone.com/dede/kb/energiemanager-gen-2/
-- Skripte: `[lokaler Pfad]` (Pi lesen), `_2_ladungen.py/.out` (alle 217 Ladungen), `_3_auswertung.py/.out`, `_4_verschiebung.py/.out`. Extrakt: `or_sg57_20261023_extrakt.csv`.
+- Skripte: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_sg57_20261023_1_extrakt.py` (Pi lesen), `_2_ladungen.py/.out` (alle 217 Ladungen), `_3_auswertung.py/.out`, `_4_verschiebung.py/.out`. Extrakt: `or_sg57_20261023_extrakt.csv`.
 - Plausibilität: Σ E_el aus Integral 242,6 kWh gegen Zähler `25614` 225 kWh (n = 112, ab 01.09.). Das Integral liegt ~8 % höher, die AZ-Werte unten sind deshalb eher **konservativ** (mit Zähler ≈ +8 %).
 
 ### Stichproben-Rohzeilen (wörtlich aus dem Extrakt, Spaltenfolge wie Kopf)
@@ -94,7 +94,7 @@ Nur Tagladungen mit Start 10–17 Uhr, ab 20.09.: SG57 n = 28, AZ 3,38, T_end 56
 - Heizstab 2026: **1 197 kWh** (totalYear), Oktober 7 kWh. Bewertet: 1 197 ÷ 3,33 × 21 ct ≈ 75 € Heizwert gegenüber 96 € Einspeisung (8 ct) ≈ **−20 €**. Bei 5 ct Einspeisung wären es +15 €. Die Bilanz hängt also am Einspeisetarif. **Wahrscheinlich:** Der Heizstab bringt den Speicher über 57 °C. Das ist Zusatzwärme mit Mehrverlust, deshalb hier eher ungünstig gerechnet.
 - Die WP-Kappe liegt bei 62 °C VL (Ladesoll 61 = Soll 57 + 05-001). Über ~57 °C SF1 kommt nur der Heizstab.
 
-## Einstellvorschlag (nur Vorschlag, der Betreiber entscheidet; Loxone-Änderung nur mit Backup und Skill `loxone-xml-umbau`)
+## Einstellvorschlag (nur Vorschlag, Betreiber entscheidet; Loxone-Änderung nur mit Backup und Skill `loxone-xml-umbau`)
 1. **SG57 behalten**, aber das SG-Vorzug-Signal in Loxone nur setzen, wenn **Hauptstromzähler `actual` < −2,0 kW über ≥ 10 min (echte Einspeisung) UND 10:00–16:30 Uhr**. Abschalten erst bei Bezug > 0 kW über 10 min. Die Abend- und Morgen-SG-Ladungen fallen dann weg. Akkuladung vorher abwarten (z. B. `Ssoc` ≥ `MinSoc`), damit die WW-Ladung den Akku nicht leert.
    **Rückweg:** alte Loxone-Datei aus dem Backup zurückspielen bzw. den bisherigen SG-Auslöser wieder verbinden. **Prüfen:** 2 Wochen SG57-Startzeiten (alle 10–17 Uhr?) und den Netzwert während der Ladung.
 2. **Heizstab als 2. Stufe:** Freigabe nur, wenn WW ≥ 56 °C (WP fertig) **und** Einspeisung > 3 kW. Bleibt der Einspeisetarif ≥ 7 ct, den Heizstab ganz aus lassen bzw. auf ein kleineres Max-Soll (z. B. 60 °C) begrenzen. **Rückweg:** Daytimer „Heizstab Zeitfenster (leer = nur PV)“ und die Energiemanager-Prio unverändert lassen und die Bedingung wieder entfernen.

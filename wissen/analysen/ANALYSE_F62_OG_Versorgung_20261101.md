@@ -13,15 +13,15 @@ Die Prämisse "2 Stockwerke à ~100 m² FBH, beide beheizt" stimmt so nicht: Lau
 ## Gesuchte Quellen
 | Nr | Quelle (voller Pfad) | Treffer |
 |---|---|---|
-| 1 | `[lokaler Pfad]` | Zeile 16: zweite ALPHA1 25-60 180 mit Aufkleber "HK2" (aus) + zwei ESBE-Mischerantriebe |
-| 2 | `[lokaler Pfad]` (nur URLs) und `[lokaler Pfad]` | Nr 54, 117, 125, 149, 152, 155, 160, 211, 235, 239, 240, 261 |
-| 3 | Fotos angesehen: `[lokaler Pfad]`, `...\gp_HG-D-_U-7xQ449KT.jpg`, `...\gp_2SsGt2kwDJUR2gKT.jpg` | siehe Befund |
+| 1 | `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\BAUTEILE_BEKANNT.md` | Zeile 16: zweite ALPHA1 25-60 180 mit Aufkleber "HK2" (aus) + zwei ESBE-Mischerantriebe |
+| 2 | `C:\Users\user\Claude\Projects\Heizung\Fotos_Album\_index.txt` (nur URLs) und `C:\Users\user\Claude\Projects\Heizung\Fotos_Album\_beschreibung.csv` | Nr 54, 117, 125, 149, 152, 155, 160, 211, 235, 239, 240, 261 |
+| 3 | Fotos angesehen: `C:\Users\user\Claude\Projects\Heizung\Fotos_Album\gp_x1Tvl-PThisniQcl.jpg`, `...\gp_HG-D-_U-7xQ449KT.jpg`, `...\gp_2SsGt2kwDJUR2gKT.jpg` | siehe Befund |
 | 4 | `[eigene Notizen]` | nur Verweis auf `[eigene Notizen]` (Z. 292), nichts zu HK2 |
 | 5 | `[eigene Notizen]` Abschnitt 5 | "Wärmepumpe heizt nur das UG", EG Split-Klima Küche, OG meist unbeheizt, Infrarot Zimmer OG; Umbau OG mit FBH geplant |
 | 6 | `[eigene Notizen]` Z. 110 | Technikschacht UG-Bad -> EG-Flur West mit 2 KWL-Hauptrohren fürs OG und Heizkreis Vor-/Rücklauf |
 | 7 | `[eigene Notizen]` | Loxone-Namen "Vorlaufist HC1 (UG)", "Vorlaufist HC2 (OG)" |
-| 8 | `[eigene Notizen] (~rund 1000 m).md` Z. 85, `[eigene Notizen]` Z. 264 | "das OG ist heute unbeheizt", Punkt 8 "Umbau OG mit Fußbodenheizung" |
-| 9 | Vorbefunde `[lokaler Pfad]`, `...\ANALYSE_Hydraulik_Volumenstrom_Puffermischung_20261023.md`, `...\ANALYSE_Loxone_Fuehler_Inventar_Heizung_20261023.md`, `...\ANALYSE_F56_Heizlast_Kennlinie_20261101.md` | HK2 in allen 2196 Logpunkten aus; 1-Wire "Thermometer_HK2_OG_Vorlauf" nur in Projektdatei |
+| 8 | `[eigene Notizen]` Z. 85, `[eigene Notizen]` Z. 264 | "das OG ist heute unbeheizt", Punkt 8 "Umbau OG mit Fußbodenheizung" |
+| 9 | Vorbefunde `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Mischer_HK1_HK2_Regelguete_20261023.md`, `...\ANALYSE_Hydraulik_Volumenstrom_Puffermischung_20261023.md`, `...\ANALYSE_Loxone_Fuehler_Inventar_Heizung_20261023.md`, `...\ANALYSE_F56_Heizlast_Kennlinie_20261101.md` | HK2 in allen 2196 Logpunkten aus; 1-Wire "Thermometer_HK2_OG_Vorlauf" nur in Projektdatei |
 | 10 | Loxone-MCP (`list_rooms`, `control_find`, `control_state`), 01.11.2026 | Räume, IRR, Klimacontroller UG/HC2, HK2-Kacheln |
 | 11 | HoxPi-MCP `read_register` 1479, 1502, 19707, 19659, 1514, 1513, 19706, 01.11.2026 | siehe Stichprobe |
 
@@ -39,8 +39,8 @@ Nicht gefunden: ein zweiter FBH-Verteiler (EG/OG) auf irgendeinem Foto.
 ## Befund B - aus Daten belegt
 - **Hoval HK2 aus** (HoxPi, 01.11.2026): 1479 Betriebswahl = 0 (Standby), 1502 Status = 0 (Abgeschaltet), 19707 Pumpe = 0, 19659 Mischer = -100 % (zu), 1514 VF2 = 19,3 °C (Raumniveau, Fühler lebt). Gleichzeitig HK1: 19706 Pumpe = 1, 1513 VL = 27,8 °C. [sicher]
 - Über die ganze Logdauer (2196 Punkte bis 23.10.) war HK2 nie aktiv (Vorbefund `ANALYSE_Mischer_HK1_HK2_Regelguete_20261023.md` Abschnitt 2). [sicher]
-- **Loxone**: Räume = Abstellraum, Aussenbereich, Badezimmer, Büro, Energie, Flur, Garage, Nebengebäude, Zimmer OG 1, Zimmer OG 2, Technikraum, Terrasse UG, Treppe, WC UG, Wohnzimmer, Zentral. **Kein OG- oder EG-Wohnraum** mit Raumregler. [sicher]
-- **Klimacontroller UG** (<UUID>) führt alle 8 Heiz-Raumregler: Wohnzimmer, Badezimmer, WC UG, Büro, Zimmer OG 1, Nebengebäude, Technikraum, Zimmer OG 2 (State `controls`). demandHeat 33, stage 2. [sicher]
+- **Loxone**: Räume = Abstellraum, Aussenbereich, Badezimmer, Büro, Energie, Flur, Garage, Nebengebäude, Zimmer, Zimmer, Technikraum, Terrasse UG, Treppe, WC UG, Wohnzimmer, Zentral. **Kein OG- oder EG-Wohnraum** mit Raumregler. [sicher]
+- **Klimacontroller UG** (<UUID>) führt alle 8 Heiz-Raumregler: Wohnzimmer, Badezimmer, WC UG, Büro, Zimmer, Nebengebäude, Technikraum, Zimmer (State `controls`). demandHeat 33, stage 2. [sicher]
 - **Klimacontroller HC2** (<UUID>) existiert, hat aber `controls = []` (kein Raum zugeordnet), demandHeat 0. "HK2 Vorlauf soll (Loxone)" = 16,1 °C, "HK2 Betriebsart" = Abgeschaltet, "HK2 Pumpe" = Aus. [sicher]
 - 1-Wire-Fühler "Thermometer_HK2_OG_Vorlauf" ist in der Projektdatei eingelernt, hat aber keine Kachel (Vorbefund Fühler-Inventar). [sicher] Die Loxone-Benennung "HC2 (OG)" zeigt, dass HK2 als OG-Kreis gedacht ist. [wahrscheinlich]
 
@@ -58,7 +58,7 @@ Nicht gefunden: ein zweiter FBH-Verteiler (EG/OG) auf irgendeinem Foto.
 | (b) eigene Pumpe/Mischer ohne Hoval | **nein** [wahrscheinlich] - die zweite Pumpe ist die Hoval-HK2-Pumpe (TTE-FE, MK2) und steht still; eine dritte Heizkreispumpe ist auf keinem Foto |
 | (c) anders | **ja**: OG/EG werden von der WP gar nicht beheizt. HK2 ist eine fertige, stillgelegte Vorrüstung für den OG-Umbau mit FBH. EG: Split-Klima Küche + Elektro Bad/WC; OG: Infrarot Zimmer OG, sonst unbeheizt. [wahrscheinlich, nahe sicher] |
 
-Konsequenz für den Projektkontext: Die Zeile "Fußbodenheizung: 2 Stockwerke à ca. 100 m²" sollte lauten: "FBH aktiv nur im UG (~100 m², 12 Kreise inkl. Nebengebäude, HK1). HK2 (OG) vorgerüstet, aber außer Betrieb; EG/OG ohne WP-Wärme." [Vorschlag, Entscheidung der Betreiber]
+Konsequenz für den Projektkontext: Die Zeile "Fußbodenheizung: 2 Stockwerke à ca. 100 m²" sollte lauten: "FBH aktiv nur im UG (~100 m², 12 Kreise inkl. Nebengebäude, HK1). HK2 (OG) vorgerüstet, aber außer Betrieb; EG/OG ohne WP-Wärme." [Vorschlag, Entscheidung Betreiber]
 
 ## Stichprobe (01.11.2026, live gelesen)
 | Quelle | Wert |
@@ -69,8 +69,8 @@ Konsequenz für den Projektkontext: Die Zeile "Fußbodenheizung: 2 Stockwerke à
 | Loxone Klimacontroller UG `controls` | 8 Raumregler (alle IRR außer Garage), demand 1 bei Bad, WC UG, Büro, Technikraum |
 | Loxone Klimacontroller HC2 `controls` | leer |
 
-## Offen / Fragen an der Betreiber
-Gesucht wurde in: BAUTEILE_BEKANNT.md, Fotoalbum (CSV-Beschreibungen + 3 Fotos angesehen), Vault (CLAUDE.md, PV-Autarkie-Winter, Haus-Wissen, Aufmaß, SD-Statistik, Autarkie-Fahrplan), Loxone-MCP, HoxPi-MCP, Vorbefunde in `[lokaler Pfad]`.
+## Offen / Fragen an Betreiber
+Gesucht wurde in: BAUTEILE_BEKANNT.md, Fotoalbum (CSV-Beschreibungen + 3 Fotos angesehen), Vault (CLAUDE.md, PV-Autarkie-Winter, Haus-Wissen, Aufmaß, SD-Statistik, Autarkie-Fahrplan), Loxone-MCP, HoxPi-MCP, Vorbefunde in `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\`.
 1. **Gibt es im EG oder OG überhaupt schon verlegte Fußbodenheizung bzw. einen zweiten Verteilerkasten?** Auf keinem Foto zu finden. Wenn nein, ist F62 erledigt: WP beheizt nur das UG.
 2. **Wo endet die HK2-Steigleitung** (2 rote Rohre im Schacht UG-Bad -> EG-Flur West)? Ist sie oben verschlossen oder schon an etwas angeschlossen?
 3. Gilt die Vault-Angabe aus `[eigene Notizen]` ("WP heizt nur das UG, EG Küche Split-Klima, OG meist unbeheizt") auch für diesen Winter 2026/27?

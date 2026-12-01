@@ -1,9 +1,9 @@
 # ANALYSE Arbeitszahl Heizen / WW gegen Außentemperatur (Orchestrator 22.10.2026 02:00)
 
-> → Korrektur 25.10.2026 (ersetzt den Vermerk vom 23.10.): soweit hier mit 300 l / 0,349 kWh/K gerechnet wird, gilt verbindlich das wirksame WW-Volumen des CombiVal ESR 400 von ~405 l, C = 0,47 ± 0,04 kWh/K (F1, 20 zapffreie Ladungen, `[lokaler Pfad]`). Speicher-Wärmemengen und Verluste hier um Faktor 1,35 (+35 %) nach oben korrigieren, nicht +26 %. (EnerVal 300 = Puffer, CombiVal ESR 400 = WW.)
+> → Korrektur 25.10.2026 (ersetzt den Vermerk vom 23.10.): soweit hier mit 300 l / 0,349 kWh/K gerechnet wird, gilt verbindlich das wirksame WW-Volumen des CombiVal ESR 400 von ~405 l, C = 0,47 ± 0,04 kWh/K (F1, 20 zapffreie Ladungen, `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_WW_Volumen_verbindlich_20261023.md`). Speicher-Wärmemengen und Verluste hier um Faktor 1,35 (+35 %) nach oben korrigieren, nicht +26 %. (EnerVal 300 = Puffer, CombiVal ESR 400 = WW.)
 
 Quellen (nur lesend): `~/hoxpi_fulllog/<Tag>.csv(.gz)` (5 min, Zähler), `~/hoxpi_fulllog/ww_hires.csv` (10 s/1 min, P_el, SLP).
-Skript/Ausgabe: `[lokaler Pfad]` / `.out`.
+Skript/Ausgabe: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\or_cop_20261022_0200.py` / `.out`.
 
 ## Zähler (sicher, aus Daten abgeleitet)
 | Reg | Bedeutung | Beleg |
@@ -41,6 +41,6 @@ Bins nach Tagesmittel außen (ohne Kühltage, Q_heiz ≥ 5 kWh):
 
 
 ## Was bringt uns das
-1. Größter Hebel im Übergang ist **WW, nicht die Heizkurve**: 57 → 52 °C abends (Vorschlag 21.10., der Betreiber entscheidet). Die Zirkulation ist nach der Abkühlrate wahrscheinlich schon sparsam – dort ist wenig zu holen. 1 Punkt WW-AZ (3,2 → 3,5) spart ~0,6 kWh_el/Tag.
+1. Größter Hebel im Übergang ist **WW, nicht die Heizkurve**: 57 → 52 °C abends (Vorschlag 21.10., Betreiber entscheidet). Die Zirkulation ist nach der Abkühlrate wahrscheinlich schon sparsam – dort ist wenig zu holen. 1 Punkt WW-AZ (3,2 → 3,5) spart ~0,6 kWh_el/Tag.
 2. Für den Winter Bezugswert: AZ Heizen ~5 bei 8–11 °C. Fällt sie bei Frost unter ~3,5, lohnt die Prüfung Überhöhung 30684/30685 (3,0 → 1,5 K) und VL-Kurve.
-3. Loop (lesend): an den ersten Frosttagen dieselbe Rechnung (Skript wiederverwendbar) und die Zirkulations-Laufzeit messen: `Zirkulationspumpe` (UUID <UUID>) über einen Tag alle 5 min lesen und gegen WW-Ist/SF2-Abfall in ww_hires halten. Läuft sie dauernd in der Freigabe, wäre Takt-/Bedarfsbetrieb (der Betreiber entscheidet) der billigste WW-Hebel.
+3. Loop (lesend): an den ersten Frosttagen dieselbe Rechnung (Skript wiederverwendbar) und die Zirkulations-Laufzeit messen: `Zirkulationspumpe` (UUID <UUID>) über einen Tag alle 5 min lesen und gegen WW-Ist/SF2-Abfall in ww_hires halten. Läuft sie dauernd in der Freigabe, wäre Takt-/Bedarfsbetrieb (Betreiber entscheidet) der billigste WW-Hebel.

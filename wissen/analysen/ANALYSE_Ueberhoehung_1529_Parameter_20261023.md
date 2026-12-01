@@ -1,6 +1,6 @@
 # ANALYSE Überhöhung WP-Soll 1529 vs. HK1-Soll 19562 – woher kommen die +3 K? (23.10.2026, Analyse-Agent, nur lesend)
 
-**Kurz für dich, der Betreiber:** Die +3 K stammen aus dem Heizkreis-1-Parameter **07-001 „WEZ Überhöhung/Abschlag VL-Sollwert“** (Modbus **30684**), und der steht im ganzen Log fest auf **3,0 K**. Weil 1529 danach noch auf 0,5 K **abgerundet** wird, liegt der tatsächliche Aufschlag bei **2,6 bis 3,0 K**. Einen 1,5-K-Versuch würde ich vorerst **nicht** machen: Die Mischer-Reserve ist schon heute knapp, und zwar im **Stillstand vor dem WP-Start**, nicht während der Läufe.
+**Kurz für dich, Betreiber:** Die +3 K stammen aus dem Heizkreis-1-Parameter **07-001 „WEZ Überhöhung/Abschlag VL-Sollwert“** (Modbus **30684**), und der steht im ganzen Log fest auf **3,0 K**. Weil 1529 danach noch auf 0,5 K **abgerundet** wird, liegt der tatsächliche Aufschlag bei **2,6 bis 3,0 K**. Einen 1,5-K-Versuch würde ich vorerst **nicht** machen: Die Mischer-Reserve ist schon heute knapp, und zwar im **Stillstand vor dem WP-Start**, nicht während der Läufe.
 
 **Daten:** `Emulation\or_ag1_2026-10-16..21.csv.gz`, `or_ag1_2026-10-22.csv`, `or_hydraulik_20261023_raw_2026-10-23.csv`, alle 5 min, zusammen 2196 Punkte von 16.10. 00:00:01 bis 23.10. 14:55:01. Die Spalten wurden über die Kopfzeile zugeordnet, die Rohwerte sind 0,1 °C/K.
 **Registernamen:** `HoxPi-Doku\WEZ_Register_offiziell_UnitId1.csv`, `hoxpi-konfig-backup\bridge\reg_texts.json`, `HoxPi-Doku\Bedienteil_Katalog.csv`. In der Modbus-Guideline-xlsx stehen nur Beispielblätter: 1490, 19562 und 1561 kommen vor, 1520, 1529, 1531 und 18761 dagegen nicht.
@@ -132,7 +132,7 @@ Rechnung: 311 + 30 = 341, abgerundet auf 340. 353 + 30 = 383, im Log steht 382 (
 | Quelle | Wert |
 |---|---|
 | HoxPi `read_register 30684` (23.10. ~21:00) | Rohwert 30 = **3,0 °C**, S16, 1 Dezimale, katalog_schreibbar ja, Whitelist nein. HoxPi liefert **keine** Min/Max/Step-Felder. |
-| Offizielle Datenpunktliste `[lokaler Pfad] Heating & Cooling\Hoval Modbus Datenpunktliste Stand April 2026 (1).xlsx`, Blatt Deutsch, Zeile 30684 (DP 7001) | Steps **10**, Min **-1000**, Max **300**, Decimal 1, Einheit °C -> **Schritt 1,0 K**, Bereich -100,0 ... +30,0 (Untergrenze vermutlich Platzhalter) |
+| Offizielle Datenpunktliste `C:\Users\user\Claude\Projects\Heizung\Loxone-Templates\Hoval Heating & Cooling\Hoval Modbus Datenpunktliste Stand April 2026 (1).xlsx`, Blatt Deutsch, Zeile 30684 (DP 7001) | Steps **10**, Min **-1000**, Max **300**, Decimal 1, Einheit °C -> **Schritt 1,0 K**, Bereich -100,0 ... +30,0 (Untergrenze vermutlich Platzhalter) |
 | Gegenprobe Lesart Steps | 23739 'Temperatur Ueberhoehung/Abschlag WEZ' (DP 9037): Steps 5, Dec 1 -> 0,5 K; 1490: Steps 10 -> 1 K. Steps ist also in Rohwert-Einheiten. |
 
 - **Ergebnis (sicher laut offizieller Liste, live nicht pruefbar ohne Schreiben):** 07-001 geht nur in **ganzen Kelvin** (3 / 2 / 1). **1,5 K ist nicht einstellbar.** Der Test aus `ENTSCHEIDUNGEN_offen.md` Punkt 3 bleibt also **3,0 -> 2,0 K**.

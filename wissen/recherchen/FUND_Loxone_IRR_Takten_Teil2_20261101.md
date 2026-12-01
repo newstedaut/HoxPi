@@ -1,5 +1,5 @@
 # FUND Loxone IRR + FBH + Takten (F59), Teil 2 – 01.11.2026
-Recherche-Subagent im OR-Lauf 01.11.2026 (Teil 2). Ergänzt `[lokaler Pfad]` (Teil 1, 10 URLs, dort genannte URLs hier nicht wiederholt außer als Bezug).
+Recherche-Subagent im OR-Lauf 01.11.2026 (Teil 2). Ergänzt `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_Loxone_IRR_FBH_Takten_20261101.md` (Teil 1, 10 URLs, dort genannte URLs hier nicht wiederholt außer als Bezug).
 Nur öffentliche Seiten, nichts an Loxone oder Anlage geändert.
 
 **Erreichbarkeit loxone.com/dede/kb diesmal:** teilweise. `https://www.loxone.com/dede/kb/intelligente-raumregelung/` = erreichbar (200). `/dede/kb/klima-controller/`, `/dede/kb/irr-v2/`, `/dede/kb/intelligente-temperatursteuerung/` = weiter Fehler (client_error/403). EN-Seiten `loxone.com/enen/kb/climate-controller/`, `/enen/kb/irc-v2/`, `/enen/kb/intelligent-temperature-controller/`, `/enen/kb/zoned-heating-comfort/` = erreichbar. Deutsches Loxforum, haustechnikdialog.de, hausbau-forum.de, `/enen/question/` = Fehler (client_error); WebSearch liefert nur Titel, keine Snippets → daraus nichts zitierbar.
@@ -29,7 +29,7 @@ Nur öffentliche Seiten, nichts an Loxone oder Anlage geändert.
 - energiesparhaus.at „LWP taktet und taktet“ (https://www.energiesparhaus.at/forum-lwp-taktet-und-taktet-und-taktet/69988): Vaillant VWL 75/6, FBH, alle Kreise offen, trotzdem Start alle 30 min / 7–8 min Lauf; Konsens Überdimensionierung (Kleinstleistung > Last, Taktverhältnis ~1:3,8 bei 12 °C), Abhilfe nur kleinere WP bzw. größere Hysterese/Startschwelle. → Ventile offen allein löst Überdimensionierung nicht.
 
 ## Wahrscheinlich
-- Bei uns ist die Takt-Ursache die Hoval-Hysterese (Start RL ≈ Soll − 1,5 K, Stopp ≈ Soll + 3 K, Teil 1) bei Kleinstleistung ~7 kW > Last; Loxone-Parameter MinHr/Sot/MaxTp/Doff wirken nur, wenn H des Klima Controllers die WP schaltet – laut `[lokaler Pfad]` nicht verdrahtet (Teil 1). Wirksam bleiben: Höhe/Glätte von 1490 und die offene Masse über die Stellantriebe.
+- Bei uns ist die Takt-Ursache die Hoval-Hysterese (Start RL ≈ Soll − 1,5 K, Stopp ≈ Soll + 3 K, Teil 1) bei Kleinstleistung ~7 kW > Last; Loxone-Parameter MinHr/Sot/MaxTp/Doff wirken nur, wenn H des Klima Controllers die WP schaltet – laut `C:\Users\user\Claude\Projects\Heizung\Konzept_Heizen_Kuehlen_Loxone.md` nicht verdrahtet (Teil 1). Wirksam bleiben: Höhe/Glätte von 1490 und die offene Masse über die Stellantriebe.
 - Die „Mindestöffnung“ der IRR greift nur zusammen mit dem Klima Controller (Sot/MinHr) – ohne H-Verdrahtung zur WP wirkungslos für den Verdichter, hält aber Ventile während MinHr offen (mehr Masse).
 - ϑd (Std. 1,5 K) ist mitverantwortlich für die Kühlfalle (Heizen/Kühlen-Umschalten nach 1 min Überschreitung) – Umbau 23.10. (Otm/48 h) zielt richtig; ϑLimH/ϑLimC-Standard laut EN 18/15 °C (nicht 15/10).
 
@@ -38,7 +38,7 @@ Nur öffentliche Seiten, nichts an Loxone oder Anlage geändert.
 - Inhalte DE-Loxforum (u. a. 310713 „KlimaController/Mischerkreis taktet bei geringer Anforderung“, 214228 „Dimplex Wärmepumpe und Loxone Raumregelung“, 458073, 464929), haustechnikdialog (276290), hausbau-forum: alle client_error aus der Cloud. Nachlesen über des Betreibers Browser lohnt v. a. 310713 und 214228.
 - Klima-Controller-Parameter „Vorlauf-Anhebung“: existiert im Klima Controller nicht; Vorlauf-Logik nur in der Intelligenten Temperatursteuerung (I, Boost, Min/Max ohne Standardwerte).
 
-## Vorschläge (nur Vorschlag, der Betreiber entscheidet, keine Umsetzung)
+## Vorschläge (nur Vorschlag, Betreiber entscheidet, keine Umsetzung)
 | # | Vorschlag | Ort | Erwartete Wirkung | Sicherheit |
 |---|---|---|---|---|
 | 1 | Im UG 1–2 große Wohnräume als „Grundlastkreise“ dauerhaft offen (Stellantrieb fest 100 % im Heizbetrieb), IRR nur noch für Bad/Schlafräume zum Abdrehen | IRR-Ausgang H bzw. Festwert in Loxone | mehr aktive Estrichmasse → längere Läufe; Forum-Konsens | wahrscheinlich (knx-user-forum #3/#10/#14) |

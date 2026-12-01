@@ -1,6 +1,6 @@
 # Sofortstart trotz HKA59 = 15 min (F17, 23.10.2026)
 Analyse-Agent 23.10.2026 ~22:30 · nur lesend (keine Schreibzugriffe auf Anlage, Busse, Kälteregler) · Katalogfrage F17.
-Vorlauf: `[lokaler Pfad]` (F5), `ANALYSE_Startverzug_Ursache_Sperrzeit_20261023.md`, `ANALYSE_Loxone_MinHr40_Startverzug_20261023.md`.
+Vorlauf: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Einschaltverzoegerung_Parameter_20261023.md` (F5), `ANALYSE_Startverzug_Ursache_Sperrzeit_20261023.md`, `ANALYSE_Loxone_MinHr40_Startverzug_20261023.md`.
 
 **Frage:** Warum starten manche Heizanforderungen sofort (Freigabe 0,4–1,0 min nach Anforderung, RL ≤ 29,5 °C), obwohl HKA59 (33-055) = 15 min? Läuft HKA59 nach Abtauung oder Reset neu?
 
@@ -107,7 +107,7 @@ Daten:
 - X26-Sniffer `~/rs485_sniff/log/rs485_2026-10-16…23.log(.gz)`, Zeilen `### ZUSTAND` (alle 5 s).
   - Erzeugt von `~/rs485_sniff/rs485_marker.py` aus dem HoxPi-Exporter `127.0.0.1:9101`, also **Modbus-Werte, bis 60 s alt**, nicht X26-Telegramme.
   - Felder: status = WP-Detailstatus, FARL = `hoval_fa_ruecklauf_c`, HK1 = Modbus 1501.
-  - Lokale Auszüge (aus F5): `[lokaler Pfad]`.
+  - Lokale Auszüge (aus F5): `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f5_20261023_x26z_<16..23>.txt`.
   - Neu: `Emulation\or_f17_20261023_x26z_13_0630-1030.txt` (Abtauung).
 - Volllogger (5 min), Soll 1520 / 1490 / 1501 / 1529:
   - `Emulation\or_ag1_2026-10-16…22.csv(.gz)` und `or_f5_20261023_vl23.csv`;
@@ -127,7 +127,7 @@ Skripte und Ausgaben, alle nur lesend:
 - `_12.py`: Statuszählung 01.–15.10.
 - `_13.py/.out`: Abtauungen 13.10.
 
-Alle Dateien liegen unter `[lokaler Pfad]`.
+Alle Dateien liegen unter `C:\Users\user\Claude\Projects\Heizung\Emulation\`.
 
 Definitionen:
 - **Anforderung:** HK1 springt von 0 oder 6 auf 23.
@@ -159,13 +159,13 @@ Definitionen:
 - Volllogger: am 16.10. um 13:55 steht 1520 = 380 (S_letzt = 38,0, Schwelle 36,5), von 14:00 bis 14:45 steht 1520 = 0.
 - X26: ab 14:03:21 FARL = 34,5 und weiter fallend bei HK1 = 0. Um 14:48:34 HK1 = 23 mit FARL = 26,5. Um 14:49:00 status = 51, um 14:49:20 mod% = 14.
 - Befehl, nur lesend, auf Windows-PC in PowerShell:
-  `Select-String -Path [lokaler Pfad] -Pattern '^14:03:21|^14:48:34|^14:49:00|^14:49:20'`
+  `Select-String -Path C:\Users\user\Claude\Projects\Heizung\Emulation\or_f5_20261023_x26z_16.txt -Pattern '^14:03:21|^14:48:34|^14:49:00|^14:49:20'`
 
 
 ## Nachtrag Orchestrator 24.10.2026 ~04:00 — Ausnahme #4: "Mindestabstand ~30 min Start-zu-Start" widerlegt
 **Frage:** Erklärt ein Mindestabstand von ~30 min zwischen zwei Verdichterstarts die Ausnahme #4 (16.10. 13:18, +11,4 min)?
 **Daten:** alle X26-ZUSTAND-Statuswechsel 25.09. 00:00 – 24.10. 03:54 (`~/rs485_sniff/log/rs485_2026-09-25 … 10-24`, nur gelesen), 197 Verdichterläufe (Status 1 oder 4).
-Auszug `[lokaler Pfad]`, Skript `or_f17_20261024_0400.py`, Ausgabe `or_f17_20261024_0400.out`.
+Auszug `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17_20261024_0400_trans.txt`, Skript `or_f17_20261024_0400.py`, Ausgabe `or_f17_20261024_0400.out`.
 
 | Fall | Lauf 1 | Stopp | Start 2 | Start-zu-Start | Stopp→Start | dazwischen |
 |---|---|---|---|---|---|---|
@@ -181,7 +181,7 @@ Auszug `[lokaler Pfad]`, Skript `or_f17_20261024_0400.py`, Ausgabe `or_f17_20261
 
 
 ## Nachtrag Orchestrator 24.10.2026 ~21:00 - 4 neue verzoegerte Freigaben im Dauer-Anforderungsblock (Modell A+VL)
-Daten: X26 `~/rs485_sniff/log/rs485_2026-10-24.log` bis 20:56 (nur gelesen, Parser `rs485_9600parse.py`), Ereignisliste `[lokaler Pfad]`; Skripte `or_f17_20261024_2100_c.py` / `_d.py`, Ausgaben `_c.out` / `_d.out`.
+Daten: X26 `~/rs485_sniff/log/rs485_2026-10-24.log` bis 20:56 (nur gelesen, Parser `rs485_9600parse.py`), Ereignisliste `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17_20261024_2100_ev24.txt`; Skripte `or_f17_20261024_2100_c.py` / `_d.py`, Ausgaben `_c.out` / `_d.out`.
 
 | Freigabe (B22 0->x) | S | RL | VL | Stopp vorher | Bedingung RL<=S-1,5 und VL<=S seit | Wartezeit | Abw. vom Modell (15 min) |
 |---|---|---|---|---|---|---|---|
@@ -198,5 +198,5 @@ Daten: X26 `~/rs485_sniff/log/rs485_2026-10-24.log` bis 20:56 (nur gelesen, Pars
 
 
 ## Nachtrag OR 24.10.2026 23:00 - zweiter Reset (19.09.)
-- Strom-Aus/Ein 19.09. ~21:11 (Fehler 222, `ANALYSE_Datenqualitaet_Volllogger_Winter-AZ_20261023.md`): X26 ZUSTAND 20:30-23:59 = 2474 Zeilen, durchgehend status 0, HK1 0, mod 0 (AT 14,9 C) -> keine Heizanforderung, kein HKA59-Fall (**sicher**). Skript/Ausgabe `[lokaler Pfad]`, Rohzeilen `or_f17_20261024_2300_x26z_0919.txt`.
+- Strom-Aus/Ein 19.09. ~21:11 (Fehler 222, `ANALYSE_Datenqualitaet_Volllogger_Winter-AZ_20261023.md`): X26 ZUSTAND 20:30-23:59 = 2474 Zeilen, durchgehend status 0, HK1 0, mod 0 (AT 14,9 C) -> keine Heizanforderung, kein HKA59-Fall (**sicher**). Skript/Ausgabe `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17_20261024_2300.py/.out`, Rohzeilen `or_f17_20261024_2300_x26z_0919.txt`.
 - Damit sind beide Resets im X26-Archiv (19.09., 18.10.) ohne Heizfall. HKA59 nach Reset bleibt offen, bis ein Reset/Strom-Aus waehrend HK1-Anforderung vorkommt. Katalog F17 -> `wartet`.

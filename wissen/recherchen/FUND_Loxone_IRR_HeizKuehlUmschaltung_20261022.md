@@ -89,7 +89,7 @@ Quelle jeweils: https://web.archive.org/web/20250612114452id_/https://www.loxone
 
 Priorität 1 – zentral in der Heiz- und Kühlsteuerung (Klima-Controller):
 1. Otm prüfen: muss 1, 2 oder 3 sein. Bei Otm = 0 sind die Grenzen AUS (A3) – dann kann ein Ofenraum im Oktober Kühlen auslösen.
-2. ϑLimC (Kühlgrenze) auf 18–20 °C anheben (Werk 15 °C). Alpenort (~rund 1000 m): Kühlen ist erst bei echter Sommerlage sinnvoll.
+2. ϑLimC (Kühlgrenze) auf 18–20 °C anheben (Werk 15 °C). Alpenort: Kühlen ist erst bei echter Sommerlage sinnvoll.
 3. Werkseinstellung ϑLimH 18 / ϑLimC 15 erzeugt eine Überlappung 15–18 °C, in der BEIDES erlaubt ist und die "höchste Anforderung" gewinnt (A6) – genau der Herbst-Bereich. Empfehlung: ϑLimH = 18 °C lassen, ϑLimC = 20 °C. Dann laut A4/A5: unter 18 °C kein Kühlen (unter ϑLimC), 18–20 °C weder Heizen noch Kühlen, über 20 °C nur Kühlen. (Wahrscheinlich – dass ϑLimC > ϑLimH zulässig ist und so wirkt, folgt aus A4/A5, ist aber nicht ausdrücklich dokumentiert; nach dem Speichern ϑoa/Modus beobachten.)
 4. Otm = 1 (letzte 48 h) bevorzugen statt 2 (Prognose), wenn föhnige Prognosen Fehlentscheidungen bringen. Nach jedem Speichern/Neustart 24 h ohne Wirkung (A12/A14) – im Oktober dann zusätzlich Punkt 6.
 5. MinHr z. B. 60–120 min setzen (Werk 0), damit kein Pendeln Heizen/Kühlen (A10).

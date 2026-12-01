@@ -1,7 +1,7 @@
 # Analyse F12: Wann gibt die Anlage den WP-internen 6-kW-Heizstab frei? (23.10.2026, ~21:30-22:00)
 
-Hilfsskripte: `[lokaler Pfad]`, `..._dpl.py`, `..._log.py`, `..._bv.py`.
-Vorarbeit: `[lokaler Pfad]`, `[lokaler Pfad]` (öffentliche Recherche dort schon erschöpft, hier nicht wiederholt).
+Hilfsskripte: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f12_20261023_pdf.py`, `..._dpl.py`, `..._log.py`, `..._bv.py`.
+Vorarbeit: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Abtauung_Heizstab_20261022.md`, `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_Winterbetrieb_Heizkurve_Heizstab_Abtauung_20261023.md` (öffentliche Recherche dort schon erschöpft, hier nicht wiederholt).
 
 ## Kurzantwort
 - **Die Freigabe des internen Heizstabs ist über die Hoval-Datenpunkte NICHT einstellbar oder sichtbar.** In der offiziellen Datenpunktliste (Stand April 2026) gibt es keinen Bivalenzpunkt, keine Heizstab-Verzögerung und keinen Heizstab-Status für die UltraSource. **sicher** (Liste vollständig durchsucht).
@@ -24,16 +24,16 @@ Vorarbeit: `[lokaler Pfad]`, `[lokaler Pfad]` (öffentliche Recherche dort schon
 | – | 32-031 / 30-031 | Zuo. Ausg. Elektroheizeinsatz / Sperr-Kontakt ELH | nicht im Modbus | – | TTE-Doku 4 214 513 S. 153/154 | nur WW-Nachladung (Speicher-Heizstab), nicht der WP-Stab (sicher laut Text) |
 
 ## Belege im Einzelnen
-1. **Datenpunktliste** `[lokaler Pfad] Heating & Cooling\Hoval Modbus Datenpunktliste Stand April 2026 (1).xlsx`, Suche nach „Bivalen|Zusatzh|Elektro|ELH|E-Heiz|Notbetrieb|Monoenerg“: Treffer nur 18743 (Statustext mit „26 = Bivalenzabschaltung“), 27549ff (09-012) und ECR461-Zähler 31657ff. Kein Heizstab-Parameter. **sicher**
+1. **Datenpunktliste** `C:\Users\user\Claude\Projects\Heizung\Loxone-Templates\Hoval Heating & Cooling\Hoval Modbus Datenpunktliste Stand April 2026 (1).xlsx`, Suche nach „Bivalen|Zusatzh|Elektro|ELH|E-Heiz|Notbetrieb|Monoenerg“: Treffer nur 18743 (Statustext mit „26 = Bivalenzabschaltung“), 27549ff (09-012) und ECR461-Zähler 31657ff. Kein Heizstab-Parameter. **sicher**
 2. **Volllogger** `~/hoxpi_fulllog/2026-*.csv.gz` (5 min, 30.07.–21.10.2026, 23 880 Zeilen): Werteverteilung siehe Tabelle. Fun fact: 18722 (Status WEZ 1) einmal = 44 am 23.08. 12:00 (Bedienvorgang, 1561 = 5 zur selben Zeit). **sicher**
 3. **W3-Wächter** `~/heizstab_watch.log`: 0 ALARM-Zeilen seit 24.09.2026 (Stand 23.10. 21:58). Erkennung über P_el mit Modulations-Tor (Stab = hohe Leistung bei stehendem/schwach modulierendem Verdichter). **sicher**
-4. **TTE-Doku 4 214 513** (`[lokaler Pfad]`, öffentlich unter https://www.gp-joule.com/fileadmin/content/PDF-Dateien/Technische_Unterlagen_Steuerung_Hoval.pdf): ELH nur S. 153/154 im WW-Block. Keine Bivalenz-/Zusatzheizungsparameter für WP-WEZ. **sicher**
+4. **TTE-Doku 4 214 513** (`C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\quellen\Technische_Unterlagen_Steuerung_Hoval.pdf`, öffentlich unter https://www.gp-joule.com/fileadmin/content/PDF-Dateien/Technische_Unterlagen_Steuerung_Hoval.pdf): ELH nur S. 153/154 im WW-Block. Keine Bivalenz-/Zusatzheizungsparameter für WP-WEZ. **sicher**
 5. **Technikhandbuch UltraSource B** (lokal `...\quellen\Hoval_UltraSource_B_Technikhandbuch.pdf`, öffentlich https://www.hoval.ch/de_CH/medias/sys_master/celum_assets/4221940_UltraSource-B-Technikhandbuch_de.pdf): „Elektroheizeinsatz 1 bis 6 kW“, (17) = 3×400 V/6 kW, S. 6 „Bivalent- und Kaskadenmanagement“, S. 40 Bivalenzpunkt nur allgemein. Keine Werte. **sicher**
 6. **iDM Navigator 2.0 Bedienungsanleitung** (lokal `...\quellen\IDM_Navigator_2.0_Bedienungsanleitung.pdf`, öffentlich https://assets.sta.io/site_media/u/files/2019/01/22/IDM_Navigator_2.0_Bedienungsanleitung.pdf):
    - S. 53: „Bivalenzpunkt 1 (0 °C) … unterhalb dieser Außentemperatur … der zweite/dritte Wärmeerzeuger dazu geschalten, wenn die Wärmepumpe die Sollvorlauftemperatur nicht erreicht.“ Bivalenzpunkt 2 (-10 °C): darunter nur noch 2. WEZ (bei Strategie Parallel/Alternativ).
    - S. 72, Störung 270: „wenn alle Verdichterstufen für mehr als 10 Stunden blockiert sind … Aushebelung des Bivalenzpunktes“ → Stab auch oberhalb des Bivalenzpunkts. Störung 271/272: manuelle Bivalenz, Bivalenz mit reduzierter Temperatur (ECO, kein WW).
    - Gilt für iDM; Übertragung auf die HAICO-Firmware der UltraSource: **wahrscheinlich** (baugleich AERO SLM 6-17).
-7. **iDM-Menütabelle einer realen Anlage** (`[lokaler Pfad]`, iPump T 2-8, SW 20.22/20.23): Bivalenz-Block „Minimale Stehzeit 10 Min“, „Minimale Laufzeit 10 Min“, „**Abweichungsgradminuten Heizen 180 °Km**“, „Abweichungsgradminuten Warmwasser 240 °Km“, „Umschalttemperatur Verdichter/Bivalenz 52 °C“, Bivalenzpunkte dort -90/-40 °C (= praktisch aus). Werte einer fremden Anlage → **Vermutung** für deine.
+7. **iDM-Menütabelle einer realen Anlage** (`C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_20261013\navigator20_menuetabelle.txt`, iPump T 2-8, SW 20.22/20.23): Bivalenz-Block „Minimale Stehzeit 10 Min“, „Minimale Laufzeit 10 Min“, „**Abweichungsgradminuten Heizen 180 °Km**“, „Abweichungsgradminuten Warmwasser 240 °Km“, „Umschalttemperatur Verdichter/Bivalenz 52 °C“, Bivalenzpunkte dort -90/-40 °C (= praktisch aus). Werte einer fremden Anlage → **Vermutung** für deine.
 9. Web-Nachsuche heute: energiesparhaus-Thread 69911 (Raumeinfluss) ohne Heizstab-Aussage (https://www.energiesparhaus.at/forum-hoval-ultrasource-mit-toptronic-e-raumeinfluss-einstellbar/69911). Threads 56645/69252/70426/75450 bereits am 23.10. geprüft (FUND_Winterbetrieb). Forumszitat Optihome: „Um den Heizstab abzuschalten solltest du einfach die Sicherung rausmachen.“ (https://www.energiesparhaus.at/forum-hoval-ultrasource-lwp-allgemeiner-austausch-und-anlage-optimieren/56645_2)
 
 ## Deutung
@@ -52,7 +52,7 @@ Vorarbeit: `[lokaler Pfad]`, `[lokaler Pfad]` (öffentliche Recherche dort schon
 
 **Prüfrezept (nur lesend), je Tag mit AT-Minimum < 0 °C:**
 1. `~/heizstab_watch.log` nach `ALARM` greppen.
-2. Im Volllogger 18743, 18745, 19485, 27549 auf Werte ≠ Ruhewert prüfen (Skript `[lokaler Pfad]`, Glob auf neue Tage anpassen).
+2. Im Volllogger 18743, 18745, 19485, 27549 auf Werte ≠ Ruhewert prüfen (Skript `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f12_20261023_log.py`, Glob auf neue Tage anpassen).
 3. Bei einem Treffer: AT, VL-Soll/Ist (Gradminuten der letzten 2 h), Modulation, Fehlercode, Abtau-Muster X4 (V102) der 2 h davor notieren → daraus Bivalenzpunkt und Verzögerung empirisch ableiten.
 
 ## Was bringt uns das (Stromkosten)
@@ -62,7 +62,7 @@ Vorarbeit: `[lokaler Pfad]`, `[lokaler Pfad]` (öffentliche Recherche dort schon
 
 ## Offene Reste
 1. Echte Werte BV002/BV003 (Bivalenzpunkt), Gradminuten und Strategie im HAICO V1.18.004: nur über Servicemenü/Hoval-Techniker oder passiv aus einem echten Ereignis. Frage an Hoval-Service beim nächsten Termin: „Bivalenzpunkt und Freigabeverzögerung Elektroheizeinsatz UltraSource, Werkseinstellung?“
-2. 09-011 „bedingte Freigabe“ (Modus zu 09-012) ist nicht im Modbus. Am Bediengerät ablesbar (WEZ-Parameter 09-011), der Betreiber bei Gelegenheit.
+2. 09-011 „bedingte Freigabe“ (Modus zu 09-012) ist nicht im Modbus. Am Bediengerät ablesbar (WEZ-Parameter 09-011), Betreiber bei Gelegenheit.
 3. Volllogger-Dateien ab 22.10. wurden vom Glob `2026-*.csv.gz` nicht erfasst (vermutlich noch nicht gepackt). Für den Zeitraum bis 21.10. ist die Aussage vollständig.
 4. Ob der Stab beim Abtauen stützt (Forum-Hinweis haustechnikdialog): bisher 3 Abtauungen ohne Stab (ANALYSE_Abtauung 22.10.), aber alle bei AT > 0 °C.
 

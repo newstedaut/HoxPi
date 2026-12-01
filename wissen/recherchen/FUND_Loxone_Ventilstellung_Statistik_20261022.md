@@ -82,7 +82,7 @@ Quelle: https://www.loxone.com/dede/kb/statistiken/ (englisch: https://www.loxon
 - knx-user-forum: kein passender Treffer zu Loxone-IRR + Auskühlen.
 - Konkreter Beleg zu "Raumregler schließt wegen Ofen/Fremdwärme, Boden kühlt aus" mit Loxone: nur indirekt (Sonnen-Überschwingen-Thread oben), keine direkte Ofen-Erfahrung gefunden.
 
-## 4. WAS BRINGT UNS DAS (Vorschlag – der Betreiber entscheidet und baut selbst)
+## 4. WAS BRINGT UNS DAS (Vorschlag – Betreiber entscheidet und baut selbst)
 
 Ziel: Je Raum den Heiz-Stellwert der IRR alle 5 min mitschreiben, 14 Tage sammeln, dann Öffnungsanteil (Mittelwert, Anteil Zeit > 0 %, Anteil Zeit = 0 %) auswerten – und gleichzeitig per API lesbar machen.
 

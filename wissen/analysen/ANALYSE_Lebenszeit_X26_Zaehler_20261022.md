@@ -31,7 +31,7 @@ Quelle: RS485-Sniffer `~/rs485_sniff/log/rs485_2026-10-22.log`, `rs485_dump20.py
 ## Vorschlag (nur Vorschlag, nichts geaendert)
 
 - Loop (lesend): je Tag um 23:59 Bytes 59-74 aus dem X26-Log notieren (Delta Waerme, Strom, Stunden, Starts -> Tages-AZ, Laufzeit/Start). Kein Anlagenzugriff noetig.
-- Spaeter (der Betreiber entscheidet): Betriebsstunden/Starts als Datenpunkte in HoxPi/Loxone aufnehmen (Pi-Dienst, nicht Hoval).
+- Spaeter (Betreiber entscheidet): Betriebsstunden/Starts als Datenpunkte in HoxPi/Loxone aufnehmen (Pi-Dienst, nicht Hoval).
 
 ## Offen
 

@@ -18,7 +18,7 @@ Offizielle Doku: MinHr Standard 0, „minimum runtime must be met before switchi
 **Wahrscheinlich:** MinHr zählt ab Loxone-Ausgang H, die WP startet aber typisch erst ~20 min nach der Anforderung. Von 40 min Mindestlaufzeit bleiben so ~20 min Verdichterlauf → genau die 15–25-min-Läufe der Klasse c-Lox (Median 25 min). Der 20-min-Verzug sitzt auf Hoval-Seite (Zuschalt-/Einschaltverzögerung für externe Anforderung oder Mindeststehzeit; iDM/Hoval-Belege in STAND.md nennen 15 min Zuschaltzeit) — **Vermutung**, welcher Parameter genau.
 **Nicht ermittelbar:** ob die Live-Config = Stand 18.10. ist (keine Datei vom Miniserver gelesen); exakter Verzug < 5 min.
 
-## Einstellvorschlag (nur Vorschlag – nichts verstellt, der Betreiber entscheidet)
+## Einstellvorschlag (nur Vorschlag – nichts verstellt, Betreiber entscheidet)
 1. **MinHr am Klimacontroller HC1 von 40 auf 60 min** (Parameter „Mindestlaufzeit“/TimePump). Wirkung: ~40 min Verdichterlauf statt ~20 min bei gleicher Anforderung. Rückweg: Wert zurück auf 40.
 2. Sauberer, aber mehr Arbeit: Mindestlaufzeit ab **echtem Verdichterstart** statt ab Anforderung – Monoflop (https://www.loxone.com/dede/kb/monoflop/) auf steigende Flanke „Verdichter läuft im Heizen“ (1539 = 1 und Modulation > 0), 40 min, ODER-verknüpft mit H vor dem „Heizen extern“-Schreibwert.
 3. Den Hoval-seitigen Verzug am Bedienteil klären (nur ablesen): welcher Parameter verzögert den Start nach externer Anforderung um ~20 min?

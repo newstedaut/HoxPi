@@ -5,13 +5,13 @@ Die Raumregler zeigten um 02:04Z averageOutdoorTemp -1,7 C (Bitte an den Loop im
 
 ## Datenquelle
 - Loxone-MCP `control_state`, 02.11. 04:09-04:11Z: averageOutdoorTemp aller Raumregler, operatingMode aller Raumregler, Klimacontroller UG (`<UUID>`).
-- Volllogger `~/hoxpi_fulllog/2026-10-31.csv` bis `2026-11-02.csv`, Spalte 1477, letzte 576 Punkte (31.10. 05:15 bis 02.11. 05:10), Script `[lokaler Pfad]`.
-- Verdrahtung: `[lokaler Pfad]`, `ANALYSE_HK1_Anforderungspause_20261024.md`.
+- Volllogger `~/hoxpi_fulllog/2026-10-31.csv` bis `2026-11-02.csv`, Spalte 1477, letzte 576 Punkte (31.10. 05:15 bis 02.11. 05:10), Script `C:\Users\user\Claude\data\vorhernachher_20261024\or_stich_0515.py`.
+- Verdrahtung: `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\VERBESSERUNGEN_20261018.md`, `ANALYSE_HK1_Anforderungspause_20261024.md`.
 
 ## Ergebnis
 | Regler | averageOutdoorTemp | operatingMode | Mode-Eingang Heizsaison |
 |---|---|---|---|
-| Wohnzimmer, Buero, Zimmer OG 1, Zimmer OG 2, Technikraum, Nebengebäude | -1000 | 1 | verbunden |
+| Wohnzimmer, Buero, Zimmer, Zimmer, Technikraum, Nebengebäude | -1000 | 1 | verbunden |
 | Badezimmer | -1,7 | 1 | nicht in der Liste der sechs |
 | WC UG, Garage | -1,7 | 4 | nicht verbunden (WC UG: Umbau 01.11. Def=4) |
 

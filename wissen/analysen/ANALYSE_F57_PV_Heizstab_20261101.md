@@ -11,9 +11,9 @@ Erstellt 01.11.2026 ~16:00 (Claude, Analyse-Agent, nur lesend). Keine Schreibzug
 | Größe | Quelle | Auflösung |
 |---|---|---|
 | Heizstab-Energie | Loxone Meter „Heizstab Trinkwasser" (UUID <UUID>), `control_statistics` Gruppe 2, diff/day und diff/hour; Gruppe 1 = Leistung | 0,001 kWh; Tagesbucket 00:00 Ortszeit |
-| WP-WW-Wärme | Volllogger `~/hoxpi_fulllog/<Tag>.csv(.gz)` auf dem Pi, Reg **27489** „Wärmemenge WW (kWh)" (Zuordnung aus `[lokaler Pfad]`) | **1 kWh** (Ganzzahl) |
+| WP-WW-Wärme | Volllogger `~/hoxpi_fulllog/<Tag>.csv(.gz)` auf dem Pi, Reg **27489** „Wärmemenge WW (kWh)" (Zuordnung aus `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Arbeitszahl_Aussen_20261022.md`) | **1 kWh** (Ganzzahl) |
 | WW-Ist oben | Volllogger Reg 1500 (×10), Reg 1504 (WW-Ladung WP), 25611/25612 (P_el/P_th) | 5 min, Zeitstempel CET |
-| Legionellen-Logik | `[lokaler Pfad]` (neueste lokale Datei, 25.10.2026 13:03), nur gelesen (Select-String) | – |
+| Legionellen-Logik | `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_wwabend_20261025_NEU.Loxone` (neueste lokale Datei, 25.10.2026 13:03), nur gelesen (Select-String) | – |
 | Legionellen-Zähler live | `loxone__control_state` UUID <UUID> | – |
 | Netzbezug | Loxone Meter „Hauptstromzähler" (UUID <UUID>), diff/hour | – |
 
@@ -90,7 +90,7 @@ Zeiten Volllogger = MEZ, Loxone = UTC (+1 h).
 - Die Aussage „52,0 → 58,5 °C von 13:39–14:54 ohne WP" deckt sich mit dem Volllogger, wenn die Zeiten MEZ sind (13:40 52,4; 14:55 58,5) [sicher].
 
 ## Ergebnis 3 – Was setzt den Legionellenzähler zurück?
-Kette laut `[lokaler Pfad]` (Abschnitt „10. LEGIONELLEN-WAECHTER (24.10.2026)") [sicher für die Datei, wahrscheinlich für den laufenden Miniserver – Datei ist der Stand 25.10.]:
+Kette laut `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_wwabend_20261025_NEU.Loxone` (Abschnitt „10. LEGIONELLEN-WAECHTER (24.10.2026)") [sicher für die Datei, wahrscheinlich für den laufenden Miniserver – Datei ist der Stand 25.10.]:
 
 1. Formel „Legionellen: kühlerer oberer Fühler" = `MIN(I1;I2)` aus 1-Wire-Fühler „Warmwasserspeicher oben" und Hoval SF1 „Aktuelle Warmwasserspeichertemperatur Oben" (= Reg 1500).
 2. Schwellwertschalter „kühlerer Fühler ab 60 °C (aus unter 59,5)".
@@ -117,4 +117,4 @@ Kette laut `[lokaler Pfad]` (Abschnitt „10. LEGIONELLEN-WAECHTER (24.10.2026)"
 ## Was bringt uns das
 - PV-Stab brachte im September 2,9 kWh/Tag (16,5 % der WW-Wärme) und sparte ≈ 1 kWh WP-Strom/Tag – im Oktober nichts, weil gesperrt.
 - Der Legionellen-Wächter funktioniert: erster Reset heute nach 30 min ≥ 60 °C. Er hängt am Heizstab, weil die WP 60 °C nicht erreicht.
-- Kostenhebel: Pflichtlauf So 12–18 läuft im Winter aus dem Netz (heute 9,6 kWh). Option zur Entscheidung (der Betreiber): Pflichtlauf erst nach WP-Vorladung auf 57 °C starten oder Intervall prüfen (aktuell fällig ab 6,5 d).
+- Kostenhebel: Pflichtlauf So 12–18 läuft im Winter aus dem Netz (heute 9,6 kWh). Option zur Entscheidung (Betreiber): Pflichtlauf erst nach WP-Vorladung auf 57 °C starten oder Intervall prüfen (aktuell fällig ab 6,5 d).

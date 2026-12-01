@@ -8,7 +8,7 @@ Gegenstand: iDM AERO SLM / Navigator 2.0 & Hoval UltraSource B / TopTronic E / H
 ## 1. TopTronic E Kurzbedienungsanleitung (Heizung & Allgemein)
 
 - **Quelle:** https://www.hoval.at (Offizielle Hoval Dokumenten-Bibliothek)  
-- **Lokale Datei:** `[lokaler Pfad]` (2,45 MB)  
+- **Lokale Datei:** `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\quellen\TopTronic_E_Kurzbedienung_Heizung.pdf` (2,45 MB)  
 - **Datum:** 2023  
 - **Kennzeichnung:** Herstellerdoku  
 - **Inhalt & Zitat:**  
@@ -18,7 +18,7 @@ Gegenstand: iDM AERO SLM / Navigator 2.0 & Hoval UltraSource B / TopTronic E / H
 ## 2. TopTronic E Kurzbedienungsanleitung (Lüftung / HomeVent)
 
 - **Quelle:** https://www.hoval.ch / https://www.hoval.at  
-- **Lokale Datei:** `[lokaler Pfad]` (1,21 MB)  
+- **Lokale Datei:** `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\quellen\TopTronic_E_Kurzbedienung_Lueftung.pdf` (1,21 MB)  
 - **Datum:** 2023  
 - **Kennzeichnung:** Herstellerdoku  
 - **Inhalt & Zitat:**  
@@ -29,7 +29,7 @@ Gegenstand: iDM AERO SLM / Navigator 2.0 & Hoval UltraSource B / TopTronic E / H
 ## 3. Hoval UltraSource Smart-Grid-Fähigkeit (Herstellerbescheinigung & SG-Ready)
 
 - **Quelle:** https://www.hoval.at (Offizielle Herstellerbescheinigung)  
-- **Lokale Datei:** `[lokaler Pfad]` (341 kB)  
+- **Lokale Datei:** `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\quellen\Hoval_UltraSource_SG_Ready_Bescheinigung.pdf` (341 kB)  
 - **Datum:** 2022–2024  
 - **Kennzeichnung:** Herstellerdoku  
 - **Inhalt & Zitat:**  

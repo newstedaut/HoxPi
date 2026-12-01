@@ -1,6 +1,6 @@
 # F164: Wann schreibt Loxone 1490 zurueck? (Orchestrator 06.11.2026 11:54)
 
-Quellen: Projektdatei `[lokaler Pfad]` (nur gelesen, Skript `[lokaler Pfad]`), Bridge-Protokoll `journalctl -u hoval-bridge` ab 05.11. 23:03 (`or_f164b_pi.py`), HoxPi `schreiblast`, Volllogger.
+Quellen: Projektdatei `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261105_2111_config_ohne_merkerdraehte.Loxone` (nur gelesen, Skript `C:\Users\user\Claude\data\regelwaechter\or_f164.py`), Bridge-Protokoll `journalctl -u hoval-bridge` ab 05.11. 23:03 (`or_f164b_pi.py`), HoxPi `schreiblast`, Volllogger.
 Vorbehalt: Ob die Datei genau dem Stand im Miniserver entspricht, ist hier nicht geprueft. Der Aktor ist seit Langem unveraendert [wahrscheinlich].
 
 ## Ergebnis
@@ -26,4 +26,4 @@ Vorbehalt: Ob die Datei genau dem Stand im Miniserver entspricht, ist hier nicht
 - Fuer Versuche an 1490 und 1497: Schreibzeit nicht ans Uhr-Raster legen, sondern direkt nach dem letzten `SET reg` im Bridge-Protokoll. Bei 1497 haelt das rund 5 min. Bei 1490 ist es bei ruhiger Aussentemperatur am laengsten, bei steigender oft nur 2-3 min.
 - Die Versuche E6/E14 sind damit fahrbar, wenn das Schreiben nach jedem Loxone-Takt wiederholt wird. E6 wird dabei den Timer pruefen muessen: Jeder Rueckschreibwert liegt kurz unter der Schwelle.
 - Fuer die Regelkette: 1490 aendert sich in Schritten von 0,1 K mit der Aussentemperatur und wird dabei bis zu dreimal je 5 min gesendet (Schreiblast gering, 0,4 je min).
-- der Betreiber muss nichts tun.
+- Betreiber muss nichts tun.

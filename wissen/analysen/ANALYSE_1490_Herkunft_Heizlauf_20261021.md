@@ -34,7 +34,7 @@ Loxone, über diese Kette:
 
 ## 3. Was bringt uns das / Vorschläge (nur Vorschläge, nichts geschrieben)
 1. **Loop-Frage „wer schreibt 1490“ ist erledigt** – keine Messung mehr nötig.
-2. **Winter-Check (der Betreiber, Loxone Config):** Bei < 0 °C außen wird die Raumkorrektur weiter abziehen. Solange die Räume ihr Soll halten, ist das gut (niedriger VL = besserer COP). Wenn es bei Frost zu kalt wird: zuerst **Steilheit 0,9 → 1,0** am Heatmixer HC1, nicht die Hoval anfassen.
+2. **Winter-Check (Betreiber, Loxone Config):** Bei < 0 °C außen wird die Raumkorrektur weiter abziehen. Solange die Räume ihr Soll halten, ist das gut (niedriger VL = besserer COP). Wenn es bei Frost zu kalt wird: zuerst **Steilheit 0,9 → 1,0** am Heatmixer HC1, nicht die Hoval anfassen.
 3. **Überhöhung 30684/30685 3,0 → 1,5 K** (Bedienteil): senkt Ein- und Abschaltpunkt um 1,5 K, ~3–4 % weniger Strom im Heizbetrieb. Umkehrbar.
 4. Optional später: Max 40 °C am Heatmixer ist für Fußboden ok; nicht erhöhen.
 

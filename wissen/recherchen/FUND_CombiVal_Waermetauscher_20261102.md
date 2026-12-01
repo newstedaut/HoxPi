@@ -5,9 +5,9 @@ Welche Fläche und Leistung hat das Glattrohr-Register des Hoval CombiVal ESR (4
 
 Quellen:
 - Q1: Hoval Katalog „Speicher Trinkwassererwärmung 2026/27“ (DE), https://cdn.hoval.com/speicher_trinkwassererwarmung_katalog_2026_de_exa_hybris_original.pdf – am 02.11.2026 per curl geladen, pdftotext; Diagramme S. 13 (PDF-Seite 36) als Bild gerendert und abgelesen.
-- Q2: Messung [lokaler Pfad] (1-min-Werte).
-- Lokal: [lokaler Pfad] und ...\FUND_Speicher_Bereitschaftsverlust_EnerVal_CombiVal_20261022.md (Typ/Rolle CombiVal = WW-Speicher, 3,8 m², Art.-Nr. 7015 967).
-- Kein lokal per pdftotext erzeugter Hoval-Katalog unter [lokaler Pfad] gefunden (Suche *.txt nach „CombiVal ESR“: nur Orchestrator-Logs).
+- Q2: Messung C:\Users\user\Claude\data\ww_abnahme.csv (1-min-Werte).
+- Lokal: C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_EnerVal_CombiVal_Speicherart_Verifikation_20261023.md und ...\FUND_Speicher_Bereitschaftsverlust_EnerVal_CombiVal_20261022.md (Typ/Rolle CombiVal = WW-Speicher, 3,8 m², Art.-Nr. 7015 967).
+- Kein lokal per pdftotext erzeugter Hoval-Katalog unter C:\Users\user\Claude\Projects\Heizung\ gefunden (Suche *.txt nach „CombiVal ESR“: nur Orchestrator-Logs).
 
 ## Belegt (Q1, Katalog 2026/27)
 - [sicher] Register: „Grosses Glattrohrregister emailliert, fest eingebaut“.

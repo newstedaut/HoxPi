@@ -7,7 +7,7 @@ Claude, Subagent, nur gelesen. An Anlage, Bussen, Loxone und Pi nichts geändert
 4. **Weglassen spart netto etwa nichts.** Lassen und im Stundenbericht umbenennen. [wahrscheinlich]
 
 ## Kette im Projekt
-`[lokaler Pfad]` (Zeile für Zeile gleich mit `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone`). Der Miniserver fährt laut Z. 155 einen älteren Stand, die Kette ist dort gleich. [wahrscheinlich: Stand; sicher: gleiche Kette in den Dateien]
+`C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_kwl_zirk_wcug_20261101_NEU.Loxone` (Zeile für Zeile gleich mit `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone`). Der Miniserver fährt laut Z. 155 einen älteren Stand, die Kette ist dort gleich. [wahrscheinlich: Stand; sicher: gleiche Kette in den Dateien]
 
 | Zeile | Baustein | Wirkung |
 |---|---|---|
@@ -54,11 +54,11 @@ Der Monoflop läuft **doch nach**: jede weitere Stufe startet die 90 min neu. 01
 - **Empfehlung: lassen.** Rückweg, falls doch umgebaut: Eingang Z. 16380 wieder direkt auf `<UUID>`. Vorher Backup und Skill `loxone-xml-umbau`.
 
 ## Offen
-- Projektanweisung "nachts 45" und die Notizen Z. 16252, 16378, 17027 korrigieren: nicht geändert, Entscheidung bei der Betreiber.
+- Projektanweisung "nachts 45" und die Notizen Z. 16252, 16378, 17027 korrigieren: nicht geändert, Entscheidung bei Betreiber.
 - Knappe Fälle: 02.11. 01:05-01:11 und 31.10. 03:10 stand 1500 bei 47,3 unter Soll 52 ohne Start. Die genaue Schwelle bleibt offen (4,7 K reicht nicht immer, F79).
 - Zapfungen sind aus SF2 abgeleitet, nicht direkt gemessen.
 - Miniserver-Stand nicht zurückgelesen; `system_status` zeigt keinen Projektstand.
 
 ## Quellen (nur gelesen)
-- Pi: `/home/<user>/hoxpi_fulllog/ww_hires.csv`, Kopie `[lokaler Pfad]`; Volllogger `[lokaler Pfad]` ... `2026-11-02.csv`; `[lokaler Pfad]`.
-- Skripte: `[lokaler Pfad]`.
+- Pi: `/home/<user>/hoxpi_fulllog/ww_hires.csv`, Kopie `C:\Users\user\Claude\data\vorhernachher_20261024\f84_ww.csv`; Volllogger `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-28.csv` ... `2026-11-02.csv`; `C:\Users\user\Claude\data\ww_abnahme.csv`.
+- Skripte: `C:\Users\user\Claude\data\vorhernachher_20261024\f84_*.py`.

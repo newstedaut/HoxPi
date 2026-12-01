@@ -4,10 +4,10 @@
 Wie lang sind die Pausen zwischen Heizl?ufen je AT-Band (<3, 3?6, 6?9, >9 ?C)? Erkl?rt die Abk?hlrate des R?cklaufs 1535 (K/h) die Pausenl?nge? Wie viel der Pause ist "Abk?hlen bis Schwelle" (RL ? 1520 ? HV012 1,0 K), wie viel HKA59-Verz?gerung (15 min), wie viel "Loxone-Anforderung fehlt (1490 = 0)" bzw. WW-Ladung/Abtauung dazwischen?
 
 ## Datenquelle
-- Volllogger am Pi (nur gelesen, per `[lokaler Pfad]`): `/home/<user>/hoxpi_fulllog/2026-10-24.csv.gz` ? `2026-10-30.csv.gz`, `/home/<user>/hoxpi_fulllog/2026-10-31.csv`, `/home/<user>/hoxpi_fulllog/2026-11-01.csv` (Stand 01.11. 23:55), 2604 Zeilen, 5-min-Raster, keine L?cken (25.10. Zeitumstellung: 300 Zeilen, als 5-min-Schritte gez?hlt).
+- Volllogger am Pi (nur gelesen, per `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\hoxpi_ssh.py`): `/home/<user>/hoxpi_fulllog/2026-10-24.csv.gz` ? `2026-10-30.csv.gz`, `/home/<user>/hoxpi_fulllog/2026-10-31.csv`, `/home/<user>/hoxpi_fulllog/2026-11-01.csv` (Stand 01.11. 23:55), 2604 Zeilen, 5-min-Raster, keine L?cken (25.10. Zeitumstellung: 300 Zeilen, als 5-min-Schritte gez?hlt).
 - Spalten: 1477 AT, 1490 HK1-Soll Loxone, 1501, 1520 Soll K?lteregler, 1525 VL, 1535 RL, 1539 Betriebsart, 25611 P_el (Rohwert/100 kW).
-- Vorarbeiten: `[lokaler Pfad]`, `[lokaler Pfad]`, `[lokaler Pfad]`, Argon MD-14 `[lokaler Pfad]` (nur Kopf gelesen; Pausenliste neu gerechnet, weil MD-14 nur bis 01.11. 15:50 reicht und keine Abk?hlrate/Schwellenzeit enth?lt).
-- Zwischenablage der Rohzeilen (nur Cache, keine Projektdatei): `[lokaler Pfad]`, `[lokaler Pfad]`.
+- Vorarbeiten: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Heizpausen_mild_20261031.md`, `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F54_Laufende_Ursachen_KW44_20261031.md`, `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F54_Hysterese_HV011_HV012_20261031.md`, Argon MD-14 `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ARGON_Heizpausen_Okt2026.md` (nur Kopf gelesen; Pausenliste neu gerechnet, weil MD-14 nur bis 01.11. 15:50 reicht und keine Abk?hlrate/Schwellenzeit enth?lt).
+- Zwischenablage der Rohzeilen (nur Cache, keine Projektdatei): `C:\Users\user\AppData\Local\Temp\f54_rows.json`, `C:\Users\user\AppData\Local\Temp\f54_P.json`.
 
 ## Methode
 - Lauf = zusammenh?ngende Zeilen mit 25611 > 0,5 kW; Heizlauf = Mehrheit 1539 = 1. 24.10.?01.11. 24:00: 105 L?ufe, 72 Heizl?ufe, 31 WW, 1 Abtauung, 1 Typ 17 ? 71 Pausen zwischen zwei Heizl?ufen [sicher].

@@ -1,7 +1,7 @@
 # ANALYSE Verdichterstarts pro Jahr – Hochrechnung aus dem Volllogger (Orchestrator 23.10.2026 13:00)
 
 Quelle: Pi `~/hoxpi_fulllog/2026-07-30.csv.gz` … `2026-10-23.csv` (5-min-Raster, 86 Tage), nur lesend.
-Skript `[lokaler Pfad]` (auf dem Pi unter /tmp ausgeführt), Rohausgabe `...\Emulation\or_starts_jahr_20261023_1300.out`.
+Skript `C:\Users\user\Claude\Projects\Heizung\Emulation\or_starts_jahr_20261023_1300.py` (auf dem Pi unter /tmp ausgeführt), Rohausgabe `...\Emulation\or_starts_jahr_20261023_1300.out`.
 Start = 18726 (Modulation) von 0 auf >0; Art nach 1539 (1 Heizen, 4 WW, 2 Kühlen). Außentemp. = 1477/10 (Tagesmittel). Keine Datenlücken außer 03.09. (1 Lücke).
 
 ## Gegenprobe (sicher)
@@ -17,7 +17,7 @@ Start = 18726 (Modulation) von 0 auf >0; Art nach 1539 (1 Heizen, 4 WW, 2 Kühle
 
 Heizläufe-Median: Aug 20 min, Sep 20 min, Okt 25 min; ≤ 20 min: 23/30, 38/66, 31/84 – der Anteil kurzer Heizläufe sinkt mit kälterem Wetter.
 
-## Hochrechnung aufs Jahr (Vermutung – Klimatage Alpenort (~rund 1000 m) grob geschätzt, kein Messwert < 3 °C)
+## Hochrechnung aufs Jahr (Vermutung – Klimatage Alpenort grob geschätzt, kein Messwert < 3 °C)
 - AT < 9 °C (Nov–Mär, ~150 Tage) × 8–10 = 1.200–1.500
 - 9–13 °C (Apr/Mai/Okt, ~80 Tage) × 6,6 ≈ 530
 - 13–20 °C ohne Kühlen (~75 Tage) × 4,8 ≈ 360
@@ -35,4 +35,4 @@ Die Startzahl ist kein akutes Verschleißproblem. Der Hebel MinHr 60 / Mindestla
 
 ## Offen / nicht ermittelbar
 - Starts bei < 0 °C und mit Abtauungen: ab erstem Frost nachzählen (Loop, lesend).
-- Klimatage Alpenort (~rund 1000 m) nur geschätzt (keine eigene Jahresreihe).
+- Klimatage Alpenort nur geschätzt (keine eigene Jahresreihe).

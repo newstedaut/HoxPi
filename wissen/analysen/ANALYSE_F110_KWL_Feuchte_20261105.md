@@ -26,6 +26,6 @@ Das Register, das antwortet, ist **23634 "Ventilator Fortluft soll"**. Volllogge
 23634 ist ein Soll, keine gemessene Drehzahl. Ob der Luefter ihm folgt, ist hier nicht gemessen; `10_Wissen\Loxone\Wohnraumlueftung-Feuchteregelung.md` im Vault zeigt im Sommer Laufzeiten auf ~170 W bei unerreichbarem Soll, das spricht dafuer [wahrscheinlich].
 
 ## Was bringt uns das
-Die KWL laeuft fast immer ueber ihrer Grundstufe, weil 55 % meist ueberschritten ist. Das kostet Luefterstrom und Waerme. der Betreiber kann entscheiden, ob der Feuchte-Sollwert (Loxone-Schieber, Reg 23626) angehoben wird. Nichts geaendert.
+Die KWL laeuft fast immer ueber ihrer Grundstufe, weil 55 % meist ueberschritten ist. Das kostet Luefterstrom und Waerme. Betreiber kann entscheiden, ob der Feuchte-Sollwert (Loxone-Schieber, Reg 23626) angehoben wird. Nichts geaendert.
 
-Skripte: `[lokaler Pfad]`, `or_kwl_feuchte2.py`.
+Skripte: `C:\Users\user\Claude\data\regelwaechter\or_kwl_feuchte.py`, `or_kwl_feuchte2.py`.

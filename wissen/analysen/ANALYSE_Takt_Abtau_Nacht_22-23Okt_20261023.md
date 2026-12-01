@@ -58,7 +58,7 @@ Ende-Muster (belegt an 7/7):
 - Takt ist unkritisch: 7 Starts/Tag, keine Pause < 27 min, kein Lauf < 16 min, kein Heizstab, keine Stoerung. **An der Hoval nichts aendern.**
 - Die Heizlaufdauer wird von der Anforderung (`Status_HK1`) bestimmt. Wer kuerzere/laengere Heizlaeufe will, muss an der Loxone-/HK-Anforderung drehen, nicht an Hoval-Parametern.
 - Dass der Verdichter bei 3,8-6,4 C sechs Stunden ohne Heizanforderung steht, ist fuer Effizienz und Abtauung gut (keine Abtauung bei kalter Nacht = kein Waermeentzug aus dem Estrich). Ob die Raeume dabei warm genug bleiben, zeigt dieses Log nicht (Loxone-Raumtemperaturen pruefen, v. a. UG mit Holzofen).
-- **Vorschlag (nur Vorschlag, der Betreiber entscheidet):** Wenn die naechsten kalten Naechte zeigen, dass der Estrich morgens auskuehlt und die WP dann bei der kaeltesten Aussentemperatur (04-07 Uhr) lange laufen muss, waere eine Loxone-Freigabe "Heizen bevorzugt am spaeten Abend/Nachmittag, solange Aussen > 5 C" sinnvoll - waermere Luft, bessere COP, weniger Abtaurisiko. Keine Aenderung an Hoval-Parametern.
+- **Vorschlag (nur Vorschlag, Betreiber entscheidet):** Wenn die naechsten kalten Naechte zeigen, dass der Estrich morgens auskuehlt und die WP dann bei der kaeltesten Aussentemperatur (04-07 Uhr) lange laufen muss, waere eine Loxone-Freigabe "Heizen bevorzugt am spaeten Abend/Nachmittag, solange Aussen > 5 C" sinnvoll - waermere Luft, bessere COP, weniger Abtaurisiko. Keine Aenderung an Hoval-Parametern.
 - Fuer die Gegenproben (D-01, V101) brauchen wir einen Lauf bei Aussen < 3 C bzw. einen Kurzlauf - beides kam heute nicht vor.
 
 ## Offen fuer den Loop (nur lesend)

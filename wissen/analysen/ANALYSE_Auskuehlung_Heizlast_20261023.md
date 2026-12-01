@@ -8,7 +8,7 @@ Orchestrator-Unterauftrag 23.10.2026 ~05:00, **nur lesend** (kein Schreiben an A
 | [VL] | Pi `~/hoxpi_fulllog/2026-10-15..21.csv.gz`, `2026-10-22.csv`, `2026-10-23.csv` (5 min) | 1477 Aussen AF1 (0,1 C), 1490 HK1-Soll Konstantanf. (von Loxone), 1510 Raum-Ist HK1 (Hoval-Raumwert, gegen WZ kalibriert, laeuft bis 0,8 K kaelter als WZ-T_A), 1513 VL-Ist HK1, 1529 HK-Soll, 1535 RL, 18726 Modulation, 1505/1506 Waerme ges. (U32), 27484/85 Waerme Heizen (U32), 27488/89 Waerme WW (U32), 25613/14 Strom (U32), 1519 Starts |
 | [WH] | Pi `~/hoxpi_fulllog/ww_hires.csv` (1 min) | Status_HK1, Modulation, P_el (10 W), P_th (ganze kW), Aussen, Vorlauf/Ruecklauf |
 | [ALT] | `ANALYSE_Takt_Abtau_Nacht_22-23Okt_20261023.md`, `ANALYSE_Datenqualitaet_Volllogger_Winter-AZ_20261023.md`, `ANALYSE_Raumventile_Heizkurve_Winter_20261022.md`, `ANALYSE_Heizsoll_1490_1529_Aussen_20261022.md` | Registerbedeutungen, Loxone-Kette (Heatmixer2 HC1 Steilheit 0,9 / Max 40, Klimacontroller UG threshold 30, Heizgrenze 17 C) |
-| Skripte | `or_auskuehl_20261023_a.py/.out` (Laufbeginn), `_b.py/.out` (Tagesbilanz Zaehler), `_c.py/.out` (Raum 1510 Nacht + Tagesmittel) | alles in `[lokaler Pfad]` |
+| Skripte | `or_auskuehl_20261023_a.py/.out` (Laufbeginn), `_b.py/.out` (Tagesbilanz Zaehler), `_c.py/.out` (Raum 1510 Nacht + Tagesmittel) | alles in `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\` |
 
 Loxone-Raumregler (IRoomControllerV2) sind ueber `control_statistics` **nicht chartbar** -> Raumverlauf nur aus Hoval-Register 1510 (ein Fuehler, WZ-nah). U32-Zaehler: hi*65536+lo; High-Words 1505/27484 = 1 im ganzen Zeitraum.
 
@@ -71,7 +71,7 @@ Zaehler [VL]: 27485 (Heizen lo) 7033 -> 7038 (+5 kWh), 25614 Strom 30383 -> 3038
 ## 2. Wahrscheinlich
 - **Heizlast-Kennwert ohne Ofentage:** 20.-22.10.: 61 kWh / 72 h = 0,85 kW bei dT 10,6 K -> **~80 W/K** WP-Anteil. Dazu kommen innere Gewinne (Personen, Geraete, ~0,3-0,5 kW) und Sonne (Oktober tagsueber relevant). Damit **H gesamt ~100-130 W/K** fuer den heute beheizten Bereich.
 - **Gegenprobe ueber tau:** tau ~225 h und H ~100-130 W/K ergibt eine wirksame Speichermasse von ~22-29 kWh/K. Fuer 2 x 100 m2 mit Estrich + massiven Waenden plausibel -> die beiden Wege widersprechen sich nicht.
-- **Hochrechnung Normaussentemperatur (ANNAHME -15 C fuer Alpenort (~rund 1000 m) ~rund 1000 m, nicht geprueft), Raum 21 C -> dT 36 K:** 80 W/K -> 2,9 kW; 130 W/K -> 4,7 kW. **Heizlast ~3-5 kW** (ohne WW, ohne Ofen).
+- **Hochrechnung Normaussentemperatur (ANNAHME -15 C fuer Alpenort ~rund 1000 m, nicht geprueft), Raum 21 C -> dT 36 K:** 80 W/K -> 2,9 kW; 130 W/K -> 4,7 kW. **Heizlast ~3-5 kW** (ohne WW, ohne Ofen).
 - **Vergleich C17 (ANNAHME ~17 kW nominal, bei A-7/W35 grob 13-17 kW):** Nennleistung ~3-5x Heizlast. Mindestmodulation 33-35 % ergibt hier real 7-8 kW thermisch -> auch bei -15 C liegt die Last unter der kleinsten Stufe. Die WP wird auch im Kernwinter im Ein/Aus-Betrieb laufen (Puffer 400 l [⚠ Korr. 23.10.2026: Puffer = EnerVal 300, 282,4 l] + Estrich puffern das).
 - Der 03:00-Start kam, weil die Loxone-Raumanforderung (Summe `demandHeat` >= threshold 30, [ALT]) bei 1510 = 20,6 C ueberschritten wurde; der Lauf endete ebenfalls durch Loxone.
 
@@ -83,9 +83,9 @@ Zaehler [VL]: 27485 (Heizen lo) 7033 -> 7038 (+5 kWh), 25614 Strom 30383 -> 3038
 - Raumtemperaturen der einzelnen Loxone-Raeume als Zeitreihe (IRoomControllerV2 nicht chartbar, Ofenlogger nur 11.-17.10.).
 - Ofen-Waermemenge (kein Zaehler) -> Ofentage verfaelschen H nach unten.
 - Strom nur des Heizlaufs (25614 hat 1-kWh-Aufloesung; P_el x 39 min ~1,2 kWh -> AZ des Laufs grob ~4, unsicher).
-- Echte Normaussentemperatur Alpenort (~rund 1000 m) (OENORM-Wert nicht nachgeschlagen).
+- Echte Normaussentemperatur Alpenort (OENORM-Wert nicht nachgeschlagen).
 
-## 5. Einstellvorschlag (nur Vorschlag, der Betreiber entscheidet)
+## 5. Einstellvorschlag (nur Vorschlag, Betreiber entscheidet)
 Kette laut [ALT]: Loxone **Heizungsmischer** "Heatmixer2 HC1" (Steilheit 0,9, Max 40 C) + Klimacontroller UG -> Reg 1490. Doku: https://www.loxone.com/dede/kb/heizungsmischer/ , https://www.loxone.com/dede/kb/klimacontroller/ , https://www.loxone.com/dede/kb/intelligente-raumregelung/
 
 1. **Heizkurve nicht anheben.** 33 C VL-Soll bei 2,8 C aussen hat gereicht: 8 h ohne Heizung kostet nur ~0,6-1 K, ein 39-min-Lauf deckt das. Steilheit 0,9 bleibt.

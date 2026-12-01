@@ -1,5 +1,5 @@
 # ANALYSE F78 - Rest Muster a: dunkle Morgenflanken 14.10. und 16.10. (02.11.2026)
-Claude, Subagent, nur lesend. An Anlage, Miniserver, Projektdatei und Pi nichts geändert. Ergänzt `[lokaler Pfad]`.
+Claude, Subagent, nur lesend. An Anlage, Miniserver, Projektdatei und Pi nichts geändert. Ergänzt `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F78_MusterAB_20261102.md`.
 Zeiten lokal (MESZ), Z = UTC. Akku + = Entladung, Netz + = Bezug.
 
 ## Ergebnis
@@ -30,7 +30,7 @@ Dunkle Morgenflanken seit 01.08.: nur diese 2 (Statistik „Berechneter SG Ready
 | IL6 (25611) | 14.10. 3,95, 16.10. 3,69, aber 19.10. 4,82 ohne Flanke | **kein Unterscheider** [sicher] |
 | Lastprioritäten | Wallbox 0 (F76). Heizstab-Zähler 14.-16.10. 0. **Heizkörper an** | **Heizkörper ist der Unterscheider** [sicher Messung, Kette wahrscheinlich] |
 | Reset E-Auto-Logik | Braucht Wallbox OL1 > 2 (Formel O63508, Stand 11.10. Z. 8258); Wallbox 0 | **nein** [wahrscheinlich] |
-| Miniserver-Neustart, Speicherung | Kein Stand in `[lokaler Pfad]` zwischen 11.10. 00:34 und 18.10. 16:53. Keine Lücke in den 10-min-Punkten. Kein Neustart-Protokoll lesbar, Pi-Journal erst ab 01.11. | **kein Hinweis, nicht ausgeschlossen** [wahrscheinlich] |
+| Miniserver-Neustart, Speicherung | Kein Stand in `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\` zwischen 11.10. 00:34 und 18.10. 16:53. Keine Lücke in den 10-min-Punkten. Kein Neustart-Protokoll lesbar, Pi-Journal erst ab 01.11. | **kein Hinweis, nicht ausgeschlossen** [wahrscheinlich] |
 | Sprung Akkuzustand | 14.10. 04 Z: 12 % = 1,72 kWh gegen Entladung 1,65. 16.10. 04 Z: 19 % = 2,72 gegen 2,89 | **nein** [sicher] |
 | Akku-Stopp bei SOC 30 | 14.10. Stopp erst ca. 06:28-06:30, 16.10. nach 06:40, 19.10. ohne Flanke | **nein** [wahrscheinlich] |
 
@@ -59,7 +59,7 @@ Am Tag gibt es auch Flanken ohne vorherigen Heizkörper (15.10. 13:37, 16.10. 11
 Die 2-kW-Blöcke ab 17.10. sind ein anderes Gerät (F87). [wahrscheinlich]
 
 
-**Spitzen ab 5,5 kW** (`[lokaler Pfad]`): Mit Akku als Träger und über 6,4 kW nur 14.10. und 16.10. Übrige über 6 kW liefen übers Netz (13.10., 23.10. 07:23, 30.10. 19:24, 01.11., 02.11.) oder mit PV (12.10., 26.10.). [sicher für diese Liste; Akku nur als Stundenenergie und 30-min-Punkt]
+**Spitzen ab 5,5 kW** (`C:\Users\user\Claude\data\vorhernachher_20261024\f78c_d.out`): Mit Akku als Träger und über 6,4 kW nur 14.10. und 16.10. Übrige über 6 kW liefen übers Netz (13.10., 23.10. 07:23, 30.10. 19:24, 01.11., 02.11.) oder mit PV (12.10., 26.10.). [sicher für diese Liste; Akku nur als Stundenenergie und 30-min-Punkt]
 
 **Formel Z. 8308:** `IF(I3==1;MIN(I1;0);IF(I2<I4;I1;IF(I1<0;0;I1)))`. I3 = `IF(I1>=(I2-180);1;0)`, I1 = Minuten seit Mitternacht (Stand 11.10. Z. ab 8304). 06:23 = Minute 383, I3 wäre erst bei Sonnenuntergang vor 09:23 gleich 1. Zustand am 14./16.10. noch `IF(I3==1;0;...)`, gleicher Morgenzweig: `IF(I2<I4;I1;...)`, Spwr = -D. [sicher]
 
@@ -75,7 +75,7 @@ Die 2-kW-Blöcke ab 17.10. sind ein anderes Gerät (F87). [wahrscheinlich]
 | Wenn der Heizkörper im Winter wieder läuft | Muster a kann wiederkommen, also je Vorfall rund **0,2 kWh Heizstrom** plus 45 min SG-Anforderung, bei repariertem I2 mit 57 °C | Vermutung |
 | Akku | Heizkörper entlädt unnötig, je Vorfall 0,2 kWh | wahrscheinlich |
 
-**der Betreiber (nichts umgesetzt):**
+**Betreiber (nichts umgesetzt):**
 2. Falls wieder gebraucht: Entscheidung F81 2.2 (Vorzeichen auch im Morgenzweig) wird dringender. Sonst besteht kein Handlungsbedarf für Muster a. Rückweg und Backup wie dort, Skill `loxone-xml-umbau`.
 
 ## Offen
@@ -89,7 +89,7 @@ Die 2-kW-Blöcke ab 17.10. sind ein anderes Gerät (F87). [wahrscheinlich]
 ## Stichproben zum Gegenlesen
 | Zeit | Wert | Quelle |
 |---|---|---|
-| 14.10. 06:20 / 06:21 / 06:29 lokal | L3 2,32 / 3,07 / 1,14 kW; Minute 06:20 max 3,23 min 1,90; Rechnung `c_total_act_energy` × 60 / 1000 | `[lokaler Pfad]` |
+| 14.10. 06:20 / 06:21 / 06:29 lokal | L3 2,32 / 3,07 / 1,14 kW; Minute 06:20 max 3,23 min 1,90; Rechnung `c_total_act_energy` × 60 / 1000 | `C:\Users\user\Claude\data\vorhernachher_20261024\f87b_emdata\20261014.csv` |
 | 14.10. 04:00 Z / 16.10. 04:00 Z | Zähler „Heizkörper" Stunde 0,1614 / 0,1860 kWh; Vortage 12.10. 0,286, 11.10. 0, 17.10. 0 | Loxone `<UUID>`, Gruppe 2, diff hour/day |
 
-Skripte: `[lokaler Pfad]` bis `f78c_h.py`.
+Skripte: `C:\Users\user\Claude\data\vorhernachher_20261024\f78c_a.py` bis `f78c_h.py`.

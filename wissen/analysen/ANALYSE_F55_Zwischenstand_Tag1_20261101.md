@@ -1,21 +1,21 @@
 # ANALYSE F55 – Zwischenstand nach erstem vollen Tag (07-001 = 2,0 K)
 
-Stand: 01.11.2026 23:58, Daten bis 01.11.2026 23:55:01 (letzte Volllogger-Zeile). Erstellt von Claude (Analyse-Agent, nur lesend). Keine Schreibzugriffe auf Anlage, Pi, Loxone. Ergänzt `[lokaler Pfad]` (Stand 15:50) um den Rest des 01.11. – Methode und Läufe 85–94 dort, hier nicht wiederholt.
+Stand: 01.11.2026 23:58, Daten bis 01.11.2026 23:55:01 (letzte Volllogger-Zeile). Erstellt von Claude (Analyse-Agent, nur lesend). Keine Schreibzugriffe auf Anlage, Pi, Loxone. Ergänzt `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F55_Ueberhoehung_2K_Abnahme_20261101.md` (Stand 15:50) um den Rest des 01.11. – Methode und Läufe 85–94 dort, hier nicht wiederholt.
 
 ## Frage
 Hält das Bild nach dem ersten vollen Tag mit 07-001 = 2,0 K (Reg 30684 = 20, seit 31.10.2026 22:01) gegen die Referenz 24.10.–31.10. 22:00 (3,0 K)? Konkret: Laufzeit je Start, Starts/Tag, Abstand WP-VL 1525 − 1490, HK1-Ist 1513 − 1490, Arbeitszahl, Raum 1510 – jeweils im gleichen Außentemperaturband.
 
 ## Datenquelle
 - Volllogger Pi: `/home/<user>/hoxpi_fulllog/2026-10-24.csv.gz` … `2026-10-30.csv.gz`, `/home/<user>/hoxpi_fulllog/2026-10-31.csv`, `/home/<user>/hoxpi_fulllog/2026-11-01.csv` (288 Zeilen, 00:00:01–23:55:01). Spaltenposition im Kopf beider Dateien identisch geprüft (1477 = Feld 2, 1490 = 15, 1501 = 26, 1504 = 29, 1506 = 31, 1510 = 35, 1513 = 38, 1525 = 50, 1539 = 64, 19870 = 294, 25611 = 363, 25612 = 364, 27489 = 374, 30684 = 470, 31893 = 526) [sicher].
-- Referenzdaten bis 31.10.: `[lokaler Pfad]` (Auszug der Vorgängeranalyse); 01.11. komplett frisch vom Pi gezogen (nur im Speicher, keine neue Datei).
-- Auswertung: `[lokaler Pfad]` unverändert (per exec mit neuen Zeilen gefüttert), Zusatzrechnungen ad hoc (nicht gespeichert).
+- Referenzdaten bis 31.10.: `C:\Users\user\Claude\data\f55_raw.csv` (Auszug der Vorgängeranalyse); 01.11. komplett frisch vom Pi gezogen (nur im Speicher, keine neue Datei).
+- Auswertung: `C:\Users\user\Claude\data\f55_analyse.py` unverändert (per exec mit neuen Zeilen gefüttert), Zusatzrechnungen ad hoc (nicht gespeichert).
 - Zeitraum NACH: 31.10.2026 22:01 – 01.11.2026 24:00. VOR: 24.10.2026 00:00 – 31.10.2026 21:30 (30684 = 30).
 
 ## Methode
 - Wie Vorgängeranalyse: Heiztakt = 1539 = 1 und 1504 = 0 und 25611 ≥ 30; Takte < 400 s Abstand = ein Lauf; Läufe mit 1490 = 0 ausgeschlossen. E_el = Σ 25611/100 · 5/60, Q_th = Σ 25612 · 5/60, AZ_Pth = ΣQ/ΣE, AZ_1506 = (Δ1506 − Δ27489)/E_el.
 - **WW-Erkennung:** 19870 (Umschaltventil) steht im Volllogger 24.10.–01.11. in allen 2604 Zeilen auf 0, auch bei 1504 = 1 (291 Zeilen) → im Volllogger nicht brauchbar; WW daher wie zuvor über 1504/1539 [sicher, Zählung (1504,19870): (0,0) = 2313, (1,0) = 291].
 - Außenband: Laufmittel 1477 in [3,0; 4,5) und [4,5; 6,5) °C, zusätzlich gesamt [3,0; 6,5). Tagesvergleich mit 25.10. (AT 4,61 °C ≈ 01.11. 4,69 °C).
-- 1490 = 0 = Heizpause Klimacontroller UG (belegt in `[lokaler Pfad]`).
+- 1490 = 0 = Heizpause Klimacontroller UG (belegt in `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_1490_Null_Volllogger_20261031.md`).
 
 ## Ergebnis
 
@@ -86,4 +86,4 @@ Spalten: zeit, 1477, 1490, 1501, 1504, 1506, 1513, 1525, 1539, 25611, 25612, 274
 - Abnahme 07.11.2026: gleiche Methode, Ziel ≥ 30 Läufe NACH; Kennzahlen je Band: min/Start, AZ_Pth, Anteil HK1 < Soll −1 K.
 - Lauf 97 (01.11. 20:15, Verdichter mit 1490 = 0 und 1501 = 0): Ursache klären (Hoval-eigene Anforderung, Frostschutz, Puffer?) – im Journal `SET reg 1490` um 20:10–20:20 nachsehen.
 - 19870 im Volllogger konstant 0 → Logger-Spalte prüfen (HoxPi liefert den Wert live laut Projektanweisung); bis dahin WW nur über 1504/1539.
-- Statuseintrag `[lokaler Pfad]`: HK1-VL-Ist = Reg 1513 (nicht 18760) – weiterhin offen.
+- Statuseintrag `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\02_Status_Offen.md`: HK1-VL-Ist = Reg 1513 (nicht 18760) – weiterhin offen.

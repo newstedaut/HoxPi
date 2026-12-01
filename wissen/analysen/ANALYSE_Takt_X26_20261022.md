@@ -23,7 +23,7 @@ Lauf = Modulation > 0, Lauf endet nach > 60 s mit 0. Die 21.10.-Datei ist gz —
 
 ## Was bringt uns das
 - Taktung ist bei Uebergangswetter unkritisch; die Heizlaeufe sind lang genug. Fuer den Winter ist die Frage, ob die feste 1490-Vorgabe (keine Heizkurve, siehe `ANALYSE_Heizsoll_1490_1529_Aussen_20261022.md`) bei Frost zu kurze Laeufe/zu tiefen VL bringt — dieselbe Auswertung im ersten Frostlauf wiederholen.
-- **Einstellvorschlag (der Betreiber entscheidet, nichts gesetzt):** keiner neu. Die schon vorgeschlagene aussentemperaturgefuehrte 1490-Kurve wuerde die Laeufe bei Waerme kuerzer/seltener und bei Frost laenger machen — das ist erwuenscht.
+- **Einstellvorschlag (Betreiber entscheidet, nichts gesetzt):** keiner neu. Die schon vorgeschlagene aussentemperaturgefuehrte 1490-Kurve wuerde die Laeufe bei Waerme kuerzer/seltener und bei Frost laenger machen — das ist erwuenscht.
 - Werkzeug: diese Auswertung braucht keinen Modbus mehr und ist sekundengenau. Fuer Vortage muss `rs485_blk20.stream` .gz lesen koennen (oder vorher entpacken nach /tmp) — Aufgabe fuer den Loop.
 
 ## Offen fuer den Loop (nur lesend)

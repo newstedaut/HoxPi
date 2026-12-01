@@ -1,7 +1,7 @@
 # ANALYSE F17 - Reset-Fall: Start nach Strom-Ein der Inneneinheit (Orchestrator 29.10.2026 12:59)
 
-Anlass: der Betreiber hat die WP am 29.10. ~08:54 selbst abgeschaltet (Wasser ablassen fuer UG-Kueche) und ~10:42 wieder eingeschaltet - mitten im Heizbetrieb (HK1-Anforderung stand an). Das ist der fehlende Reset-Fall von F17.
-Quellen (nur gelesen): X26-Log `/home/<user>/rs485_sniff/log/rs485_2026-10-29.log` (ZUSTAND + Rohrahmen je Minute), Volllogger `/home/<user>/hoxpi_fulllog/2026-10-29.csv`. Skripte `[lokaler Pfad]` und `or_f47f17b_20261029_1300.py` (Ausgaben `.out` daneben), am Pi nur `/tmp`.
+Anlass: Betreiber hat die WP am 29.10. ~08:54 selbst abgeschaltet (Wasser ablassen fuer UG-Kueche) und ~10:42 wieder eingeschaltet - mitten im Heizbetrieb (HK1-Anforderung stand an). Das ist der fehlende Reset-Fall von F17.
+Quellen (nur gelesen): X26-Log `/home/<user>/rs485_sniff/log/rs485_2026-10-29.log` (ZUSTAND + Rohrahmen je Minute), Volllogger `/home/<user>/hoxpi_fulllog/2026-10-29.csv`. Skripte `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\or_f47f17_20261029_1300.py` und `or_f47f17b_20261029_1300.py` (Ausgaben `.out` daneben), am Pi nur `/tmp`.
 
 ## Ablauf (X26, Uhrzeit MEZ)
 | Zeit | Ereignis | Werte |

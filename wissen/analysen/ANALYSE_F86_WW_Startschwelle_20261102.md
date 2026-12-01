@@ -243,16 +243,16 @@ Sprung auf `1497` (Loxone) bei Status 0, D = neu - `1500` in der Sprungzeile (`f
 
 | Quelle | Ergebnis |
 |---|---|
-| `[lokaler Pfad]` Z. 55, offizielle Liste | `05-000` "Unterschreitet die Warmwassertemperatur ihren Sollwert um den hier eingestellten Wert, wird eine Warmwasserladung gestartet." 0,5-20,0 K |
-| `[lokaler Pfad]` Z. 25-29 | Start, wenn der **aktuelle** Sollwert um `05-000` unterschritten wird. Das passt zu `1499`. Werk 2,5 K, aber Anleitung des TTE-FW, nicht WEZ |
+| `C:\Users\user\Claude\Projects\Heizung\Hoval-Doku\Recherche_05-002_Ladevorrang_20260910.md` Z. 55, offizielle Liste | `05-000` "Unterschreitet die Warmwassertemperatur ihren Sollwert um den hier eingestellten Wert, wird eine Warmwasserladung gestartet." 0,5-20,0 K |
+| `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_TopTronicE_WW_Schaltdifferenz_20261022.md` Z. 25-29 | Start, wenn der **aktuelle** Sollwert um `05-000` unterschritten wird. Das passt zu `1499`. Werk 2,5 K, aber Anleitung des TTE-FW, nicht WEZ |
 | Forum energiesparhaus (in Recherche_05-002 Z. 84) | zwei fremde UltraSource: 5,0 K und 3,0 K |
 | HoxPi-MCP `search_registers` "Schaltdifferenz", "differenz", "Einschalt", "Hysterese", "Warmwasser", "hot water" | kein WW-Treffer für diese Größe |
-| `[lokaler Pfad]` | dp 5000 nicht vorhanden |
-| `[lokaler Pfad]` Z. 14279 | dp 5000 nur für Unit FW (Reg 25727, UID 193). Bewusst nicht abgefragt: anderes Gerät, Unit passt nicht zur WEZ |
-| `[lokaler Pfad]` | kein Treffer |
-| `[lokaler Pfad]` (06.09.) | Antworten für 2_0_5001, 5002, 5056, **nicht** für 5000 |
-| `[lokaler Pfad]` | Zeilen für 05-001/002/003/..., keine für 05-000 |
-| `[lokaler Pfad]` Z. 112 | CAN-Scan fg 2, dp 5000-5260: nur 05-050/051/077/086 antworten |
+| `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\WEZ_Register_offiziell_UnitId1.csv` | dp 5000 nicht vorhanden |
+| `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\hoval_official_dp_lookup.json` Z. 14279 | dp 5000 nur für Unit FW (Reg 25727, UID 193). Bewusst nicht abgefragt: anderes Gerät, Unit passt nicht zur WEZ |
+| `C:\Users\user\Claude\Projects\Heizung\Hoval_Modbus_Guideline_offiziell.xlsx` | kein Treffer |
+| `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\candump_extracted.json` (06.09.) | Antworten für 2_0_5001, 5002, 5056, **nicht** für 5000 |
+| `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\Bedienteil_Katalog.csv` | Zeilen für 05-001/002/003/..., keine für 05-000 |
+| `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\BACKLOG.md` Z. 112 | CAN-Scan fg 2, dp 5000-5260: nur 05-050/051/077/086 antworten |
 | Pi `/home/<user>`: grep `dp=5000` in *.log, *.txt, *.csv (Timeout 35 s) | kein Treffer; Suche ggf. nicht vollständig |
 
 Live-Wert nur am Bedienteil: `Service -> TTE-WEZ -> Warmwasser -> Parameter` (Menüpfad aus dem Forumsbeitrag). Ältere Aussage in `BACKLOG.md` Z. 112 "Schwelle in der Applikation fest" betraf wahrscheinlich die SLP-Freigabe; dass `05-000` nicht antwortet, sagt nichts über den Wert.
@@ -305,13 +305,13 @@ Zwilling, 1-min-Takt: Start beim ersten Wert ≤ `1499` - 4,9. Verzug bei Soll 5
 - **Antwort: Ja für den Rahmen, nein für eine Prognose.** Die Schwelle legt den Hub fest (rund 6 K). Die Wochenzahl hängt dann an der Abkühl-/Zapfrate, die wir nicht unabhängig kennen. [wahrscheinlich]
 - **Die Sprung-Ladungen sind nicht einfach überzählig.** Sie tragen mehr Wärme je Ladung. Überschlag, ohne Sprünge alle Ladungen wie Ist-Ladungen: (684 - 108 x Q0) / (5,86 - Q0) = **119-122 statt 108 Ladungen** bei Q0 = 1,3-2,2 kWh_th, also eher mehr Ladungen. [Vermutung, kein Test, Verluste bei höherem Soll nicht gerechnet] Damit ist kein Sparvorschlag belegt.
 
-**Vorschläge an der Betreiber (nichts umgesetzt):**
+**Vorschläge an Betreiber (nichts umgesetzt):**
 1. `05-000` einmal am Bedienteil ablesen und melden: `Service -> TTE-WEZ -> Warmwasser -> Parameter`. Nur lesen. Das schließt die letzte Lücke dieser Frage.
 2. `05-000` nicht ändern. Dafür fehlt der Beleg, dass es netto spart.
 
 ## Vorgehen und Dateien
 
-Alle in `[lokaler Pfad]`:
+Alle in `C:\Users\user\Claude\data\vorhernachher_20261024\`:
 - Daten: `f86_ww_hires.csv` (Kopie F83 + 62 neue Zeilen). Zeilennummern = Pi-Datei, Stichprobe mit `sed` in `f86_n.out` bestätigt 10 von 10.
 - Skripte: `f86_a_suche.py` bis `f86_c_suche.py`, `f86_l_can.py`, `f86_k_par.py`, `f86_m_cand.py` (Parameter); `f86_d_holen.py`, `f86_e_lade.py`; `f86_f_haupt.py` (Tabelle); `f86_g_gegen.py` (Verweil, Episoden, Sprünge, SF2); `f86_i_spur.py` (Spur, Raster, 1499-Phasen); `f86_j_rest.py` (Sprung-Tabelle, Verzug, Pausen, F68-Abgleich); `f86_n_end.py` (Endzahlen); dieser Bericht `f86_o_bericht.py`.
-- Vorlauf: `[lokaler Pfad]`, `ANALYSE_F84_Nachtanhebung52_20261102.md`, `ANALYSE_F79_Abtauung_WW_Abbruch_20261102.md`, `ANALYSE_F68_WW_Ladungs_AZ_20261102.md`, `WP_Verhaltenskarte.md` (V3, V8, V23, V49, V121).
+- Vorlauf: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F83_WP011_vor_WW_20261102.md`, `ANALYSE_F84_Nachtanhebung52_20261102.md`, `ANALYSE_F79_Abtauung_WW_Abbruch_20261102.md`, `ANALYSE_F68_WW_Ladungs_AZ_20261102.md`, `WP_Verhaltenskarte.md` (V3, V8, V23, V49, V121).

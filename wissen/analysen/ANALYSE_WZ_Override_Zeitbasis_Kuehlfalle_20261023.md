@@ -33,4 +33,4 @@ Folgt auf `ANALYSE_Raumknick_1510_Nacht_23Okt_20261023.md` (Lauf 05:55) und korr
 ## 5. Offen / nicht ermittelbar
 - Ursache 1510-Abfall 01:00–03:00 (−0,8 K) – Override scheidet aus (sicher). Mögliche Quellen (Vermutung): Loxone schreibt 1510 als Mittel/anderen Raum; Außentemperatur fiel in dem Fenster 3,8 → 2,8 °C. **Loop (lesend):** 1510 und WZ `tempActual` nächste Nacht im 5-min-Raster nebeneinander.
 - reason-6-Enum an der Loxone-Doku bestätigen, sobald loxone.com wieder erreichbar ist.
-- **der Betreiber:** In Loxone Config IRR Wohnzimmer → Betriebsart prüfen (Auto Heizen/Kühlen vs. nur Heizen); wer 1510 schreibt.
+- **Betreiber:** In Loxone Config IRR Wohnzimmer → Betriebsart prüfen (Auto Heizen/Kühlen vs. nur Heizen); wer 1510 schreibt.

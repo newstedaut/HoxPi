@@ -1,6 +1,6 @@
 # FUND Loxone Klima Controller: demandHeat / threshold / currentStatus (F59) – 01.11.2026
 Recherche-Subagent, nur öffentliche Seiten, nur gelesen. Nichts an Loxone, HoxPi oder Anlage geändert.
-Ergänzt `[lokaler Pfad]` (Sot 30 %, MinHr 0, ϑd 1,5 K, LimH/LimC dort schon belegt, hier nicht wiederholt).
+Ergänzt `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_Loxone_IRR_Takten_Teil2_20261101.md` (Sot 30 %, MinHr 0, ϑd 1,5 K, LimH/LimC dort schon belegt, hier nicht wiederholt).
 
 ## Frage
 Was bedeuten am Klima Controller (API-Typ `ClimateControllerUS`) die Zustände `demandHeat` (25), `threshold` (30), `stage` (0), `maximumTempHeating` (17), `minimumTempCooling` (19), `mode` (2), `outdoorTempMode` (1), `currentStatus` (8192) und `controls[].demand`? Schaltet der Controller erst bei demandHeat ≥ threshold, mit Hysterese oder Mindestlaufzeit? Anlass: WP-Heizlauf endete 01.11.2026 17:19 nach 14 min, gleichzeitig HK1-Soll (Reg 1490) = 0; 18:56: 3 von 8 Räumen demand=1, demandHeat 25, threshold 30, stage 0.
@@ -46,7 +46,7 @@ Gegencheck: Beim alten Typ `ClimateController` gibt es analog `standbyReason` 2 
 ## Bedeutung für die Anlage
 - **Zustand 18:56 (sicher aus API-Doku):** Klima Controller UG steht in Standby, Grund „Heizbedarf zu gering“ (Bit 14), weil demandHeat 25 % < threshold 30 %. stage 0 = Ausgang H aus.
 - **Heizlauf-Ende 17:19 (wahrscheinlich):** Wenn die 1490-Logik in Loxone vom Klima-Controller-Ausgang H (oder stage > 0) abhängt, erklärt demandHeat < 30 % bei MinHr = 0 das sofortige Ende nach 14 min und HK1-Soll = 0. Teil 1/2 ging davon aus, dass H nicht zur WP verdrahtet ist – das gleichzeitige Fallen von 1490 auf 0 spricht dagegen. **Prüfen** (nur lesen): in Loxone Config, woher AQ 1490 seine 0 bekommt; per Loxone-MCP `control_history` den Verlauf von demandHeat, currentStatus und stage um 17:00–17:25 lesen. Erst die Messung entscheidet.
-- **Hebel (nur Vorschlag, der Betreiber entscheidet, nichts umgesetzt):**
+- **Hebel (nur Vorschlag, Betreiber entscheidet, nichts umgesetzt):**
 
 | # | Vorschlag | erwartete Wirkung | Sicherheit |
 |---|---|---|---|

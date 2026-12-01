@@ -31,14 +31,14 @@ Folgt auf `ANALYSE_Raumknick_1510_Nacht_23Okt_20261023.md` und `ANALYSE_WZ_Overr
 - Die Loop-Aufgabe "1510 neben WZ tempActual" bleibt sinnvoll, um den Fühlerort zu klären; die Frage "was passiert um 01:00" ist damit erledigt: nichts Besonderes, es ist jede Nacht so.
 
 ## 5. Offen
-- Wer schreibt 1510 (der Betreiber, Loxone Config / Bedienteil Raumfühler-Zuordnung)? Ist Raumeinfluss HK1 aktiv (03-0xx am Bedienteil)?
+- Wer schreibt 1510 (Betreiber, Loxone Config / Bedienteil Raumfühler-Zuordnung)? Ist Raumeinfluss HK1 aktiv (03-0xx am Bedienteil)?
 - Loxone-IRR "Wohnzimmer" hat keine Statistik (control_statistics: nicht chartbar) - Gegenkurve nur über den Loop (5-min-Abfrage tempActual).
 
 Stichprobe (eigene Rohdaten, gleiche Ausgabe): 2026-10-23 03:30 1477=27, 1510=205, 1490=332; 2026-10-19 02:30 1477=86, 1510=231.
 
 
 ## Nachtrag 24.10.2026 00:00 (Orchestrator, Katalog F8): Wer schreibt 1510?
-- **Kein Loxone-Baustein (sicher):** In `[lokaler Pfad]` und allen anderen `.Loxone` in `Loxone-Umbau\` gibt es **keinen** Aktor mit `ModbusAddress="1510"` (geschrieben werden u. a. 1490 `AMQ46`, 27510 `AMQ198`). Skript `Emulation\or_f8_20261024_0000.py`.
+- **Kein Loxone-Baustein (sicher):** In `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261023_1929.Loxone` und allen anderen `.Loxone` in `Loxone-Umbau\` gibt es **keinen** Aktor mit `ModbusAddress="1510"` (geschrieben werden u. a. 1490 `AMQ46`, 27510 `AMQ198`). Skript `Emulation\or_f8_20261024_0000.py`.
 - **Kein Modbus-Schreibzugriff (sicher, 48 h):** Bridge-Journal 22.10. 00:00–24.10. 00:00: 3 794 `SET reg`-Zeilen (23623/23624 Lüftung, 1490, 29435/36, 27545, 1497, 27510, 1496 …), **0× 1510**. Skript `Emulation\or_f8b_20261024_0000.py`.
 - **1510 kommt vom CAN (sicher):** `reg_age_s` 1510 = 26,8 s, also laufend vom Regler beantwortet. Im Bridge-Code nur als „extern einspeisbar“ markiert, nicht beschrieben.
 - **Quelle = Raumfühler eines Hoval-Teilnehmers (wahrscheinlich):** TTE-BM (1) Wand-Bedienteil oder FRT 351 der HomeVent (TTE-HV 8). Welcher und wo er hängt: Vermutung, im Fotoalbum/Katalog nicht belegt.

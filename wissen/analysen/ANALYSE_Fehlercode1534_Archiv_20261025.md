@@ -8,11 +8,11 @@
   - `1534` steht **roh, nicht ×10** (Werte 255/0/[Nummer]). Temperaturen ×10 (z. B. `1477` = 249 → 24,9 °C).
   - Verwendete Spalten: `1539` WEZ-Status, `1540` Betriebsstatus, `1543` StatusInformation, `1536` WEZ-Leistung %, `18726` Modulation %, `1477` AT, `1525` WEZ-VL, `1535` RL, `18742` RL WEZ, `1504` Status WW, `1501` Status HK1, `18722` Zustand WEZ-Regler, `18723` Status FA, `1490` HK1-Soll, `1500` WW-Ist.
 - Auswerteskripte (nur lesend, Pi): `/tmp/f36a.py` (Episoden + Lücken, Ausgabe `/tmp/f36a.out`), `/tmp/f36b.py` (Zeilen um die Episoden).
-- `[lokaler Pfad]` (Z. 15–40 OR-21.10.b / OR-21.10., Z. 134 HAICO-Uhrversatz)
-- `[lokaler Pfad]` (ERR.LOG, Spalte `Modbus_1534`)
-- `[lokaler Pfad]`
-- `[lokaler Pfad]`, `ANALYSE_Taktschutz_V99_V101_20261022.md`, `ANALYSE_Block31903_eingefroren_20261024.md` (Ereignis 18.10. 11:10)
-- Registernamen: `[lokaler Pfad]`, `hoval_status.py` (Projekt)
+- `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\02_Status_Offen.md` (Z. 15–40 OR-21.10.b / OR-21.10., Z. 134 HAICO-Uhrversatz)
+- `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\errlog_idm_klartext.csv` (ERR.LOG, Spalte `Modbus_1534`)
+- `C:\Users\user\Claude\Projects\Heizung\Hoval-Doku\Recherche_Punkt6_Stoercode_1534_20260911.md`
+- `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Alarmbit_X26_Statusbyte_20261022.md`, `ANALYSE_Taktschutz_V99_V101_20261022.md`, `ANALYSE_Block31903_eingefroren_20261024.md` (Ereignis 18.10. 11:10)
+- Registernamen: `C:\Users\user\Claude\Projects\Heizung\pi_registers_clean.json`, `hoval_status.py` (Projekt)
 
 ## Gesamtverteilung `1534` (24.455 Proben)
 | Wert | Proben | Anteil |

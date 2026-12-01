@@ -1,6 +1,6 @@
 # F87 Vertiefung - Block-Takt, Sockel, Spitze 13:15 (02.11.2026)
 
-Nur gelesen. An Anlage, Miniserver, Projektdatei und Pi nichts geaendert. Alle Zeiten MEZ, soweit nicht "Z" dabeisteht. Vorstufe: `[lokaler Pfad]`.
+Nur gelesen. An Anlage, Miniserver, Projektdatei und Pi nichts geaendert. Alle Zeiten MEZ, soweit nicht "Z" dabeisteht. Vorstufe: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F87_Hauslast_20261102.md`.
 
 ## Ergebnis
 1. **Der 140-150-min-Takt ist kein Dauerzustand** [sicher, 10 Naechte]. Es gibt ihn nur in der Nacht 01./02.11. Dieselbe Stufe von **+0,60-0,77 kW** (Median 0,65) laeuft sonst mal gar nicht (27./28.10.: 0 %), mal durch (25./26.10.: 100 %), mal im 50-min-Raster mit 10 min Pause (28./29.10.). Mittlerer Anteil 23-07 Uhr: **44 %**.
@@ -9,7 +9,7 @@ Nur gelesen. An Anlage, Miniserver, Projektdatei und Pi nichts geaendert. Alle Z
 
 ## Methode
 - Es bleiben Stichproben: Kurze Pausen unter 10 min sieht man nicht, deshalb Takt und Dauer je Nacht von Hand aus der Reihe gelesen.
-- Skripte in `[lokaler Pfad]`: `f87b_emdl.py`, `f87b_netzdaten.py`, `f87b_nacht.py`, `f87b_rest.py`, `f87b_check.py`, `f87b_vl2.py`, `f87b_lox*.py`, `f87b_gx.py`, `f87b_gxblick.py`; Daten `f87b_emdata\`, `f87b_rest.csv`, `f87b_vl2.csv`.
+- Skripte in `C:\Users\user\Claude\data\vorhernachher_20261024\`: `f87b_emdl.py`, `f87b_netzdaten.py`, `f87b_nacht.py`, `f87b_rest.py`, `f87b_check.py`, `f87b_vl2.py`, `f87b_lox*.py`, `f87b_gx.py`, `f87b_gxblick.py`; Daten `f87b_emdata\`, `f87b_rest.csv`, `f87b_vl2.csv`.
 
 ## Tabelle je Nacht (23-07 Uhr, Datum = Abend)
 | Nacht | Tag | Sockel kW | An-Niveau kW | Stufe kW | Anteil an % | mitte % | Spitze % | Takt und Dauer (aus der Reihe) | AT Grad C | Feuchte Abluft % |
@@ -66,7 +66,7 @@ Proben 23-07 Uhr, Klassen an/aus, n = 282, davon 60 % an, wenn nicht anders ange
 | AC `<UUID>`, 3D Drucker `<UUID>` | AC 0, 3D 8 W live, aus der Vorstufe | hier nicht neu geholt |
 | Smart Socket "Leistung" `<UUID>`, `<UUID>` | nicht chartbar | rueckwirkend nicht pruefbar; live 8 W laut Vorstufe |
 
-**Warum die zwei Zaehler fehlen** (aus `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone`, nur gelesen):
+**Warum die zwei Zaehler fehlen** (aus `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone`, nur gelesen):
 - **Kuehlschrank_UG_Nebengebäude** `<UUID>`: Eingang `Pf` hat **gar keine Verbindung**. `total` steht fest auf 46,893 kWh [sicher]. Monatswerte seit 01/2024 alle 0 [sicher].
 
 ## Spitze 02.11. um 13:15
@@ -91,11 +91,11 @@ Proben 23-07 Uhr, Klassen an/aus, n = 282, davon 60 % an, wenn nicht anders ange
 - F87: Die Restlast ist jetzt **nicht zuordenbar belegt** statt nur vermutet, und der WP-Anteil ist neu messbar.
 
 ## Offen
-- **Phase des Blocks:** `f87b_gx.py` protokolliert seit 14:41 alle 30 s AC Consumption L1-L3 (Register 817-819) und endet von selbst gegen 23:41. Auswertung mit `f87b_gxblick.py` in `[lokaler Pfad]`, Ausgabe `f87b_gx_log.csv`. Bis jetzt kein Block im Fenster.
+- **Phase des Blocks:** `f87b_gx.py` protokolliert seit 14:41 alle 30 s AC Consumption L1-L3 (Register 817-819) und endet von selbst gegen 23:41. Auswertung mit `f87b_gxblick.py` in `C:\Users\user\Claude\data\vorhernachher_20261024\`, Ausgabe `f87b_gx_log.csv`. Bis jetzt kein Block im Fenster.
 - Saison und Tagbetrieb des Blocks: ohne PV-Rechnung nicht ausgewertet; mit den 7 PV-Zaehlern als raw waere das machbar.
 - VRM-Portal nicht benutzt (nicht im Zugriff dieses Auftrags); wuerde 15-min-Daten je Phase rueckwirkend liefern, falls gewuenscht [Vermutung zum Aufloesungsraster].
 
-## Vorschlag (der Betreiber entscheidet, nichts umgesetzt)
+## Vorschlag (Betreiber entscheidet, nichts umgesetzt)
 1. Sobald der Logger die Phase hat: **an dieser Phase in einem An-Fenster die Sicherungen einzeln abschalten** oder mit Zange messen und auf die 0,65-kW-Stufe achten. Im Sinn von F87 reicht ein Rundgang; ein Entfeuchter, Heizluefter oder Frostwaechter faellt dabei auch mit dem Auge auf.
 3. Herd: einmal beim Kochen auf den Rest schauen, damit die 13-Uhr-Spitze zuordenbar wird.
 

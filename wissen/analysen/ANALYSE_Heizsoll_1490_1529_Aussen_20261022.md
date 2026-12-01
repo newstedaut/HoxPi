@@ -1,7 +1,7 @@
 # ANALYSE Heiz-Sollwertkette 1490 → 1529 → 1531 gegen Außentemperatur (Orchestrator 22.10.2026 13:00, nur lesend)
 
 Daten: Volllogger `~/hoxpi_fulllog/2026-10-01..22.csv(.gz)` (5 min, 6204 Zeilen, 491 mit Heizanforderung), Außen aus `kuehltest.csv` (1 min),
-X26-Mitschnitt `~/rs485_sniff/log/rs485_2026-10-22.log`. Skript/Ausgabe: `[lokaler Pfad]` / `.out`.
+X26-Mitschnitt `~/rs485_sniff/log/rs485_2026-10-22.log`. Skript/Ausgabe: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_hk1529_20261022_1300.py` / `.out`.
 
 ## Ergebnisse
 | Punkt | Befund | Einstufung |

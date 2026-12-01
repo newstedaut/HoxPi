@@ -1,7 +1,7 @@
 # FUND Winterbetrieb: Heizstab-Freigabe / Abtauung / Heizkurve (23.10.2026)
 
 Orchestrator-Recherche (Claude), ersetzt die abgebrochene Recherche vom 22.10. (die alte 134-Byte-Datei bleibt bestehen).
-Anlage: Hoval UltraSource B comfort C (17), TopTronic E, FBH 2 x ca. 100 m², Alpenort (~rund 1000 m) ca. rund 1000 m.
+Anlage: Hoval UltraSource B comfort C (17), TopTronic E, FBH 2 x ca. 100 m², Alpenort ca. rund 1000 m.
 Methode: WebSearch/WebFetch (energiesparhaus.at war heute ERREICHBAR), dazu lokale Hoval-PDFs in quellen/ per fitz-Textlayer.
 Zitate stammen wörtlich aus WebFetch-Ausgaben oder aus dem fitz-Text. „(lokal)“ heißt: nur die lokale Kopie wurde geprüft.
 
@@ -68,7 +68,7 @@ Zitate stammen wörtlich aus WebFetch-Ausgaben oder aus dem fitz-Text. „(lokal
 
 ### nicht gefunden
 - Es gibt keine Hoval-Empfehlung für eine Steilheit oder Heizkurve speziell im Alpenraum.
-- Die Normaußentemperatur für Alpenort (~rund 1000 m) wurde nicht recherchiert (ÖNORM B 8110-5 bzw. Energieausweis prüfen). Die -15 °C sind eine Annahme.
+- Die Normaußentemperatur für Alpenort wurde nicht recherchiert (ÖNORM B 8110-5 bzw. Energieausweis prüfen). Die -15 °C sind eine Annahme.
 
 ## Was bringt uns das (des Betreibers Anlage)
 1. Der Heizstab hat 6 kW (3 x 400 V) und steckt in der Inneneinheit. Wann er im Heizbetrieb freigegeben wird, ist öffentlich nicht dokumentiert. Das ist eine WEZ-/Fachmann-Einstellung.
@@ -77,6 +77,6 @@ Zitate stammen wörtlich aus WebFetch-Ausgaben oder aus dem fitz-Text. „(lokal
 3. Abtauung: Der Puffer ist laut Hoval wegen der Abtauenergie Pflicht. Der Puffer (laut Speicherart-Fund wahrscheinlich EnerVal) sollte also im Winter nicht kalt laufen.
    Die Loxone-Stellantriebe sollten bei einer Abtauung nicht alle zu sein. Bei iDM ist die Regel „25 % der Kreise offen“ belegt, bei Hoval ist sie nur sinngemäß zu übertragen.
 4. Abtauhäufigkeit: Ca. 1x pro Stunde bei 0–4 °C und feuchter Luft ist bei der UltraSource laut Forum normal. Höhere Modulation bedeutet mehr Abtauen. Ein Grund mehr für eine flache Heizkurve und niedrige Leistung.
-5. Heizkurve: Die Werkseinstellung (Fuß 25/20, Auslegung 35 °C) ist für eine FBH eher zu hoch angesetzt. Den Wert 03-012 am Gerät ablesen und auf die Normaußentemperatur von Alpenort (~rund 1000 m) setzen.
+5. Heizkurve: Die Werkseinstellung (Fuß 25/20, Auslegung 35 °C) ist für eine FBH eher zu hoch angesetzt. Den Wert 03-012 am Gerät ablesen und auf die Normaußentemperatur von Alpenort setzen.
    VL-Ziel ≤ 35 °C, eher ~32 °C. Absenken in 1–2 K-Schritten pro Woche. Raumeinfluss 03-007 ≤ 4, das ist wichtig wegen des Holzofens. Heizgrenze 03-021 um 15–17 °C sinnvoll (Werk 18 °C).
-6. Offen: Typenschild/Bediengerät für 03-012 (Vorzeichen), Heizstab-Statusregister im HoxPi suchen, Normaußentemperatur Alpenort (~rund 1000 m) aus dem Energieausweis.
+6. Offen: Typenschild/Bediengerät für 03-012 (Vorzeichen), Heizstab-Statusregister im HoxPi suchen, Normaußentemperatur Alpenort aus dem Energieausweis.

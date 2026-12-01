@@ -1,7 +1,7 @@
 # ANALYSE: Volllogger – „volle Stunde 1501/1520/1539 = 0“ ein Artefakt? (Katalog F20, OR 24.10.2026 07:00)
 
 Anlass: Nebenbefund OR 24.10. 06:00 – Volllogger-Zeilen 23.10. 17:00/18:00/19:00 zeigten 1501/1520/1539 = 0 mitten in Anforderungsphasen.
-Skript: `[lokaler Pfad]` (Pi: `/home/<user>/or_f20_20261024_0700.py`), nur lesen, `~/hoxpi_fulllog/` 10.10.–24.10. (4117 Zeilen, 556 Spalten).
+Skript: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f20_20261024_0700.py` (Pi: `/home/<user>/or_f20_20261024_0700.py`), nur lesen, `~/hoxpi_fulllog/` 10.10.–24.10. (4117 Zeilen, 556 Spalten).
 
 ## Ergebnis
 - **Kein Logger-Artefakt (wahrscheinlich, nahe sicher).**

@@ -14,13 +14,13 @@ Lebt "Thermometer_HK2_OG_Vorlauf" in Loxone, was sagen die Hoval-DP 17386/[Numme
 | Quelle | Was |
 |---|---|
 | HoxPi `read_register`, `search_registers`, `diagnose`, 02.11.2026 ~13:03-13:08 | 1490, 1513, 1514, 1525, 18760, [Nummer], 19658, 19706, 19707, 27493, 27494 |
-| Pi `/home/<user>/hoxpi_fulllog/20*-*.csv(.gz)`, 30.07.-02.11.2026 13:00, 27 218 Zeilen, lokale Auszüge `[lokaler Pfad]` | Spalten siehe `f88_fetch.py` |
+| Pi `/home/<user>/hoxpi_fulllog/20*-*.csv(.gz)`, 30.07.-02.11.2026 13:00, 27 218 Zeilen, lokale Auszüge `C:\Users\user\Claude\data\vorhernachher_20261024\f88_log.csv` | Spalten siehe `f88_fetch.py` |
 | Pi `/home/<user>/hoval-bridge/registers.json`, `cache_last.json`, `bridge_state.json`, `/home/<user>/reg_fullcheck.csv` | Zuordnung der Register, Cache-Inhalt |
 | Loxone-MCP, 02.11.2026 12:03-12:07 UTC | Thermometer_HK1_UG_Vorlauf, Thermometer_Boiler_Oben, HK2 Vorlauf ist, HK2 Mischer, Aktuelle Puffertemperatur Oben, Technikraum, Zähler Trockner/Waschmaschine |
-| Projektdatei `[lokaler Pfad]`, gegengelesen mit `...\UMBAU_stand_20261101_2336.Loxone` | Verdrahtung |
-| Fotos `[lokaler Pfad]` (Nr 125), `...\gp_KtzS7vr0pOGO-h4H.jpg` (Nr 149) | selbst angesehen |
+| Projektdatei `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_kwl_zirk_wcug_20261101_NEU.Loxone`, gegengelesen mit `...\UMBAU_stand_20261101_2336.Loxone` | Verdrahtung |
+| Fotos `C:\Users\user\Claude\Projects\Heizung\Fotos_Album\gp_HG-D-_U-7xQ449KT.jpg` (Nr 125), `...\gp_KtzS7vr0pOGO-h4H.jpg` (Nr 149) | selbst angesehen |
 
-Bekanntes aus `[lokaler Pfad]`, `...\ANALYSE_Loxone_Fuehler_Inventar_Heizung_20261023.md` und `...\BAUTEILE_BEKANNT.md` Z. 21-26 (TTE-PS nie in Betrieb) ist hier nicht neu hergeleitet.
+Bekanntes aus `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F62_OG_Versorgung_20261101.md`, `...\ANALYSE_Loxone_Fuehler_Inventar_Heizung_20261023.md` und `...\BAUTEILE_BEKANNT.md` Z. 21-26 (TTE-PS nie in Betrieb) ist hier nicht neu hergeleitet.
 
 ## Methode
 1. Fühler in Live-Struktur (MCP) und Projektdatei suchen, mit den zwei lebenden Fühlern an derselben 1-Wire-Extension vergleichen.
@@ -46,7 +46,7 @@ Bekanntes aus `[lokaler Pfad]`, `...\ANALYSE_Loxone_Fuehler_Inventar_Heizung_202
 
 ### 2. Was der Fühler physisch misst
 - Auf den Fotos Nr 125 und Nr 149: Die Rohre mit Hülse "HK2" und "HK1" steigen im Technikraum nach Mischer, Pumpe und Zeigerthermometer auf. An beiden sitzt eine Metallschelle, dazu läuft ein schwarzes Kabel. An HK2 gibt es zusätzlich ein graues Kabel mit Aufschrift "HK2". Auf der Wand darunter eine Dose "Loxone OneWire", daneben "Taupunktfühler". [sicher sichtbar]
-- Welches Kabel der 1-Wire-Fühler und welches Hoval-VF2 ist, ist auf den Fotos nicht zu trennen. Zum Fühler gibt es in der Datei kein `NDOC` mit Montageort (anders als "Raumtemperatur", Z. 6188). In `[lokaler Pfad]` und im Vault steht nichts dazu.
+- Welches Kabel der 1-Wire-Fühler und welches Hoval-VF2 ist, ist auf den Fotos nicht zu trennen. Zum Fühler gibt es in der Datei kein `NDOC` mit Montageort (anders als "Raumtemperatur", Z. 6188). In `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\BAUTEILE_BEKANNT.md` und im Vault steht nichts dazu.
 - Deutung: Er misst den HK2-Vorlauf an diesem Rohrstück im Technikraum, und "OG" im Namen meint den Kreis, nicht den Einbauort. [wahrscheinlich] Dass die schwarze Schelle an HK2 genau dieser Fühler ist: [Vermutung]
 - Weil HK2 steht, misst er dort stehendes Wasser. Er wäre also fast nur eine zweite Ablesung von VF2 (1514), und das bringt keine Durchfluss- oder OG-Information. [wahrscheinlich]
 
@@ -122,7 +122,7 @@ Im Fenster 19.10.-02.11. (4201 Punkte):
 
 ## Nebenbefund zum Auftrag
 - **Reg 18760 ist nicht der HK1-Vorlauf-Ist.** Sie heißt "Anlage Vorlauftemperatur Heizen". Im Fenster liegt sie im Mittel 0,32 K an 1525 und 11,51 K neben 1513, bei laufender HK1-Pumpe 0,36 K zu 5,27 K (n = 1781). Live 02.11. 13:03: 18760 = 49,0, 1525 = 49,0, 1513 = 31,0. Der HK1-Ist ist 1513. [sicher]
-- Das betrifft die Abnahme von 07-001 in `[lokaler Pfad]` ("HK1-Vorlauf-Ist (18760) < Soll"). Das Kriterium misst dort den falschen Fühler und sollte vor dem 07.11. auf 1513 umgestellt werden. [wahrscheinlich] Nur Hinweis, nichts geändert.
+- Das betrifft die Abnahme von 07-001 in `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\02_Status_Offen.md` ("HK1-Vorlauf-Ist (18760) < Soll"). Das Kriterium misst dort den falschen Fühler und sollte vor dem 07.11. auf 1513 umgestellt werden. [wahrscheinlich] Nur Hinweis, nichts geändert.
 
 ## Offen
 1. Lebt der 1-Wire-Fühler? Gesucht wurde in Loxone-MCP (Struktur, Zustand, Statistik), `lox`-Werkzeug (auf diesem Rechner nicht installiert), Projektdateien, Doku, Fotos. Klären kann das nur die Live-Ansicht in Loxone Config oder eine Kachel.
@@ -131,7 +131,7 @@ Im Fenster 19.10.-02.11. (4201 Punkte):
 
 ## Was bringt uns das
 - **Vorschläge, nichts davon umgesetzt:**
-  1. Für die Puffer-Schichtung bleiben nur neue Fühler: 2 × 1-Wire (Vorschlag aus dem Inventar Abschnitt 4), oder das TTE-PS-Modul reaktivieren (Entscheidung der Betreiber, siehe `BAUTEILE_BEKANNT.md`).
+  1. Für die Puffer-Schichtung bleiben nur neue Fühler: 2 × 1-Wire (Vorschlag aus dem Inventar Abschnitt 4), oder das TTE-PS-Modul reaktivieren (Entscheidung Betreiber, siehe `BAUTEILE_BEKANNT.md`).
   2. Den Anlegefühler "Rücklauf HK2 OG" aus dem Inventar streichen, solange HK2 stillliegt. Das spart einen Fühler ohne Informationsverlust.
   3. Beim nächsten Loxone-Umbau `Thermometer_HK2_OG_Vorlauf` sichtbar machen (Kachel, Statistik) und eine Woche gegen 1514 vergleichen. Dann ist lebt/tot entschieden und es gibt einen zweiten Stillstandsfühler. Kosten fast null. Skill `loxone-xml-umbau`, Backup vorher.
   4. Die Kacheln und Eingänge PF1/PF2/WPF ausblenden oder als "kein Fühler" beschriften, denn 0 °C führt in die Irre.

@@ -93,7 +93,7 @@ Legende: vorher = 1501 vor dem Block (0 Aus, 6 Zwangsreduktion = WW lief). „St
 | Parametername/-nummer der 15 min, Fühler (1535 oder WP-intern), Schwelle 1,0 vs. 1,5 K | **nicht ermittelbar** aus den Logs |
 | Block 20.10. 12:19–17:10 | **nicht auswertbar** (Daten eingefroren) |
 
-## Vorschlag (nur Vorschlag – nichts verstellt, der Betreiber entscheidet)
+## Vorschlag (nur Vorschlag – nichts verstellt, Betreiber entscheidet)
 1. **Loxone: Mindestlaufzeit ab echtem Verdichterstart statt ab Anforderung.** Monoflop 40 min (https://www.loxone.com/dede/kb/monoflop/) auf steigende Flanke „1539 = 1 UND 18726 > 0“, ODER-verknüpft mit dem Ausgang des Klimacontrollers HC1 (https://www.loxone.com/dede/kb/klima-controller/) vor dem Schreibwert „Heizen extern“. Einfachere Variante: MinHr am Klimacontroller von 40 auf **60 min**.
    - **Was bringt uns das:** Der Verzug ist auf Hoval-Seite fest (15 min nach Erreichen der Einschaltbedingung, nach WW also 20 min). Loxone kann ihn nicht verkürzen, aber aufhören, ihn von der Laufzeit abzuziehen. 11 der 17 verzögerten Blöcke bekämen statt ~20 min wieder ~40 min Verdichterlauf. Grob ~1 Start/Tag weniger und 3–5 kWh_el/Woche (Schätzung aus der Heizlauf-Enden-Analyse, nicht gemessen).
    - **Rückweg:** Monoflop entfernen bzw. MinHr zurück auf 40.

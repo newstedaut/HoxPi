@@ -26,7 +26,7 @@ Starts heute bis 05:55: 3 (1519 20706 -> 20709).
 
 ## Was bringt uns das
 - Die Heizlast-Schaetzung (62-130 W/K) stuetzt sich auf 1510; der Abschnitt 01-03 ist ein Signalartefakt und sollte aus Auskuehl-Rechnungen raus -> Haus eher noch traeger als gerechnet, Ueberdimensionierung der C17 eher groesser.
-- Falls Loxone nachts um 01:00 per Override absenkt und um 03:00 Heizbedarf ausloest: genau dieses Muster erzeugt Kurzlaeufe im Winter. Abhilfe waere, den Nacht-Override im WZ zu entfernen (der Betreiber entscheidet, nichts geaendert).
+- Falls Loxone nachts um 01:00 per Override absenkt und um 03:00 Heizbedarf ausloest: genau dieses Muster erzeugt Kurzlaeufe im Winter. Abhilfe waere, den Nacht-Override im WZ zu entfernen (Betreiber entscheidet, nichts geaendert).
 
 ## Naechste Schritte (nur lesen)
 1. Loop: 1510 gegen Loxone WZ tempActual in einer zweiten Nacht nebeneinander loggen (Knick um 01:00 wieder?).

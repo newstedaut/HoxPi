@@ -137,7 +137,7 @@ Vor jeder Änderung: Backup der Projektdatei anlegen und den Skill `loxone-xml-u
   - Energiemanager `<UUID>` als Zustand.
 - **Zeitbezug sicher:** Die Korrelation WP-Stundenenergie gegen Netto-Bezug ist bei Logger = UTC+2 am höchsten (0,31 gegen 0,12 bei +1 h und 0,00 bei 0 h). Ortszeit = UTC+2 (MESZ).
 - **Plausibilität sicher:** Der Loxone-WP-Zähler zeigt 355,9 kWh, das HoxPi-Integral `25611` 357,9 kWh (−0,6 %). Prüfsummen der Loxone-Abschriften sind gegen die Abfrage geprüft: Bezug 456,9, Einspeisung 298,0, PV 1544,1, Akku 454,2/477,4 kWh.
-- Skripte und Ausgaben, alle unter `[lokaler Pfad]`:
+- Skripte und Ausgaben, alle unter `C:\Users\user\Claude\Projects\Heizung\Emulation\`:
   - `or_pvheiz_20261023_1_extrakt.py` → `or_pvheiz_20261023_extrakt.csv` (Pi, nur lesen; Vorbild `or_sg57_20261023_1_extrakt.py`)
   - `or_pvheiz_20261023_2_status.py/.out` (Statuscodes 1539)
   - `or_pvheiz_20261023_3_tage.py/.out` (Heiz-/WW-kWh je Tag ab 30.07.)
@@ -174,7 +174,7 @@ zeit,1477,1539,1550,1504,18725,18726,25611,25614,1490,1513,1510,1497
 
 
 ---
-## Korrektur 23.10.2026 ~18:10 (der Betreiber, sicher)
+## Korrektur 23.10.2026 ~18:10 (Betreiber, sicher)
 Die Akku-Reserve ist **gewollt**: Der Akku „LiFePO4 14,34kWh“ dient auch als **Blackout-Reserve** und wird nie ganz entladen. Eine Logik rechnet aus, wann wieder Sonne kommt und wie viel im Akku bleiben muss (MinSoc / SOC_Freigabe gehören dazu).
 - Der Abschnitt „Größerer Hebel: Morgenläufe aus dem Netz“ und der Vorschlag „Akku-Reserve prüfen“ **entfallen**. Die ~7 €/Monat (Okt.) aus dem Netz sind der Preis der Notstrom-Reserve, kein Sparpotenzial.
 - Bleibt gültig: PV-Vorheizen der FBH lohnt kaum (Okt. ~1,6–4 €/Monat, Winter ~0–1 €/Monat, wahrscheinlich).

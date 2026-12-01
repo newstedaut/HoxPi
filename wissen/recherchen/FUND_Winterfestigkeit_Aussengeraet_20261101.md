@@ -26,7 +26,7 @@ Recherche-Subagent im OR-Lauf 01.11.2026 15:30; gegengelesen Claude (Quellen-URL
 ## Nicht gefunden
 - Hoval-eigene Unterlage mit Schnee-/Kondensatangaben; Schneehaube/Schutzdach als Zubehör; Leistung/Schaltlogik Wannenheizung; offizielle Liste Frost-Störungen bzw. Fehlercodes Abtaufehler/Lüfterblockade; Herstellerangaben zu Eisregen.
 
-## Prüfliste für der Betreiber (nur Vorschlag)
+## Prüfliste für Betreiber (nur Vorschlag)
 1. Abstand Unterkante–Boden messen, gegen übliche Schneehöhe; Soll ≥ 20 cm Luft über Schnee [1].
 2. Ansaug-/Ausblasseite frei, kein Schnee seitlich anschaufeln [1][8].
 3. Dachkante/Rinne/Fallrohr über oder neben der Ausblasseite? Dachlawinen? [1][9]

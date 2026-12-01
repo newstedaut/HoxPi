@@ -1,7 +1,7 @@
 # F4 Abnahme Kühlfalle – Zwischenstand 24.10.2026 06:00 (Orchestrator)
 
-Katalogfrage F4 (`[lokaler Pfad]`). Nur gelesen: Loxone-MCP, HoxPi-Volllogger, Loxone-Raumlogger. Nichts geschrieben.
-Vorlauf: `[lokaler Pfad]`
+Katalogfrage F4 (`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\FRAGENKATALOG.md`). Nur gelesen: Loxone-MCP, HoxPi-Volllogger, Loxone-Raumlogger. Nichts geschrieben.
+Vorlauf: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_WZ_Override_Zeitbasis_Kuehlfalle_20261023.md`
 
 ## Ergebnis bisher
 - **Heizanforderung bei warmem Raum blieb bestehen:** HK1 1501 = 23 (Loxone-Anforderung) von 21:00 bis 22:45 bei Raumwert 1510 = 22,6–24,6 °C. Kein Rückfall in Kühlen. Dass Loxone dabei überhaupt anfordert, ist Katalog F18 (erledigt, nur Pumpe, ~0,08 kWh/Tag).
@@ -19,21 +19,21 @@ Vorlauf: `[lokaler Pfad]`
 Hinweis: Zeilen zur vollen Stunde (17:00, 18:00, 19:00, 20:00) zeigen 1501/1520/1539 = 0 mitten in Anforderungsphasen – Verdacht auf Logger-Artefakt zur vollen Stunde, nicht als Abschaltung werten.
 
 ## Noch offen bis „erledigt“
-1. Folgetag 24.10.: 0 h unter 21,0 °C im WZ, Heizanforderung kommt unter Soll wieder. **Raumlogger läuft dafür** (`py -3 [lokaler Pfad] --runden 200 --abstand 300`, gestartet 24.10. 05:56, PID 16844, Ende ~22:35) → `[lokaler Pfad]`.
+1. Folgetag 24.10.: 0 h unter 21,0 °C im WZ, Heizanforderung kommt unter Soll wieder. **Raumlogger läuft dafür** (`py -3 C:\Users\user\Claude\lib\loxone_raumlogger.py --runden 200 --abstand 300`, gestartet 24.10. 05:56, PID 16844, Ende ~22:35) → `C:\Users\user\Claude\data\loxone_raeume_20261024.csv`.
 2. Auswertung im nächsten Lauf nach ~22 Uhr: min. WZ-Temperatur, erste `demand` = 1 im WZ nach Abkühlen, `currentMode` nie −1.
 
 **Was bringt uns das:** Die Kühlfalle scheint mit Mode 1 behoben – nach dem Ofenabend blieb jeder UG-Regler im Heizen. Mit dem Folgetag-Log ist die Abnahme heute Abend formal abschließbar.
 
 ## Endabnahme 24.10.2026 22:05 (Orchestrator) - Kuehlfalle behoben
-Daten: `[lokaler Pfad]`, <MAC>, 192 Runden x 9 Raeume, keine Luecke > 7 min. Skript `[lokaler Pfad]` (wiederholbar). Leistung WP aus HoxPi-Prometheus `p_el_kw`.
+Daten: `C:\Users\user\Claude\data\loxone_raeume_20261024.csv`, <MAC>, 192 Runden x 9 Raeume, keine Luecke > 7 min. Skript `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\or_f4_auswertung.py` (wiederholbar). Leistung WP aus HoxPi-Prometheus `p_el_kw`.
 
 | Raum | Zeilen | opMode/curMode | demand 1 | min Ist | max Ist | Zeilen > 22,5 C | davon nicht Heizen |
 |---|---|---|---|---|---|---|---|
 | Wohnzimmer | 192 | 1/1 | 113 | 20,9 (15:56) | 22,9 (05:56) | 55 | 0 |
 | Buero | 192 | 1/1 | 46 | 21,2 (11:21) | 23,3 (21:51) | 17 | 0 |
 | Technikraum | 192 | 1/1 | 6 | 20,2 | 20,81 | 0 | 0 |
-| Zimmer OG 1 | 192 | 1/1 | 55 | 21,0 | 21,6 | 0 | 0 |
-| Zimmer OG 2 | 192 | 1/1 | 91 | 20,2 | 20,9 | 0 | 0 |
+| Zimmer | 192 | 1/1 | 55 | 21,0 | 21,6 | 0 | 0 |
+| Zimmer | 192 | 1/1 | 91 | 20,2 | 20,9 | 0 | 0 |
 | Badezimmer | 192 | 1/1 | 181 | 22,0 | 23,2 | 98 | 0 |
 | WC UG | 192 | 3/4 (Sonderfall F22) | 192 | 21,5 | 22,1 | 0 | 0 |
 

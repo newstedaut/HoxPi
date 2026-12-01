@@ -21,7 +21,7 @@ Katalog: F54 (Pausen/Laufende bei mildem Wetter). Nur gelesen: Volllogger `/home
 5. **Vermutung „Stopp-Schwelle folgt jetzt 07-001 = 2,0 K“ (OR 17:54) ist damit nicht gestützt** [wahrscheinlich]; Stopp-Regel 1520 + 3,0 (V131 a') bleibt Arbeitsstand. Systematisch an ≥ 20 Läufen 24.10.–02.11. prüft MD-16 (Flash, `ARGON_Laufende_Ursache_Nov2026.md`).
 
 ## Was bringt uns das
-Kurze Läufe am Abend kommen nicht von der Hoval und nicht von 07-001 = 2 K, sondern daher, dass die Raumanforderung unter die 30-%-Schwelle des Klimacontrollers fällt. Der Hebel gegen Kurzläufe liegt also in Loxone (Schwelle, Mindestlaufzeit ab echtem Verdichterstart), nicht in der Hoval – Entscheidung der Betreiber (ENTSCHEIDUNGEN_offen.md Punkt 1).
+Kurze Läufe am Abend kommen nicht von der Hoval und nicht von 07-001 = 2 K, sondern daher, dass die Raumanforderung unter die 30-%-Schwelle des Klimacontrollers fällt. Der Hebel gegen Kurzläufe liegt also in Loxone (Schwelle, Mindestlaufzeit ab echtem Verdichterstart), nicht in der Hoval – Entscheidung Betreiber (ENTSCHEIDUNGEN_offen.md Punkt 1).
 
 ## Offen
 - Minutenauflösung des Stopps (ww_hires/X26) gegen 1490 → 0: Loop 19/20.

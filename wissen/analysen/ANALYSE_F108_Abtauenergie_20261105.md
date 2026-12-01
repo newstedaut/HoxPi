@@ -1,6 +1,6 @@
 # Abtauenergie je Fenster, Vorbefund zu F108 und F112 (Orchestrator 05.11.2026 19:00)
 
-Quelle: Pi `/home/<user>/hoxpi_fulllog/ww_hires.csv` ab 01.10., Fenster `WW_Soll_eff` = 100, Skript `[lokaler Pfad]`, nur gelesen. P_th ist in ganzen kW geloggt, dt höchstens 60 s. Die kWh sind P_th-Integrale, kein Zähler.
+Quelle: Pi `/home/<user>/hoxpi_fulllog/ww_hires.csv` ab 01.10., Fenster `WW_Soll_eff` = 100, Skript `C:\Users\user\Claude\data\regelwaechter\or_abtauquelle.py`, nur gelesen. P_th ist in ganzen kW geloggt, dt höchstens 60 s. Die kWh sind P_th-Integrale, kein Zähler.
 
 | Start | Dauer s | AT °C | WW davor | SLP an s | SLP aus s | P_th SLP an kWh | P_th SLP aus kWh | P_el kWh | Volumenstrom l/min (SLP an / aus) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -28,4 +28,4 @@ Quelle: Pi `/home/<user>/hoxpi_fulllog/ww_hires.csv` ab 01.10., Fenster `WW_Soll
 - Bei SLP aus läuft die HK1-Pumpe in den Status-23-Fenstern durch. In den Fenstern 03.11. 22:45 und 04.11. 21:12 (Status 0) steht sie, trotzdem fließen 0,90 und 1,09 kWh [sicher als Registerwerte]. Quelle dort wahrscheinlich der Puffer, nicht gemessen.
 
 ## Was bringt uns das
-Ein Abbruch kostet den Speicher wenig, eine Logik lohnt nicht. Für den Zwilling und den ersten Frost zählt die Frage F112: Reicht die Quelle, wenn Heizkreis und Puffer kalt sind? der Betreiber muss nichts tun.
+Ein Abbruch kostet den Speicher wenig, eine Logik lohnt nicht. Für den Zwilling und den ersten Frost zählt die Frage F112: Reicht die Quelle, wenn Heizkreis und Puffer kalt sind? Betreiber muss nichts tun.

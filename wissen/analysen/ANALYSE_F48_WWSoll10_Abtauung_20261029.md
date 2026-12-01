@@ -1,8 +1,8 @@
 # ANALYSE 29.10.2026 - F48: "WW-Soll 10 °C" am 26./27.10. = Abtauung, kein Loxone-Fehler
 
 Orchestrator 29.10.2026 15:57 MEZ, MEHR Stufe 2. Alles nur gelesen (Prometheus localhost:9090 per GET, Volllogger, HoxPi `read_register`, Bridge-Journal, Exporter-Quelltext). Nichts geschrieben.
-Herkunft: `[lokaler Pfad]` Z. 144 (Chat 27.10. 21:45: "1497 stand ~8 min auf 10 °C, Ursache offen: Miniserver-Neustart, Loxone-Logik oder Modbus-Fehllesung").
-Skripte: `[lokaler Pfad]` (am Pi nur unter /tmp, lesend).
+Herkunft: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\02_Status_Offen.md` Z. 144 (Chat 27.10. 21:45: "1497 stand ~8 min auf 10 °C, Ursache offen: Miniserver-Neustart, Loxone-Logik oder Modbus-Fehllesung").
+Skripte: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f48_prom*_20261029_1600.py` (am Pi nur unter /tmp, lesend).
 
 ## Befund
 

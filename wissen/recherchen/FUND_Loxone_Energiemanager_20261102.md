@@ -1,6 +1,6 @@
 # FUND F78 - Loxone Energiemanager: Rechnung, Vorzeichen, Versionen (02.11.2026)
 Claude, Rechercheagent. Nur gelesen: Web, Projektdatei, Loxone-MCP (Zustände). An Anlage, Loxone und Pi nichts geändert. Keine Empfehlung umgesetzt.
-Hintergrund: `[lokaler Pfad]`
+Hintergrund: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F76_SG_ohne_PV_20261102.md`
 
 ## Kernaussage
 1. **Unser Baustein ist die neue Version** (`Type="EnergyManager2"`). [sicher]
@@ -14,7 +14,7 @@ Hintergrund: `[lokaler Pfad]`
 - Es gibt zwei Bausteine. Alt: [energy-manager](https://www.loxone.com/enen/kb/energy-manager/), Eingänge AIp, AIb, AIt, Tr1-12, Ausgänge Q1-12, AQr, Rechnung einmal pro Minute. Neu: [energy-manager-2](https://www.loxone.com/enen/kb/energy-manager-2/), DE: [energiemanager-2](https://www.loxone.com/dede/kb/energiemanager-2/).
 - Generation 2 kam mit Config 13.1. Neu sind steuerbare Lasten wie Wallboxen und die priorisierte Mindestladung des Speichers. Der alte Baustein wird nicht automatisch umgewandelt: [Blog 13.1](https://www.loxone.com/enus/blog/config-app-13-1/).
 - „Power Flow" ist keine EM-Version. Der Blog nennt den getrennten Baustein Energy Flow Monitor.
-- **Bei uns:** `[lokaler Pfad]` Z. 8078 `Type="EnergyManager2"`; Live-Schema `control_type_id 515`, Hilfelink www.loxone.com/help/energy-manager.
+- **Bei uns:** `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261101_2336.Loxone` Z. 8078 `Type="EnergyManager2"`; Live-Schema `control_type_id 515`, Hilfelink www.loxone.com/help/energy-manager.
 
 ### Eingänge und Vorzeichen (Quelle: [energy-manager-2](https://www.loxone.com/enen/kb/energy-manager-2/), [DE](https://www.loxone.com/dede/kb/energiemanager-2/))
 | Eingang | Doku | Bei uns |
@@ -64,7 +64,7 @@ Verdrahtung Reg 842: `ModbusAddress="842"`, Skalierung 1000 → 1, keine Inverti
   - [Energiemanager und Speicher](https://www.loxforum.com/forum/german/software-konfiguration-programm-und-visualisierung/424652-energiemanager-und-speicher)
   - [falsche Last am Ausgang L1](https://www.loxforum.com/forum/german/software-konfiguration-programm-und-visualisierung/431538-energiemanager-gibt-falsche-last-am-ausgang-l1-aus)
   - [Neuer Energiemanager - Recalc?](https://www.loxforum.com/forum/german/software-konfiguration-programm-und-visualisierung/368659-neuer-energiemanager-recalc)
-  Kann der Betreiber im eigenen Browser öffnen, falls gewünscht.
+  Kann Betreiber im eigenen Browser öffnen, falls gewünscht.
 
 ## Abgleich mit unseren dunklen Flanken
 ### Was O64266 mit dem Vorzeichen macht
@@ -107,4 +107,4 @@ Gegenprobe 23.10. 16:03 (Start „echt", F76 Offen 3): Bei Sonnenuntergang um ~1
 1. Spwr im Baustein während einer echten Entladung ablesen (`control_state`, Zustand `Spwr`) und mit Akku-Zähler vergleichen. Das entscheidet Kernaussage 2 in einem Schritt.
 2. F76 Offen 1: Gpwr, Spwr, loads feiner über eine SG-Flanke mitschreiben, vor allem für 22./23.10.-Muster.
 
-Falls Spwr bestätigt falsch herum ist, wäre die Korrektur eine der Betreiber-Entscheidung mit Backup und Skill `loxone-xml-umbau`. Nichts umgesetzt. Bausteine: [Energiemanager](https://www.loxone.com/dede/kb/energiemanager-2/).
+Falls Spwr bestätigt falsch herum ist, wäre die Korrektur eine Betreiber-Entscheidung mit Backup und Skill `loxone-xml-umbau`. Nichts umgesetzt. Bausteine: [Energiemanager](https://www.loxone.com/dede/kb/energiemanager-2/).

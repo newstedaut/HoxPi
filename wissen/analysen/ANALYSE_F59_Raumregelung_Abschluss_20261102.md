@@ -1,8 +1,8 @@
 # F59 Abschluss: Loxone-Raumregelung und Takten (02.11.2026, nur gelesen)
 
-Nichts an Anlage, Loxone oder Pi geändert. Alles unten sind Vorschläge, der Betreiber entscheidet.
-Messbasis: Volllogger-Kopien `[lokaler Pfad]` bis `2026-11-02.csv` (dazu `f54_pi_2026-11-01.csv`, `f54_pi_2026-11-02.csv`), 24.10. 00:00 bis 02.11. 09:55, 2.718 Zeilen, 5-min-Raster, Heizlauf = 25611 > 0,5 kW und Mehrheit 1539 = 1. Volle Tage: 24.10. bis 01.11. Rechnung nur im Speicher, kein Skript abgelegt.
-Projektdatei: `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone` (01.11. 23:36; laut F67 noch nicht im Miniserver, die genannten Werte decken sich aber mit live, soweit gelesen).
+Nichts an Anlage, Loxone oder Pi geändert. Alles unten sind Vorschläge, Betreiber entscheidet.
+Messbasis: Volllogger-Kopien `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-24.csv` bis `2026-11-02.csv` (dazu `f54_pi_2026-11-01.csv`, `f54_pi_2026-11-02.csv`), 24.10. 00:00 bis 02.11. 09:55, 2.718 Zeilen, 5-min-Raster, Heizlauf = 25611 > 0,5 kW und Mehrheit 1539 = 1. Volle Tage: 24.10. bis 01.11. Rechnung nur im Speicher, kein Skript abgelegt.
+Projektdatei: `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone` (01.11. 23:36; laut F67 noch nicht im Miniserver, die genannten Werte decken sich aber mit live, soweit gelesen).
 
 ## Ergebnis
 1. **Eine offizielle Loxone-Empfehlung „Ventile offen gegen Takten" gibt es in den gelesenen Seiten nicht** [sicher für diese Seiten]. Loxone nennt nur Einschaltschwelle Sot, Mindestlaufzeit MinHr und die daran hängende Mindestöffnung. „Ventile offen, Kurve senken" ist Forenmeinung ohne Messreihe [sicher].
@@ -50,13 +50,13 @@ Live 02.11. 14:41 UTC (Loxone-MCP): demandHeat 36, threshold 30, stage 2, mode 2
 | Bad | 23,5 | 23,1 | 1 |
 | WC UG | 22,5 | 22,0 | 1 |
 | Wohnzimmer | 21,5 | 21,5 | 1 |
-| Zimmer OG 1 | 21,0 | 21,2 | 1 |
-| Zimmer OG 2 | 20,5 | 20,6 | 1 |
+| Zimmer | 21,0 | 21,2 | 1 |
+| Zimmer | 20,5 | 20,6 | 1 |
 | Büro | 18,5 | 22,1 | 0 |
 | Technikraum | 19,5 | 20,1 | 0 |
 | Nebengebäude | 12,0 | 18,1 | 0 |
 
-Zimmer OG 1 und Zimmer OG 2 melden demand 1 über Soll: passt zur Mindestöffnung während MinHr oder zu I [Vermutung].
+Zimmer und Zimmer melden demand 1 über Soll: passt zur Mindestöffnung während MinHr oder zu I [Vermutung].
 
 **Was bei uns schon so ist:**
 | Best Practice | Stand | Beleg | Sicherheit |
@@ -113,9 +113,9 @@ Regel aus `ENTSCHEIDUNGEN_offen.md`: eine Änderung je Woche. Vor Loxone-Änderu
 |---|---|---|---|---|---|
 | V1 | Nur lesen: Loop schreibt um 06:55-07:20, 09:25-09:40 und 21:00-22:30 an je 2 Tagen AQf, tempTarget, demand aller Räume, demandHeat mit | Klärt die Stufe. Beleg: Zeitmuster oben. Entscheidet, ob V2 oder V3 der richtige Hebel ist [sicher als Prüfweg] | keins | entfällt | nein / nein |
 | V2 | Test `PrevInc` HC1 2 → 0 (Z. 13225), nur wenn V1 ihn als Ursache stützt | Hohe Stufe ~2 K tiefer. 49 kWh_el in 9,4 Tagen × 2,5 %/K × 2 K ≈ 2 kWh_el/Woche [Vermutung, Faustregel aus F63]. Vermutlich fallen auch die Sprünge weg (20 abwärts in 9,4 Tagen; 5 Läufe mit ≤ −1 K) | Räume morgens kälter, weniger Reserve bei Frost (unter 2,9 °C an 1477 keine Daten). Abbruch: Raum mit Ventil offen > 0,5 K unter Soll | Wert wieder 2 | **ja F55**: erst nach Abnahme 07.11., da 1490 die Bezugsgröße ist. **ja F67**: auf der Datei aufbauen, die dann im Miniserver ist |
-| V3 | Test Bad Komfort 23,5 → 22,5 °C | Bad ist höchster Sollraum, laut Quelle 6 setzt der höchste Raum den Vorlauf. 1 K Raumsoll ≈ 1,25 K 1490 (rückgerechnete Tabelle). Erwartung tagsüber ~−1,2 K, sonst ist die These widerlegt. Bad trieb am 22.10. die Heizphasen (`ANALYSE_Raumventile_Heizkurve_Winter_20261022.md`) [wahrscheinlich] | Bad kühler; Komfortfrage für der Betreiber | Wert wieder 23,5 | **ja F55**, gleicher Grund; F67 nein (App-Wert, kein Umbau) [Vermutung, Weg nicht geprüft] |
+| V3 | Test Bad Komfort 23,5 → 22,5 °C | Bad ist höchster Sollraum, laut Quelle 6 setzt der höchste Raum den Vorlauf. 1 K Raumsoll ≈ 1,25 K 1490 (rückgerechnete Tabelle). Erwartung tagsüber ~−1,2 K, sonst ist die These widerlegt. Bad trieb am 22.10. die Heizphasen (`ANALYSE_Raumventile_Heizkurve_Winter_20261022.md`) [wahrscheinlich] | Bad kühler; Komfortfrage für Betreiber | Wert wieder 23,5 | **ja F55**, gleicher Grund; F67 nein (App-Wert, kein Umbau) [Vermutung, Weg nicht geprüft] |
 | V4 | Nur prüfen, nichts verstellen: Liveview, ob Eingang I3 (Kurzlauf-Schutz) der Formel am Miniserver Impulse bekommt | Offen aus `ANALYSE_F54_Monoflop_Gegenprobe_20261031.md`. 8 Läufe ≤ 20 min mit Loxone-Ende in 9,4 Tagen, 2 davon Sonderfälle (29.10. 10:50, 01.11. 20:15). Nutzen klein, Takt kostet ~1-2 % [wahrscheinlich] | keins | entfällt | nein / nein |
-| V5 | Nur lesen: demandHeat und stage je Pause mitschreiben | Einziger bisher fehlender Beleg zu „Ventile offen": r streut bei gleicher Luft 7,1-11,2 K/h, Pause hängt mit r = 0,86 an der Rate (F54). Vorhandenes `[lokaler Pfad]` hat nur 7 Zeilen vom 07.09. | keins | entfällt | nein / nein |
+| V5 | Nur lesen: demandHeat und stage je Pause mitschreiben | Einziger bisher fehlender Beleg zu „Ventile offen": r streut bei gleicher Luft 7,1-11,2 K/h, Pause hängt mit r = 0,86 an der Rate (F54). Vorhandenes `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\klimacontroller_demand_log.csv` hat nur 7 Zeilen vom 07.09. | keins | entfällt | nein / nein |
 
 **Bewusst nicht vorgeschlagen:**
 | Idee | Warum nicht |
@@ -135,10 +135,10 @@ F59 kann zu: Am Takt selbst ist kein Vorschlag messbar lohnend. Offen bleibt ein
 - Volumenstrom bei zugefahrenen Antrieben gegen ~840 l/h (Quelle 10, Nutzerangabe): nicht geprüft.
 - Zählung Loxone-Enden uneinheitlich: F81/Katalog 2 von 70, MD-16 6 von 70, hier 9 von 77 (6 Ende + 3 im Lauf, grobes Raster). Für die Vorschläge unerheblich, für den Zwilling zu klären.
 - Live `currentStatus` 257 bei stage 2: laut Bitliste aus FUND Heizen Stufe 1 + Lüfternachlauf; passt nicht glatt zu stage 2, nicht geklärt.
-- Projektanweisung nennt Steilheit 0,9, Datei und MD-17 zeigen 0,3: Text anpassen, wenn der Betreiber zustimmt (hier nicht geändert).
+- Projektanweisung nennt Steilheit 0,9, Datei und MD-17 zeigen 0,3: Text anpassen, wenn Betreiber zustimmt (hier nicht geändert).
 - Nur 9 volle Tage, AT 4,6-8,5 °C Tagesmittel, 07-001-Wechsel mittendrin (31.10. 22:01). Frost fehlt.
 
 ## Stichproben zum Gegenlesen
 1. https://www.loxone.com/enen/kb/hvac-controller/ : „The arithmetic mean of the demand (degree of opening * room size)"
 2. https://www.loxone.com/enen/kb/climate-controller/ bei MinHr: „Minimum openings of the room controllers are ensured."
-3. `[lokaler Pfad]`, Zeile 09:35: 1490 = 293 (davor 09:30: 316), 1477 = 70. Dazu Projektdatei Z. 7136: Büro `Entry From="570" To="1140"` (09:30-19:00).
+3. `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-30.csv`, Zeile 09:35: 1490 = 293 (davor 09:30: 316), 1477 = 70. Dazu Projektdatei Z. 7136: Büro `Entry From="570" To="1140"` (09:30-19:00).

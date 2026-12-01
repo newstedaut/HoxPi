@@ -1,6 +1,6 @@
 # ANALYSE: Warum fällt die HK1-Anforderung 5–25 min weg, obwohl Räume demand = 1 melden? (Katalog F21, OR 24.10.2026 08:00)
 
-Nur gelesen: Projektdatei `[lokaler Pfad]`, Volllogger `~/hoxpi_fulllog/` 18.–24.10., Loxone-MCP `control_state` Klimacontroller UG, Raumlogger `[lokaler Pfad]`. Skripte `[lokaler Pfad]`.
+Nur gelesen: Projektdatei `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261023_1929.Loxone`, Volllogger `~/hoxpi_fulllog/` 18.–24.10., Loxone-MCP `control_state` Klimacontroller UG, Raumlogger `C:\Users\user\Claude\data\loxone_raeume_20261024.csv`. Skripte `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f21*_20261024_0800.py`.
 
 ## 1. Signalkette zu Reg 1490 (sicher, Projektdatei)
 `ModbusAActor 'Sollvorlauftemperatur Heizen HC1'` (ModbusAddress 1490, RepeatRate 300 s) ← `Formula '1490 inkl. Ofen-Nachlauf (min. 24 °C)'`
@@ -29,7 +29,7 @@ WC UG steht als einziger Raum nicht auf 1/1. Bedeutung laut IRC-V2-Statusliste n
 
 ## 6. Bewertung / Was bringt uns das
 - Kein Fehler, sondern die eingebaute Einschaltschwelle. Startvorhersage für Loxone/MinHr: Anforderung endet frühestens nach MinHr und dann, sobald `demandHeat` < 30.
-- Hebel (nur Vorschlag, Entscheidung der Betreiber): Sot 30 → 20 % hielte die Anforderung bei 3 offenen Räumen; Gegenwirkung: mehr Laufzeit bei kleinem Bedarf, ggf. Überheizen. Seit MinHr 60 (23.10.) sollten die Kurzpausen ohnehin seltener werden — erst die MinHr-60-Abnahme (1 Woche) abwarten.
+- Hebel (nur Vorschlag, Entscheidung Betreiber): Sot 30 → 20 % hielte die Anforderung bei 3 offenen Räumen; Gegenwirkung: mehr Laufzeit bei kleinem Bedarf, ggf. Überheizen. Seit MinHr 60 (23.10.) sollten die Kurzpausen ohnehin seltener werden — erst die MinHr-60-Abnahme (1 Woche) abwarten.
 - Für die zweite Live-Bestätigung: `demandHeat` des Klimacontrollers UG (UUID <UUID>) im Raumlogger mitschreiben (nur lesen) und bei der nächsten Pause mit Zeitstempel festhalten.
 
 Status F21: **teilweise** — Logik mit Objektname/Parameter benannt (sicher), 1 Pause live mit demandHeat < Sot bestätigt, 2. Pause nur über demand-Zählung.
@@ -49,11 +49,11 @@ Damit sind **zwei Pausen mit Zeitstempel** belegt (22:23 mit Loxone-eigenem Grun
 
 ### 7.2 WC UG operatingMode 3 / currentMode 4 (sicher für Mode, wahrscheinlich für currentMode)
 - Loxone-KB Intelligente Raumregelung (per WebFetch gelesen: https://www.loxone.com/enen/kb/intelligent-room-controller/ - die dede-Fassung unter loxone.com/dede/kb/ nicht geprüft): Mode 0 = Automatik Heizen+Kühlen, **1 = Automatik nur Heizen**, 2 = Automatik nur Kühlen, **3 = Festsollwert (ϑt), Heizen ODER Kühlen je nach Ist/Soll**, 4 = Festsollwert nur Heizen, 5 = Festsollwert nur Kühlen.
-- Projektdatei `[lokaler Pfad]` (und `UMBAU_wwprognose_20261023_NEU.Loxone`), Eingang AMode (Skript `Emulation\or_f21h_20261024_0900.py`):
+- Projektdatei `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261023_1929.Loxone` (und `UMBAU_wwprognose_20261023_NEU.Loxone`), Eingang AMode (Skript `Emulation\or_f21h_20261024_0900.py`):
 
 | Raumregler | AMode | Quelle |
 |---|---|---|
-| Wohnzimmer, Büro, Technikraum, Zimmer OG 1, Zimmer OG 2, Nebengebäude | verbunden | InputRef "Heizsaison (Mode UG-Raumregler)" (Kühlfallen-Umbau) |
+| Wohnzimmer, Büro, Technikraum, Zimmer, Zimmer, Nebengebäude | verbunden | InputRef "Heizsaison (Mode UG-Raumregler)" (Kühlfallen-Umbau) |
 | Badezimmer | **fest 1** (nicht verbunden) | Automatik nur Heizen - unkritisch |
 | **WC UG** | **fest 3** (nicht verbunden) | Festsollwert, Heizen **und Kühlen** erlaubt |
 | Garage | fest 4 | Festsollwert nur Heizen, kein Klimacontroller |
@@ -63,6 +63,6 @@ Damit sind **zwei Pausen mit Zeitstempel** belegt (22:23 mit Loxone-eigenem Grun
 
 ### 7.3 Was bringt uns das
 - F21 ist abgeschlossen: Pausen = Klimacontroller UG nach MinHr bei mittlerer Anforderung < Sot 30 %; bei Ofenabenden hält die Ofen-Nachlauf-Formel 1490 noch ~30 min auf 24 °C. Startvorhersage: neuer Block erst, wenn demandHeat >= 30.
-- Neu F22 (Entscheidung der Betreiber): WC UG AMode wie die anderen an "Heizsaison (Mode UG-Raumregler)" hängen oder fest auf 1 stellen - schließt die Kühlfalle auch für WC UG. Nichts geändert.
+- Neu F22 (Entscheidung Betreiber): WC UG AMode wie die anderen an "Heizsaison (Mode UG-Raumregler)" hängen oder fest auf 1 stellen - schließt die Kühlfalle auch für WC UG. Nichts geändert.
 
 Status F21: **erledigt** (OR 24.10. 09:00).

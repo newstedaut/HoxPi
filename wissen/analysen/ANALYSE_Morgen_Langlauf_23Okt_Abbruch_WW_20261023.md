@@ -18,7 +18,7 @@ Anlauf je Start ~10 min mit COP 1,4–2,8 (05:35–05:45, 08:05–08:15): kostet
 - **Wahrscheinlich:** Abschaltkriterium Heizen = RL 1535 ≥ Soll 1529 + 2,5 K (08:53: 37,5 vs 35,0). Lauf 1 hätte ohne WW noch ~15–20 min bis dahin gebraucht (RL 37,0 um 07:20, +0,1 K/5 min).
 - **Vermutung:** Mindestmodulation 35 % ist ein Inbetriebnahme-Parameter (Datenblatt: 40 % Pflicht erst bei > 12 m Kältemittelleitung; Forum: 34-050 „Mindestleistung“).
 
-## Was bringt uns das / Vorschlag (der Betreiber entscheidet, nichts verstellt)
+## Was bringt uns das / Vorschlag (Betreiber entscheidet, nichts verstellt)
 1. **Langläufe sind bei +2 °C schon da** – der Hebel gegen Starts ist nicht die Heizkurve, sondern WW-Ladungen nicht mitten in einen Heizlauf fallen zu lassen.
 3. Schaltdifferenz Heizen (Parameter 33-053/33-054 laut Forum, nur ablesen) notieren – größere Differenz = längere Pausen, aber am Modulationsboden schon ~2 h Lauf.
 **Loop (lesend):** je Tag zählen, wie viele Heizläufe durch WW-Umschaltung (Status 1→4 ohne Pause) enden statt durch RL ≥ Soll+2,5; Hypothese „+2,5 K“ an 3 weiteren Heizlauf-Enden prüfen.

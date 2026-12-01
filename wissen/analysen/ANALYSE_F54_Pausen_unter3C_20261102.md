@@ -1,6 +1,6 @@
 # F54 Vertiefung: Heizpausen unter 3 °C (02.11.2026, nur lesend)
 
-Nichts an Anlage, Pi oder Loxone geändert. Zeiten Ortszeit. Vorarbeit und Methode: `[lokaler Pfad]`.
+Nichts an Anlage, Pi oder Loxone geändert. Zeiten Ortszeit. Vorarbeit und Methode: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F54_Pausen_je_AT_20261101.md`.
 
 ## Kurz
 - **Am Hoval-Fühler 1477 gibt es genau 1 reine Pause unter 3 °C** (02.11. 04:00, Mittel 2,99 °C). Daraus kein Median [sicher].
@@ -11,14 +11,14 @@ Nichts an Anlage, Pi oder Loxone geändert. Zeiten Ortszeit. Vorarbeit und Metho
 ## Datenquelle
 | Quelle | Pfad | Inhalt | Raster |
 |---|---|---|---|
-| Volllogger Kopie | `[lokaler Pfad]` … `2026-10-31.csv` | 24.–31.10. | 5 min |
-| Volllogger Pi, heute gelesen | `/home/<user>/hoxpi_fulllog/2026-11-01.csv`, `/home/<user>/hoxpi_fulllog/2026-11-02.csv` (Kopien `[lokaler Pfad]`, `f54_pi_2026-11-02.csv`) | bis 02.11. 09:55:02 | 5 min |
+| Volllogger Kopie | `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-24.csv` … `2026-10-31.csv` | 24.–31.10. | 5 min |
+| Volllogger Pi, heute gelesen | `/home/<user>/hoxpi_fulllog/2026-11-01.csv`, `/home/<user>/hoxpi_fulllog/2026-11-02.csv` (Kopien `C:\Users\user\Claude\data\vorhernachher_20261024\f54_pi_2026-11-01.csv`, `f54_pi_2026-11-02.csv`) | bis 02.11. 09:55:02 | 5 min |
 | Minutenlogger Pi | `/home/<user>/hoxpi_fulllog/ww_hires.csv` (Kopie `...\f54_hires.csv`) | Spalten `P_el`, `Ruecklauf`, `Aussen`, 31.10. 22:00 – 02.11. 09:57 | 1 min |
 | Luft X26 `0106` | `...\f80_p1101_a.csv`, `f80_p1101_frueh.csv`, `f80_p1101.csv`, `f80_p1102.csv`, neu dekodiert `...\f54_p1102_heute.csv` | ab 01.11. 01:47, für 31.10. nicht geholt | ~8 min |
 | Bridge-Journal | `journalctl -u hoval-bridge`, Auszug `...\f54_set1490.txt` | `SET reg 1490`, **erst ab 01.11. 14:22** vorhanden | s |
 | Laufgrenzen Abtauung | `...\f80_runs.txt`, `...\f80_ausw_out.txt` (X4 Run) | 02.11. | s |
 
-Skripte: `[lokaler Pfad]`, `f54_ausw2.py`. Ergebnisse: `...\f54_ergebnis.txt`, `f54_ergebnis2.txt`.
+Skripte: `C:\Users\user\Claude\data\vorhernachher_20261024\f54_ausw.py`, `f54_ausw2.py`. Ergebnisse: `...\f54_ergebnis.txt`, `f54_ergebnis2.txt`.
 
 **Gegenprobe Methode:** Mein Skript liefert für 24.10.–01.11. wieder n = 34 reine Pausen, Median 52 min, rThr-Median 8,7 K/h, also dieselben Zahlen wie die Analyse vom 01.11. Mit den 2 neuen reinen Pausen (n = 36) bleibt r(Dauer, 1/rThr) = 0,86 [sicher].
 
@@ -67,7 +67,7 @@ Quelle: `...\f54_ergebnis2.txt`. Abw. = gemessen − Vorhersage.
 5. **Kürzer durch höhere Rate?** Im gemessenen Bereich nein [wahrscheinlich]. r(rThr, 1477) = −0,19, n = 36 ab 24.10. r(r, `0106`) = +0,03, n = 9 ab 01.11. [sicher]. Median rThr je 1477-Band: 3–4,5 °C 9,3 K/h (n = 6), 4,5–6 °C 7,1 (n = 16), 6–9 °C 10,5 (n = 10) [sicher]. Bei gleicher Luft 0,3–0,4 °C streut r mit 7,1 / 8,7 / 11,2 K/h. Die kurze 40-min-Pause von 04:00 ist also kein Frosteffekt-Beleg. Warum r so streut, ist offen (tagsüber Sonne oder geschlossene Stellantriebe = Vermutung).
 6. **Abtaupausen gehorchen der Faustregel nicht:** Stillstand nach Abtauung 5,4 / 5,4 / 5,3 min (X4 Run 02:27:28→02:32:49, 04:51:58→04:57:20; Status-8-Ende 06:31:11→Run 06:36:28), danach Status 16 [sicher, n = 3]. Am 02.11. fiel der RL erst um 06:31:51 unter 33,5 (RL 33,0, 1520 = 34,5), Run kam 06:36:28, also nach rund 5 min. Die 15-min-Verzögerung griff hier nicht [sicher für diesen Fall; ob das immer gilt: Vermutung].
 
-## Vorhersage für den Frost (Zeile für `[lokaler Pfad]`, notiert 02.11.2026, Datenstand 09:57)
+## Vorhersage für den Frost (Zeile für `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\WP_Verhaltenskarte.md`, notiert 02.11.2026, Datenstand 09:57)
 Bei reinen Heizpausen mit 1477 < 3 °C auch unter 0 °C (1501 = 23, 1520 in der Pause konstant, keine WW-Ladung, keine Abtauung): Dauer Stopp→Start [min] = 4,5 K / r × 60 + 16, r = (RL beim Stopp − erster RL unter 1520 − 1,0) / Zeit im `ww_hires`, Toleranz ±5 min, und nachts (22–06 Uhr) r = 5–12 K/h, also Pause 38–70 min; widerlegt, wenn von den nächsten 5 solchen Pausen mindestens 2 außerhalb ±5 min liegen oder der Nacht-Median von r über 12 K/h steigt. Abtaupausen: 5–6 min, Faustregel gilt dort nicht.
 
 ## Stichprobe zum Gegenprüfen

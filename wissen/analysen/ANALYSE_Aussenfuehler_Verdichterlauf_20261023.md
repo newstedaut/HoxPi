@@ -1,7 +1,7 @@
 # Analyse: Beeinflusst der Verdichter-/Lüfterlauf den Außenfühler? — Orchestrator 23.10.2026 14:00
 Anlass: Vermutung in `ANALYSE_Taktschutz_V99_V101_20261022.md` („Aussen springt beim Start 20.10. 17:10 von 11,3 auf 16,3 °C – Fühler sieht Abwärme?“). Für die Winter-Heizkurve wichtig: Die Hoval rechnet den VL-Soll aus diesem Außenwert.
-Quelle: Kopie `~/hoxpi_fulllog/ww_hires.csv` (07.09.–23.10.2026 13:55, 93 071 Zeilen, Raster 60 s/teils 10 s), nur gelesen → `[lokaler Pfad]`.
-Skript/Ausgabe: `[lokaler Pfad]` / `.out`.
+Quelle: Kopie `~/hoxpi_fulllog/ww_hires.csv` (07.09.–23.10.2026 13:55, 93 071 Zeilen, Raster 60 s/teils 10 s), nur gelesen → `C:\Users\user\Claude\Projects\Heizung\Emulation\or_wwhires_kopie_20261023_1400.csv`.
+Skript/Ausgabe: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_aussen_lauf_20261023_1400.py` / `.out`.
 Methode: Lauf = Modulation > 0. Bezug = Mittel Aussen der 5 min vor Start. Differenz bei +2/+5/+10/+20/+30/+45 min Lauf und nach Stopp (+5…+30 min, nur solange kein neuer Lauf). Eingefrorene Blöcke (≥ 10 identische Zeilen, 444 Zeilen) ausgeschlossen.
 
 ## Ergebnis (302 Läufe: 181 Heizen, 115 WW, 6 sonst)

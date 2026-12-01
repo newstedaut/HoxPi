@@ -3,7 +3,7 @@
 - Datum: 24.10.2026
 - Katalog: F24
 - Autor: Recherche-Agent, nur öffentliche Quellen (keine Logins, keine Downloads, PDFs nur per WebFetch gelesen)
-- An der Anlage wurde nichts geändert. der Betreiber entscheidet.
+- An der Anlage wurde nichts geändert. Betreiber entscheidet.
 
 ## 0. Welche ALPHA1 ist das? (wichtig, sonst stimmen die Stufen nicht)
 
@@ -16,7 +16,7 @@ Unter dem Namen „ALPHA1 25-60 180“ gibt es drei verschiedene Pumpen:
 | ALPHA1 L (z. B. [Nummer]) | I, II, III + „Radiator“ + „Fußboden“, LED, **keine W-Anzeige** | 4–45 W | nur LEDs | https://magento.waterpompshop.nl/media/wysiwyg/manual/5712607862770.pdf |
 
 Zuordnung bei dir:
-- **sicher:** Die Pumpe zeigt Watt an und hat „POWER ON“. Das zeigen die Fotos BILD_DATEI.jpg (~15 W) und BILD_DATEI.jpg (~22 W), siehe `[lokaler Pfad]`. Damit ist es **keine ALPHA1 L**.
+- **sicher:** Die Pumpe zeigt Watt an und hat „POWER ON“. Das zeigen die Fotos BILD_DATEI.jpg (~15 W) und BILD_DATEI.jpg (~22 W), siehe `C:\Users\user\Claude\Projects\Heizung\Bildanalyse_Alle_Bilder.md`. Damit ist es **keine ALPHA1 L**.
 - **wahrscheinlich: ALPHA1 Model B.** Die ALPHA1 von 2013 hat kein CP3. Bei der MK1-Pumpe ist außerdem „ALPHA1 B … PC-1928“ lesbar (Foto BILD_DATEI.jpg, Produktion 2019, Woche 28). Gleiche Station, gleiches Baujahr.
 - Prüfen: Typenschild HK1-Pumpe. Steht dort „ALPHA1 B“ bzw. „Model B“ und „P1 3–34 W“?
 - Steht dort „P1 5–45 W“ (Generation 2013), kann es kein CP3 geben. Dann hat der Anzeigewert eine andere Bedeutung, z. B. CP2 oder Drehzahlstufe III.

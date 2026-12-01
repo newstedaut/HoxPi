@@ -1,6 +1,6 @@
 # Loxone-Fühlerinventar für die Heizungsanalyse – Stand 23.10.2026, ca. 16:00 (MESZ)
 
-Nur gelesen: Loxone-MCP (control_find/state/describe), Projektdatei `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone` (Stand 18.10.2026 18:07, per Regex durchsucht, nicht verändert) und HoxPi `read_register`/`get_status`. Nichts geschrieben.
+Nur gelesen: Loxone-MCP (control_find/state/describe), Projektdatei `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone` (Stand 18.10.2026 18:07, per Regex durchsucht, nicht verändert) und HoxPi `read_register`/`get_status`. Nichts geschrieben.
 
 Zum Zeitpunkt der Messung: WP aus, HK1/HK2 „Abgeschaltet“, außen 10,4 °C. Die Werte sind deshalb Stillstandswerte, keine Betriebswerte.
 
@@ -34,8 +34,8 @@ Zum Zeitpunkt der Messung: WP aus, HK1/HK2 „Abgeschaltet“, außen 10,4 °C. 
 | Wohnzimmer | <UUID> | 22,3 °C | 50,4 % (<UUID>) / 47,1 % Ofen-Tree | 11,5 / 10,5 °C | ja |
 | Badezimmer | <UUID> | 22,2 °C | 58,7 % (<UUID>) | 13,7 °C | ja |
 | Büro | <UUID> | 21,5 °C | 50,2 % (<UUID>) | 10,7 °C | ja |
-| Zimmer OG 1 | <UUID> | 21,6 °C | 53,7 % (<UUID>) | 11,8 °C | ja |
-| Zimmer OG 2 | <UUID> | 20,8 °C | 56,3 % (<UUID>) | 11,8 °C | ja |
+| Zimmer | <UUID> | 21,6 °C | 53,7 % (<UUID>) | 11,8 °C | ja |
+| Zimmer | <UUID> | 20,8 °C | 56,3 % (<UUID>) | 11,8 °C | ja |
 | WC UG | <UUID> | 21,5 °C | 53,1 % (<UUID>) | 11,5 °C | ja |
 | Nebengebäude | <UUID> | 18,1 °C | 49,5 % (<UUID>) | 7,4 °C | ja |
 | Technikraum | <UUID> | 19,6 °C | – | – | ja |

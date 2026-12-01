@@ -1,6 +1,6 @@
 # FUND BV001/BV011 Bivalenz-Enum (Vertiefung) 25.10.2026
 
-Katalog: F30. Recherche-Agent (Orchestrator 25.10.2026 07:54, MEHR Stufe 2), 14 Suchanfragen DE/EN/IT. Vorlauf: `[lokaler Pfad]`.
+Katalog: F30. Recherche-Agent (Orchestrator 25.10.2026 07:54, MEHR Stufe 2), 14 Suchanfragen DE/EN/IT. Vorlauf: `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_BV001_Betriebsart_20261025.md`.
 Stichprobe Claude: Xerolux `const.py` per WebFetch wörtlich nachgelesen – Enum stimmt (0 Off / 1 Bivalence 1 Active / 2 Bivalence 2 Active / 3 Bivalence 1+2 Active).
 
 ## Kurz

@@ -43,7 +43,7 @@ Nicht in der Tabelle: 01. 00:54 (keine 0106-Probe), 01. 13:00 und 14:24 (Luft 3,
 - **0x66:** 0x66/24 = Modulation 18726 (Median-Abw 0, max 2,7) [sicher]; 0x66 und Modulation sind hier also dieselbe Information.
 - **Obergrenze:** Maximum 01./02.11. 7,87 V (05:48:07, Mod 84), die in der Karte genannte 80-%-Schwelle wurde nicht erreicht [sicher].
 ## (c) Vorschlag V135 (nur Vorschlag, nicht in der Karte; Nummer vor Eintrag prüfen)
-An einem Tag mit 1477 zwischen -5 und 0 °C gilt: (a) 5-min-Punkte am Boden (Mod 33-37, ohne Anlauf/Stopp/Status 8) liegen bei D001 **6,9-7,6 V**. V26 sagt dort 7,8-8,5 V. **Widerlegt**, wenn mehr als 3 Punkte eines Tages außerhalb liegen. (b) Abtauungen behalten 0x2200 (1,36 V) und 0xB799 (7,34 V, 300 ± 2 s). **Widerlegt** bei einem anderen Wert oder einer anderen Nachlaufdauer. Prüfung: `[lokaler Pfad]` (Daten-Dateien/Tage anpassen).
+An einem Tag mit 1477 zwischen -5 und 0 °C gilt: (a) 5-min-Punkte am Boden (Mod 33-37, ohne Anlauf/Stopp/Status 8) liegen bei D001 **6,9-7,6 V**. V26 sagt dort 7,8-8,5 V. **Widerlegt**, wenn mehr als 3 Punkte eines Tages außerhalb liegen. (b) Abtauungen behalten 0x2200 (1,36 V) und 0xB799 (7,34 V, 300 ± 2 s). **Widerlegt** bei einem anderen Wert oder einer anderen Nachlaufdauer. Prüfung: `C:\Users\user\Claude\data\vorhernachher_20261024\f80_ausw.py` (Daten-Dateien/Tage anpassen).
 ## Was bringt uns das
 - Abtauungen sind am X4-Bus sekundengenau erkennbar: 0x2200 war in diesen 2 Tagen eindeutig [sicher für 01./02.11., sonst ungeprüft]. Das ist genauer als Status 8 im 48-s-Raster.
 - Der Zwilling sollte für den Lüfter unter 4,5 °C nicht V26 nehmen, sondern den Bereichsfit, und ihn nicht nach unten extrapolieren.
@@ -55,4 +55,4 @@ An einem Tag mit 1477 zwischen -5 und 0 °C gilt: (a) 5-min-Punkte am Boden (Mod
 - 02.11. nur bis ca. 09:03; ein 4. Punkt > 4 %-Punkte heute würde V26 formal widerlegen.
 ## Quellen (nur lesend)
 Pi: `/home/<user>/x4_sniff/x4_2026-11-01.log.gz`, `/home/<user>/x4_sniff/x4_2026-11-02.log`, `/home/<user>/hoxpi_fulllog/2026-11-01.csv`, `/home/<user>/hoxpi_fulllog/2026-11-02.csv`, `/home/<user>/verdichter_catch/runs/run_20261102_022244.csv`, `/home/<user>/verdichter_catch/runs/run_20261102_044714.csv`, `/home/<user>/verdichter_catch/runs/run_20261102_062549.csv`, `/home/<user>/rs485_sniff/log/rs485_2026-11-01.log.gz`, `/home/<user>/rs485_sniff/log/rs485_2026-11-02.log`, `/tmp/cc_frostlauf_20261102/`.
-PC: `[lokaler Pfad]`; Skripte und Auszüge `[lokaler Pfad]` (Ergebnis `f80_ausw_out.txt`). CRC aller X4-Auszugszeilen geprüft: 0 Fehler.
+PC: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\WP_Verhaltenskarte.md`; Skripte und Auszüge `C:\Users\user\Claude\data\vorhernachher_20261024\f80_*` (Ergebnis `f80_ausw_out.txt`). CRC aller X4-Auszugszeilen geprüft: 0 Fehler.

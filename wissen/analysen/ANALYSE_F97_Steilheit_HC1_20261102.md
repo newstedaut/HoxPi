@@ -9,7 +9,7 @@ Stand: 02.11.2026 ca. 18:05 MEZ, Orchestrator (selbst, kein Subagent). Nur geles
 4. **Max 40 C begrenzt im Winter nicht:** Bei -15 C ergibt die Kurve rund 35 C, mit Anhebung rund 37,5 C [Rechnung, Formel nachgebildet].
 
 ## Belege
-**Datei** `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone` (01.11.2026 23:36), [Vorlauftemperaturregler](https://www.loxone.com/dede/kb/vorlauftemperaturregler/) HC1 Z. 13218:
+**Datei** `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone` (01.11.2026 23:36), [Vorlauftemperaturregler](https://www.loxone.com/dede/kb/vorlauftemperaturregler/) HC1 Z. 13218:
 | Attribut | Def | Doku-Parameter | Zuordnung |
 |---|---|---|---|
 | `Outer` (Z. 13219, mit Eingang) | 0.9 | Aussentemperatur | Eingang verbunden, Def ohne Wirkung [wahrscheinlich] |
@@ -17,7 +17,7 @@ Stand: 02.11.2026 ca. 18:05 MEZ, Orchestrator (selbst, kein Subagent). Nur geles
 | `Translate` (Z. 13232) | leer | N Parallelverschiebung | nach Ausschluss |
 | `PrevInc` / `BufferInc` / `Treshold` / `Gain` / `Max` | 2 / 5 / 35 / 1 / 40 | I / B / Str / G / Max | Werte decken sich mit `FUND_F66_Heatmixer2_Parameter_20261101.md` |
 
-**Messung** Volllogger-Kopien `[lokaler Pfad]` bis 01.11., Zeilen mit 1490 > 0, n = 1.635 [sicher als Zaehlung], Skript `or_f97_1755.py`. Rechnung mit der nachgebildeten Formel aus FUND_F66, die die Doku-Beispiele auf 0,2 K trifft [Vermutung fuer die Formel]; Raumsoll 23,5 C:
+**Messung** Volllogger-Kopien `C:\Users\user\Claude\data\vorhernachher_20261024\` bis 01.11., Zeilen mit 1490 > 0, n = 1.635 [sicher als Zaehlung], Skript `or_f97_1755.py`. Rechnung mit der nachgebildeten Formel aus FUND_F66, die die Doku-Beispiele auf 0,2 K trifft [Vermutung fuer die Formel]; Raumsoll 23,5 C:
 | 1477 C | n | Median 1490 | S 0,3 | S 0,9 |
 |---|---|---|---|---|
 | 0-2 | 32 | 33,0 | 30,8 | 40 (Max) |

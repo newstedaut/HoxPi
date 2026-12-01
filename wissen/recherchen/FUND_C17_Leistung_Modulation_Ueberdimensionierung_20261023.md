@@ -45,7 +45,7 @@ Selbst bei −15 °C liefert der C 17 am Minimum noch **6,8 kW** → über der g
 ### 1.3 Was hätten kleinere Typen geleistet? [WAHRSCHEINLICH, aus Tabelle abgeleitet]
 - **C 8:** Min. 2,4 kW bei A2, max. 4,7 kW bei A-15/W35 → würde 3–5 kW Heizlast knapp abdecken (oberes Ende grenzwertig/Heizstab), im Winter durchmodulieren statt takten.
 - **C 11:** Min. 4,1 kW bei A2 (bei A-15: 3,7 kW), max. 8,1 kW bei A-15 → deutlich besser passend als C 17, Reserve für Warmwasser.
-- Warmwasser-Leistungsbedarf und Norm-Außentemperatur Alpenort (~rund 1000 m) hier nicht geprüft.
+- Warmwasser-Leistungsbedarf und Norm-Außentemperatur Alpenort hier nicht geprüft.
 
 ### 1.4 Plattform/Partner [NICHT GEFUNDEN]
 Keine öffentliche Quelle nennt einen OEM/Partner für die Außeneinheit. Nicht behaupten.

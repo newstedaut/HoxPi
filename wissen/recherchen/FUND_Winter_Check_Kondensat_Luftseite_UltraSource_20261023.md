@@ -1,7 +1,7 @@
 # FUND: Winter-Check – Abtauung, Kondensatablauf, Luftseite (Hoval UltraSource B comfort C 17)
 
 - **Datum:** 23.10.2026 (Recherche-Agent, Web + lokale Quellen-PDFs)
-- **Anlage:** Hoval UltraSource B comfort C 17, Inbetriebnahme 10/2021, Alpenort (~rund 1000 m) ca. 1000 m
+- **Anlage:** Hoval UltraSource B comfort C 17, Inbetriebnahme 10/2021, Alpenort ca. 1000 m
 - **Frage:** Was muss vor/im Winter geprüft werden, damit Abtauung, Kondensatablauf und Luftseite funktionieren? (1) Bauart/Herstellervorgaben, (2) typische Winterprobleme + Betreiber-Prüfungen + Intervalle, (3) Erkennen schlechter Abtauung in Betriebsdaten.
 
 **Abgrenzung / nicht wiederholt:** Kondensatmenge 6 l/2 min, Wannenheizung + Heizband, Pufferpflicht (EnerVal 300), 20 °C Mindest-Puffertemperatur, Schneefreiheit Verdampfer, Frostgefahr Ausblasseite, Abtau-Parameter 33-28x / 34-054, iDM-Störcodes 032/033/[Nummer], Kreislaufumkehr-Prinzip, Abtaudauer 5–15 min (iDM) → alles schon in `FUND_Abtauung_20261015.md` (Funde 3–57, v. a. 6, 7, 10, 17, 19, 26, 27, 38, 39, 46, 47).
@@ -62,9 +62,9 @@ Hinweis: `FUND_Winterbetrieb_Heizkurve_Heizstab_Abtauung_20261022.md` enthält b
 
 ## 2. WAHRSCHEINLICH (Schluss aus Belegen, nicht wörtlich belegt)
 - W1: Abtauverfahren der UltraSource B = Kreislaufumkehr wie iDM AERO SLM (OEM-Basis, gleiche Kältedaten 4,8 kg R410A; Parameter „Leistung Abtauen", „Temperatur Abtauende 36°" deuten auf Wärmeentzug aus Heizwasser). Hoval selbst sagt es im Prospekt nicht.
-- W2: Alpenort (~rund 1000 m) (1000 m, viel Schnee, Nebel/Hochnebel um 0 °C) liegt im ungünstigsten Vereisungsbereich (-2 bis +5 °C, hohe Feuchte) → Abtauhäufigkeit ~1/h bei 0–4 °C ist dort erwartbar und kein Fehler.
+- W2: Alpenort (1000 m, viel Schnee, Nebel/Hochnebel um 0 °C) liegt im ungünstigsten Vereisungsbereich (-2 bis +5 °C, hohe Feuchte) → Abtauhäufigkeit ~1/h bei 0–4 °C ist dort erwartbar und kein Fehler.
 - W3: Häufigste reale Winterstörung bei dieser Bauart ist nicht die Abtaulogik, sondern Eisaufbau von unten: Kondensatablauf/Versickerung zugefroren oder Heizband nicht korrekt im Ablauf (Überlänge ca. 1 m muss im Rohr liegen) bzw. Begleitheizband ohne Spannung (eigene 230-V-Zuleitung, z. B. Sicherung aus).
-- W4: Schnee: Hoval nennt keine cm-Zahl; iDM AERO SLM fordert 20 cm über erwarteter Schneehöhe (F45). Für Alpenort (~rund 1000 m) heißt das: Unterkante Verdampfer über der realen Maximal-Schneehöhe inkl. Dachlawinen/Räumschnee + 20 cm.
+- W4: Schnee: Hoval nennt keine cm-Zahl; iDM AERO SLM fordert 20 cm über erwarteter Schneehöhe (F45). Für Alpenort heißt das: Unterkante Verdampfer über der realen Maximal-Schneehöhe inkl. Dachlawinen/Räumschnee + 20 cm.
 - W5: Windrichtung: Ausblas gegen Hauptwind kann Kaltluft zurück auf die Ansaugung drücken (Luftkurzschluss) → mehr Vereisung. Hoval zeichnet die Windrichtung ein, erklärt sie aber nicht.
 - W6: Sinkende Verdampfungstemperatur (bzw. größerer Abstand Außenluft–Verdampfung) bei gleicher Leistung zwischen zwei Abtauungen ist der physikalische Vereisungsindikator (42watt qualitativ). Eine Grenze in Kelvin ist nicht belegt.
 
@@ -104,7 +104,7 @@ Hinweis: `FUND_Winterbetrieb_Heizkurve_Heizstab_Abtauung_20261022.md` enthält b
   - Häufigkeit bei 0–4 °C/feucht ~1/h bei hoher Leistung = laut Hoval-Nutzern normal; bei < -5 °C trockener Luft eher alle 2–3 h.
   - Auffällig: Eis bleibt nach Abtauung, Eis wächst von unten, ungleichmäßige Vereisung, Abtauung bei trockener Kälte deutlich häufiger als an feuchten 0-°C-Tagen.
 - **HoxPi-Auswertung (Vorschlag):** pro Tag Abtau-Anzahl, mittlere/max. Dauer, Außentemperatur/-feuchte, Puffer-/Rücklauf-Temperatur zu Abtaubeginn und Verdampfungstemperatur vs. Außenluft im Zyklus zwischen Abtauungen. Ein stetig wachsender Abstand Außenluft–Verdampfung bei gleicher Verdichterleistung zeigt Vereisung (W6); ein Heizstab-Einsatz direkt nach Abtauung oder Rücklauf < ~20 °C deutet auf fehlende Abtauenergie (Puffer/Stellantriebe).
-- **Offen für der Betreiber:** Foto Kondensatablauf/Schacht und Heizband, Abstand Unterkante Verdampfer–Boden, Ausrichtung Ausblas vs. Hauptwind, Prüfung ob Begleitheizband separat abgesichert ist.
+- **Offen für Betreiber:** Foto Kondensatablauf/Schacht und Heizband, Abstand Unterkante Verdampfer–Boden, Ausrichtung Ausblas vs. Hauptwind, Prüfung ob Begleitheizband separat abgesichert ist.
 
 ---
 

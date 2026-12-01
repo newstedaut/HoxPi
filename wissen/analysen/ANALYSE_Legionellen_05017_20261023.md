@@ -1,10 +1,10 @@
 # ANALYSE F7: Legionellenschaltung 05-017 (Stand 23.10.2026, 21:57)
 
 Lauf: Orchestrator, nur lesend (HoxPi-MCP read/search, Volllogger per `hoxpi_ssh.py`, Datenpunktliste per openpyxl). Nichts an der Anlage geschrieben.
-Hilfsskripte: `[lokaler Pfad]`, `[lokaler Pfad]`, `[lokaler Pfad]` (auf dem Pi als `/tmp/or_f7.awk`, `/tmp/or_f7.sh`).
+Hilfsskripte: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f7_20261023_dpliste.py`, `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f7_20261023_volllog.awk`, `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f7_20261023_volllog.sh` (auf dem Pi als `/tmp/or_f7.awk`, `/tmp/or_f7.sh`).
 
 ## Kurzantwort
-- **05-017 ist über Modbus nicht lesbar** (sicher): weder im HoxPi-Katalog (`search_registers` „Legionell“, „Legionella“, „legio“ = 0 Treffer) noch in der offiziellen Liste `[lokaler Pfad] Heating & Cooling\Hoval Modbus Datenpunktliste Stand April 2026 (1).xlsx` (alle Blätter, Filter „legionel|05-017|antileg|desinf“ = 0 Treffer). Wochentag/Uhrzeit/Temperatur also **nur am Bediengerät** ablesbar.
+- **05-017 ist über Modbus nicht lesbar** (sicher): weder im HoxPi-Katalog (`search_registers` „Legionell“, „Legionella“, „legio“ = 0 Treffer) noch in der offiziellen Liste `C:\Users\user\Claude\Projects\Heizung\Loxone-Templates\Hoval Heating & Cooling\Hoval Modbus Datenpunktliste Stand April 2026 (1).xlsx` (alle Blätter, Filter „legionel|05-017|antileg|desinf“ = 0 Treffer). Wochentag/Uhrzeit/Temperatur also **nur am Bediengerät** ablesbar.
 - **Hoval-Legionellenlauf in 4 Wochen: keiner** (wahrscheinlich). Volllogger 25.09.–23.10.2026: WW-Soll (Reg 1499) war an **keinem** Tag über 57,0 °C (SG-Wert). Eine aktive Wochen-Schaltung hätte 4× einen Soll ≥ 60 °C erzeugen müssen. → 05-017 ist sehr wahrscheinlich **aus** (oder hebt 1499 nicht an, Restunsicherheit).
 - **Ist ≥ 60 °C gab es** 25.09.–01.10. täglich nachmittags (max. 61,9 °C), aber bei Soll 54,8–57 °C und UKA (19870) = 0 → nicht von der WP/Hoval, **wahrscheinlich PV-Heizstab** im Speicher. **Seit 02.10. (3 Wochen) nie mehr ≥ 60 °C**, Maximum 57,3 °C.
 - **Reicht das bei 52 °C?** Die Hoval-Funktion liefert nichts. Abgesichert ist der Speicher erst durch die neue Loxone-Legionellenlogik (Heizstab So 12–16, Ziel 59 °C, umgesetzt 23.10.) – erster Lauf **So 25.10.2026**, noch nicht abgenommen. Zirkulationsleitung und Zirk-Rücklauf bleiben ungeprüft.
@@ -49,9 +49,9 @@ Deutung „PV-Heizstab“: Ist liegt bis 7 K über dem Hoval-Soll, Umschaltventi
 |---|---|---|
 | Die Hoval-Legionellenschaltung 05-017 hilft derzeit nicht: in 4 Wochen kein Soll ≥ 58 °C. | wahrscheinlich (05-017 selbst nicht lesbar) | Volllogger 1499, Abschnitt A |
 | Seit 02.10. war der Speicher nie ≥ 60 °C; Desinfektion fand 3 Wochen lang nicht statt. | sicher (für Fühler SF/SF2) | Volllogger 1500/27483 |
-| 52 °C liegt im EFH (DVGW W 551 „Kleinanlage“) über der Untergrenze 50 °C, unter der Empfehlung 60 °C; keine Rechtspflicht für private EFH. | wahrscheinlich (Normtext nur über Sekundärquellen) | `[lokaler Pfad]` |
+| 52 °C liegt im EFH (DVGW W 551 „Kleinanlage“) über der Untergrenze 50 °C, unter der Empfehlung 60 °C; keine Rechtspflicht für private EFH. | wahrscheinlich (Normtext nur über Sekundärquellen) | `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_Legionellen_WW52_Zirkulation_20261022.md` |
 | Mit 52 °C + wöchentlich ≥ 60 °C im ganzen Speicher ist der **Speicher** hygienisch vertretbar. | wahrscheinlich | dto., energiesparhaus.at / ÖNORM-Sekundärzitat |
-| Die neue Loxone-Logik (Heizstab So 12–16, 2-Punkt-Ziel 59 °C) erfüllt das nur knapp: 59 °C < 60 °C, und der Heizstab sitzt oben → unterer Speicherteil wird wahrscheinlich nicht 60 °C. | Vermutung (Lage Heizstab/Schichtung nicht gemessen) | `[lokaler Pfad]` (Stand 23.10. 21:30) |
+| Die neue Loxone-Logik (Heizstab So 12–16, 2-Punkt-Ziel 59 °C) erfüllt das nur knapp: 59 °C < 60 °C, und der Heizstab sitzt oben → unterer Speicherteil wird wahrscheinlich nicht 60 °C. | Vermutung (Lage Heizstab/Schichtung nicht gemessen) | `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ENTSCHEIDUNGEN_offen.md` (Stand 23.10. 21:30) |
 | Zirk-Rücklauf ≥ 50 °C bei 52 °C Speicher (nur 2 K Spielraum) ist unbelegt – kein Fühler. | sicher (nicht gemessen) | `ANALYSE_Loxone_Fuehler_Inventar_Heizung_20261023.md` |
 
 **Gesamturteil:** Nein, nicht allein über Hoval. 52 °C abends ist vertretbar, **wenn** die Loxone-Sonntagsladung wirklich ≥ 60 °C oben erreicht (Abnahme 25.10.) und die Zirkulationspumpe in dieser Zeit mitläuft. Bis dahin: Status „bedingt“.
@@ -62,8 +62,8 @@ Deutung „PV-Heizstab“: Ist liegt bis 7 K über dem Hoval-Soll, Umschaltventi
 - Energie: 1×/Woche ~405 l wirksam (0,47 kWh/K, F1 25.10.2026; vorher hier 379 l / 4,4 kWh) von ~50 auf 60 °C ≈ 4,7 kWh Wärme (Heizstab, COP 1) ≈ 0,7 kWh/Tag. Das frisst grob die Hälfte bis zwei Drittel der Ersparnis aus 57→52 °C (FUND-Schätzung 0,7–1,0 kWh el/Tag, Volumen dort auf 0,47 kWh/K umzurechnen). Schätzung, nicht gemessen.
 
 ## Offene Reste
-1. **05-017 am Bediengerät ablesen** (der Betreiber, 1 Foto): Menü Warmwasser → Legionellenschaltung: Ein/Aus, Wochentag, Uhrzeit, Temperatur. Erst dann „sicher“ statt „wahrscheinlich aus“.
-2. **Abnahme So 25.10.2026 12–16 Uhr:** Volllogger 1500 und 27483 ≥ 60 °C? Abschaltung danach? Prüf-Skript: `[lokaler Pfad]` (Datumsmuster anpassen).
+1. **05-017 am Bediengerät ablesen** (Betreiber, 1 Foto): Menü Warmwasser → Legionellenschaltung: Ein/Aus, Wochentag, Uhrzeit, Temperatur. Erst dann „sicher“ statt „wahrscheinlich aus“.
+2. **Abnahme So 25.10.2026 12–16 Uhr:** Volllogger 1500 und 27483 ≥ 60 °C? Abschaltung danach? Prüf-Skript: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f7_20261023_volllog.sh` (Datumsmuster anpassen).
 3. Ziel der Loxone-Logik von 59 auf ≥ 60–61 °C (oben) prüfen; Haltezeit festlegen.
 4. Zirkulationspumpe während der Sonntagsladung zwangsweise laufen lassen (Loxone), sonst bleibt die Leitung unbehandelt.
 5. Zirk-Rücklauffühler nachrüsten (siehe Fühlerinventar), um 52 °C abzusichern.

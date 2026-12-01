@@ -1,9 +1,9 @@
 # F54 Gegenprobe: Wirkt der Kurzlauf-Schutz (Monoflop 900 s) live? (OR 31.10.2026 15:54)
 
-**Frage:** Die 14:54-Analyse (`[lokaler Pfad]`) erklärte die ~15-min-Läufe mit dem Monoflop „Kurzlauf-Schutz 15 min“ aus der Projektdatei – Miniserver-Stand war nicht zurückgelesen. Hält Loxone live 1490 ≥ 20 bis 15 min nach Verdichterstart?
+**Frage:** Die 14:54-Analyse (`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F54_Kurzlaufschutz_Loxone_20261031.md`) erklärte die ~15-min-Läufe mit dem Monoflop „Kurzlauf-Schutz 15 min“ aus der Projektdatei – Miniserver-Stand war nicht zurückgelesen. Hält Loxone live 1490 ≥ 20 bis 15 min nach Verdichterstart?
 
 **Quelle (nur gelesen):** Volllogger `/home/<user>/hoxpi_fulllog/2026-10-01 … 31.csv(.gz)` (5-min-Raster, Rohwerte ×10), Skripte
-`[lokaler Pfad]` und `cc_f54zeilen_20261031_1605.py` (am Pi nur /tmp).
+`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\cc_f54monoflop_20261031_1600.py` und `cc_f54zeilen_20261031_1605.py` (am Pi nur /tmp).
 
 ## Ergebnis 1: Dauer der Loxone-beendeten Heizläufe (1539 1→0 bei 1490 = 0)
 | Zeitraum | n | Dauern (min, 5-min-Raster) | < 15 min |
@@ -33,6 +33,6 @@
 - Der Hebel „Monoflop 900 → 1800 s“ bringt nichts, solange der Schutz nicht greift.
 
 ## Was bringt uns das
-- Bevor der Betreiber am Monoflop dreht: in Loxone Config prüfen (Miniserver-Stand), ob die Formel „1490 inkl. Ofen-Nachlauf“ den Eingang I3 (Kurzlauf-Schutz) live hat und der Monoflop beim Start einen Impuls bekommt (Liveview). Doku: https://www.loxone.com/dede/kb/monoflop/ · https://www.loxone.com/dede/kb/formel/
+- Bevor Betreiber am Monoflop dreht: in Loxone Config prüfen (Miniserver-Stand), ob die Formel „1490 inkl. Ofen-Nachlauf“ den Eingang I3 (Kurzlauf-Schutz) live hat und der Monoflop beim Start einen Impuls bekommt (Liveview). Doku: https://www.loxone.com/dede/kb/monoflop/ · https://www.loxone.com/dede/kb/formel/
 - Zwilling: Loxone-Schnitte **ohne** 15-min-Mindestlauf modellieren (Lauf kann 5 min sein).
 - Status F54 bleibt **teilweise** (Rest: demandHeat nachts, Miniserver-Stand des Schutzes).

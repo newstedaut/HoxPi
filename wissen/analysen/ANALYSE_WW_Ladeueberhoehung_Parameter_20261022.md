@@ -13,31 +13,31 @@ M1 am X26 ist dasselbe wie Modbus-Reg **1521 „Sollwert für Speicherbetrieb“
 ## Fundstellen
 
 ### F1 – Parameterdefinition (offiziell, Hoval-Modbus-Datenpunktliste)
-`[lokaler Pfad]` Z. 14358–14376 (Eintrag `2_0_5001`, Reg 25731):
+`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\hoval_official_dp_lookup.json` Z. 14358–14376 (Eintrag `2_0_5001`, Reg 25731):
 > "name": "überhöhung Ladesollwert" … "min": -100, "max": 300 … "unit": "K", "comm": "Mit diesem Parameter kann eine Überhöhung für den Ladesollwert eingestellt werden."
 
 ### F2 – Hoval-KDT-Anleitung (TTE-FW, gleicher WW-Funktionsblock)
-`[lokaler Pfad]` Z. 32–33 (Quelle Q1, PDF-S. 154 / gedr. S. 130):
+`C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_TopTronicE_WW_Schaltdifferenz_20261022.md` Z. 32–33 (Quelle Q1, PDF-S. 154 / gedr. S. 130):
 > „A3 – 05-001 Überhöhung Ladesollwert, Werk 5 K, Bereich −10,0…50,0 K“ – „Mit diesem Parameter kann eine Überhöhung für den Ladesollwert eingestellt werden.“
 Werkswert in anderen Quellen: 2 K (Walter Meier SE 6024 WPC, `Hoval-Doku\walter-meier-se6024wpc-parameterliste-05-001-20260910.md` Z. 13), UltraSource-Nutzer im Forum 5,0 K (FUND-Datei A17).
 
 ### F3 – Formel Ladesoll = WW-Soll + 05-001
-`[lokaler Pfad]` Z. 91:
+`C:\Users\user\Claude\Projects\Heizung\Hoval-Doku\Recherche_Parametergruppe05_20260908.md` Z. 91:
 > „Die validierte Regel lautet `1521 = min(1497 + 05-001 ; 62,0)`.“
 
 ### F4 – Historie von 05-001 an deiner Anlage (Kausalbeleg: Wert geändert → Überhöhung geändert)
-`[lokaler Pfad]` Z. 5088–5089 (Tabelle Reg 1521):
+`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\loop_journal_archiv_bis_20260919.md` Z. 5088–5089 (Tabelle Reg 1521):
 > „30.07.–05.09. | **WW-Soll + 3,5 K** (53,5 bei Soll 50,0; 51,5 bei Soll 48,0)“ / „seit 06.09. 12:15 | **WW-Soll + 10,0 K**“
 Gleiche Datei Z. 2558: „**Live = `0x0064` = 100 → 10,0 K.** Das erklärt `1521` = WW-Soll + 10 K.“ (05-001 per CAN nach dem Bedienteil-Vorfall 06.09.)
 
-`[lokaler Pfad]` Z. 12 und 17:
+`C:\Users\user\Claude\Projects\Heizung\loop_memory\ww-05011-05001-bereits-geschrieben-0809.md` Z. 12 und 17:
 > „`17:10:44 SET 1FE08801 fg=2 fn=0 dp=5001 val=0023` (= 35 = 3,5 K)“
 > „**Wirkung (Volllogger 09.09. 14:55-15:40):** `1521` = **540** bei `1497` = 500 → Überhöhung **+4,0 K**“
 Dort auch: „540 ≠ 535: die Formel … hat evtl. einen +0,5-Anteil oder rundet - offen“.
 
 ### F5 – +4,0 K seitdem stabil (Stichproben)
-- `[lokaler Pfad]` Z. 16: „Soll **57,0** … `1521` **61,0** = Soll + 4,0 K“
-- `[lokaler Pfad]` Z. 210: „20.09. 12:25 zeigt Ladesoll `1521` = Soll + 4 K (58 -> 62)“; Z. 420: „23.09. … `1521` = 56,0 (= Soll + 4 K …)“
+- `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\Kasten_20260927_1325.md` Z. 16: „Soll **57,0** … `1521` **61,0** = Soll + 4,0 K“
+- `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\loop_journal_archiv_2026-09.md` Z. 210: „20.09. 12:25 zeigt Ladesoll `1521` = Soll + 4 K (58 -> 62)“; Z. 420: „23.09. … `1521` = 56,0 (= Soll + 4 K …)“
 - 22.10. am X26: 5 Ladungen, alle +4,0 K (ANALYSE_X26 Z. 54).
 
 ### F6 – Andere Kandidaten geprüft und ausgeschlossen
@@ -66,7 +66,7 @@ Dort auch: „540 ≠ 535: die Formel … hat evtl. einen +0,5-Anteil oder runde
 
 ## Was bringt uns das
 - **Der Hebel ist bekannt:** Den Hub bei der WW-Ladung bestimmt die Summe aus WW-Soll (dp5051, Loxone) und 05-001. Bei Soll 57 fährt der Kälteregler auf 61 °C Ladesoll. Bei Soll 52 sind es 56 °C.
-- **Vorschlag (der Betreiber entscheidet):** 05-001 in **einem** Schritt von 3,5 auf **2,0 K** senken (Hoval-Werk lt. Walter-Meier-Liste, Schritt 0,5 K). Erwartung: Ladesoll 1,5 K tiefer, also etwa 2–4 % weniger Strom je WW-Ladung. Das ist nur eine Faustregel (1 K VL ≈ 2–3 %) und nicht gemessen.
+- **Vorschlag (Betreiber entscheidet):** 05-001 in **einem** Schritt von 3,5 auf **2,0 K** senken (Hoval-Werk lt. Walter-Meier-Liste, Schritt 0,5 K). Erwartung: Ladesoll 1,5 K tiefer, also etwa 2–4 % weniger Strom je WW-Ladung. Das ist nur eine Faustregel (1 K VL ≈ 2–3 %) und nicht gemessen.
 - **Risiko:** Mit weniger Überhöhung erreicht der Speicherfühler das Soll langsamer oder gar nicht. Die Ladung kann länger dauern oder knapp unter dem Soll enden (siehe FUND-Datei, „endet 1–2 K unter Soll“). Hinzu kommt die WP-Kappe 62 °C bzw. die WW-Leistungsregelung um ~55 °C (Journal `cc_monat_sonnet_20261018_b.txt` Z. 319). **Prüfen:** Ladedauer, Endtemperatur SF1, Pel je Ladung, eine Woche vorher/nachher.
 - **Gleichwertige Alternative ohne Codeebene:** Statt 05-001 zu ändern, das Loxone-Soll um 1–2 K senken (z. B. PV 57 → 55). Das senkt das Ladesoll genauso und ist sofort umkehrbar.
 - **Vor einem SET** (falls gewünscht): zuerst `grep dp=5001` im bm_rec der letzten Tage. Dann 05-001 einmal **nur lesen** (CAN GET 2-0-5001), damit die 0,5-K-Frage geklärt ist: Steht dort 35 oder 40? Max. ein Konfig-SET je 60 min, nie zusammen mit einem anderen Parameter.

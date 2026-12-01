@@ -7,8 +7,8 @@ Nur gelesen. Nichts an Anlage, Bus, Bridge, Cron oder Loxone verändert.
 - Logger-Code `/home/<user>/hoxpi_fulllog.py` (Cron `*/5`), Bridge-Code `/home/<user>/hoval-bridge/hoval_bridge.py` (Dienst `hoval-bridge.service`, `--enable-write`), Registerkatalog `/home/<user>/hoval-bridge/registers.json`
 - Bridge-Journal `journalctl -u hoval-bridge` (volatil, nur seit Boot 30.10.2026 13:28:01)
 - Live `mcp__remote-devices__hoxpi__read_register` 1490/1520/1501 am 31.10.2026 ~09:58
-- Vorgänger: `[lokaler Pfad]` (F21), `[lokaler Pfad]`
-- Skripte: `[lokaler Pfad]` (Zählung/Muster), `_b.py` (Kreuzprüfung 1520/1501/Verdichter), `_c.py` (Journal-SET gegen Volllogger), `_d.py` (Einfrierprüfung 29.10.) – auf dem Pi aus `/tmp/` gelaufen
+- Vorgänger: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_HK1_Anforderungspause_20261024.md` (F21), `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_1490_Herkunft_Heizlauf_20261021.md`
+- Skripte: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\cc_or_1490null_20261031_a.py` (Zählung/Muster), `_b.py` (Kreuzprüfung 1520/1501/Verdichter), `_c.py` (Journal-SET gegen Volllogger), `_d.py` (Einfrierprüfung 29.10.) – auf dem Pi aus `/tmp/` gelaufen
 
 ## Kernbefund
 **1490 = 0 ist ein echter Wert: Loxone schreibt 0, wenn der Klimacontroller UG keine Heizanforderung hat** (Formel „1490 inkl. Ofen-Nachlauf“, siehe F21: `IF(I2>0;MAX(I1;24);IF(I1>0;I1;IF(I3>0;MAX(I4;20);0)))`). Kein Logger- und kein Bridge-Artefakt.
@@ -56,10 +56,10 @@ Journal-Beleg dazu (30.10.): `2026-10-30 20:59:09 … INFO SET reg 1490 (Flow se
 - Die 947 Nullen sind **Heizpausen des Klimacontrollers UG** (Loxone-Doku: https://www.loxone.com/dede/kb/klima-controller/), keine Datenlücken. Für Auswertungen: 1490 = 0 als „keine HK1-Anforderung“ werten, **nicht** als fehlenden Wert verwerfen oder interpolieren.
 - 44 % Pausenanteil, nachts 21–03 h fast durchgehend: passt zu F21 (Sot 30 %, Räume nachts am Soll) und zur Überdimensionierung. Morgens 05–07 h immer Anforderung (Nachtabsenkung/Morgenaufheizen, wahrscheinlich).
 - Robuster Pausenindikator für Skripte: **1501 = 0** (Hoval-seitig) oder 1490 = 0; beide stimmen in 937/947 Fällen überein, Rest = Übergänge.
-- Datenqualität: CAN-Einfrieren 29.10. ~09:45–10:40 ist ein separater Fund (betrifft alle Hoval-Register, nicht 1490). Für Auswertungen Zeilen mit „≤ 3 geänderte Spalten über ≥ 3 Zeilen bei laufendem Verdichter“ als stale markieren (vgl. `[lokaler Pfad]`).
+- Datenqualität: CAN-Einfrieren 29.10. ~09:45–10:40 ist ein separater Fund (betrifft alle Hoval-Register, nicht 1490). Für Auswertungen Zeilen mit „≤ 3 geänderte Spalten über ≥ 3 Zeilen bei laufendem Verdichter“ als stale markieren (vgl. `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Stale_Register_Volllogger_20261023.md`).
 
 ## Offen
-1. Journal-Beleg (SET <- 0) nur ab 30.10. 13:28 (Journal volatil, Reboot). Für 24.–30.10. stützt sich der Befund auf Code + 1520/1501-Kreuzprüfung (sicher genug). Persistentes Journal wäre eine Option – Entscheidung der Betreiber, nichts geändert.
+1. Journal-Beleg (SET <- 0) nur ab 30.10. 13:28 (Journal volatil, Reboot). Für 24.–30.10. stützt sich der Befund auf Code + 1520/1501-Kreuzprüfung (sicher genug). Persistentes Journal wäre eine Option – Entscheidung Betreiber, nichts geändert.
 2. Ursache und Beginn des CAN-Einfrierens 29.10. vormittags (can0-watchdog-Journal nicht mehr vorhanden). Nächster Schritt: Volllogger 29.10. 06:00–09:45 auf Beginn prüfen.
 3. Reboot des Pi am 30.10. 13:28 – Ursache nicht geprüft.
 4. 29.10. 21:25 (Verdichter 2,0 kW bei 1490=0, 1539=1): Abschaltnachlauf nur Vermutung; mit `ww_hires.csv`/`kuehltest.csv` (1-min) prüfbar.

@@ -1,7 +1,7 @@
 # FUND Heizstab-Freigabe (F12, Recherche-Nachtrag) 01.11.2026
 
 Katalog: F12. Orchestrator-Recherche-Agent, unbeaufsichtigt, an der Anlage **nur gelesen** (HoxPi search_registers/read_register, kein write).
-Vorarbeit (nicht wiederholt): `[lokaler Pfad]` (TTE-Doku gp-joule, Technikhandbuch 4221940, Navigator-2.0-Anleitung S. 53, Datenpunktliste), `ANALYSE_Heizstab_BV_live_20261025.md`, `ANALYSE_Heizstab_Timer_Integrator_20261025.md`, `ANALYSE_Heizstab_Modus_Selektor_20261025.md`, `FUND_BV001_*_20261025.md`, `FUND_Winterbetrieb_Heizkurve_Heizstab_Abtauung_20261023.md`.
+Vorarbeit (nicht wiederholt): `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Heizstab_Freigabe_Kaelte_20261023.md` (TTE-Doku gp-joule, Technikhandbuch 4221940, Navigator-2.0-Anleitung S. 53, Datenpunktliste), `ANALYSE_Heizstab_BV_live_20261025.md`, `ANALYSE_Heizstab_Timer_Integrator_20261025.md`, `ANALYSE_Heizstab_Modus_Selektor_20261025.md`, `FUND_BV001_*_20261025.md`, `FUND_Winterbetrieb_Heizkurve_Heizstab_Abtauung_20261023.md`.
 
 ## Kurz
 - Öffentlich gibt es **keine** Hoval-Quelle mit Parameternummer/Werkswert für die Freigabe des WP-internen Heizstabs (TopTronic E und UltraSource-Unterlagen). **sicher** für die geprüften Dokumente.

@@ -41,7 +41,7 @@ Nur öffentliche Quellen, Zitate wörtlich (<15 Wörter), PDF-Inhalte per WebFet
 - Kurz drücken = Anzeige der Einstellung: „The settings view shows which mode controls the pump.“
 - Im Betrieb: „The four yellow LEDs indicate the current power consumption (P1).“
 - Störung: „the bicoloured LED 1 switches from green to red.“
-- Einstellung ändern nur 2–10 s halten (wenn entsperrt); >10 s = Tastensperre umschalten. → **der Betreiber soll nur kurz drücken!**
+- Einstellung ändern nur 2–10 s halten (wenn entsperrt); >10 s = Tastensperre umschalten. → **Betreiber soll nur kurz drücken!**
 - Oilon-Blatt UPM3 AUTO: CP-AUTOADAPT aktiv „when the second LED from the left is green“ (Oilon-PDF, URL s. o.). Die genaue LED-Zuordnung PP1–3/CP1–3/CC1–4 ist im Extrakt nicht sauber erhalten (siehe „nicht gefunden“).
 
 ### 1.4 Volumenstrom-Formel FBH

@@ -1,5 +1,5 @@
 # ANALYSE F76 - Smart-Grid-Phasen ohne PV bis 23.10.2026 (02.11.2026)
-Claude, Subagent, nur lesend. An Anlage, Loxone und Pi nichts geändert. Ergänzt und korrigiert `[lokaler Pfad]`.
+Claude, Subagent, nur lesend. An Anlage, Loxone und Pi nichts geändert. Ergänzt und korrigiert `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F74_WW57_Phasen_20261102.md`.
 
 ## Ergebnis
 1. **27545 hängt allein am Energiemanager-Ausgang OL6 („Wärmepumpe"), ohne eigene PV-, SOC- oder Sonnen-Bedingung.** Haltezeit 45 min (MinRt 2.700 s), Schaltleistung 1,5 kW (bis 08.10. 2,6). Kein Monoflop. [sicher für die Datei]
@@ -9,14 +9,14 @@ Claude, Subagent, nur lesend. An Anlage, Loxone und Pi nichts geändert. Ergänz
 5. **Der Spwr-Fix vom 18.10. hat dunkle Flanken nicht beseitigt** (19., 22., 23.10.), und 20.10. hielt SG noch bis 19:12. [sicher]
 
 ## Belege
-### Logik (`[lokaler Pfad]`, Zeilen)
+### Logik (`C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261101_2336.Loxone`, Zeilen)
 - Aktor 27545 Z. 3434 (Wiederholung 300 s) ← Verweis Z. 8449, AI ← OL6. Der in der Notiz genannte Hand-Schieber ist nicht verdrahtet. OL6 geht auch auf Merker „Smart Grid Auslösen" Z. 8380 und Anzeige „Berechneter SG Ready" Z. 8372.
 - [Energiemanager](https://www.loxone.com/dede/kb/) Z. 8078: Gpwr = Victron Grid, Ppwr = PV-Total, Spwr = Formel O64266, Soc = Victron, MinSoc = SOC_Freigabe (heute 95), IL1 Wallbox, IL3 Heizkörper, IL6 = 25611 (seit 08.10.). Last WP Z. 8135: Priorität 0 vor Wallbox, MinRt 2.700 s, SwPwr 1,5, MaxPwr 6,9, RT 300 s. Reset nur aus E-Auto-Logik (Z. 8276). Das interne Rechenverfahren ist nicht einsehbar (Hilfeseite nicht abrufbar).
 - O64266 Z. 8308: `IF(I3==1;MIN(I1;0);IF(I2<I4;I1;IF(I1<0;0;I1)))`, I1 = Reg 842, I2 SOC, I3 Abend (ab 180 min vor Sonnenuntergang), I4 SOC_Freigabe. Vorzeichen 842: negativ = Entladung (Zähler LiFePO4 mit InvPf zeigt nachts positiv). Tagsüber ab SOC_Freigabe wird Entladung auf 0 gesetzt: der EM sieht den Akku nicht. Die Notiz Z. 8336 spricht von „negativer Ladeleistung", das passt nicht zum Vorzeichen. [sicher]
 - Formel: bis `UMBAU_stand_20261018_1740...` `IF(I3==1;0;...)`, ab `..._1748...` neu. SwPwr 2,6 → 1,5 zwischen `UMBAU_stand_20261008_2015...` und `..._2110...`.
 
 ### Flanken (Loxone-Statistik „Berechneter SG Ready", UTC + 2 = lokal)
-Grid + = Bezug, Akku + = Entladung (Rohwerte 10/30 min nahe der Flanke), PV = kWh der Stunde aus `[lokaler Pfad]`, SOC = Stundenwert, Register aus Volllogger `~/hoxpi_fulllog/JJJJ-MM-TT.csv[.gz]`.
+Grid + = Bezug, Akku + = Entladung (Rohwerte 10/30 min nahe der Flanke), PV = kWh der Stunde aus `C:\Users\user\Claude\data\vorhernachher_20261024\f74_lox_hour.txt`, SOC = Stundenwert, Register aus Volllogger `~/hoxpi_fulllog/JJJJ-MM-TT.csv[.gz]`.
 | F74-Ladung | SG ein - aus (lokal) | Dauer | PV Std. | SOC | Grid / Akku kW | 1539; 25611 kW; 1497 | Einstufung |
 |---|---|---|---|---|---|---|---|
 | 08.10. 12:40 | 12:36:41 - 14:02:29 | 86 min | 4,21 → 1,17 | 80 → 98 | -2,67 / - | 4; 2,95; 570 | Echte Einspeisung beim Start, Ladung danach unter Wolke [sicher] |
@@ -43,7 +43,7 @@ Weitere dunkle Flanken ohne Ladung: 16.10. 06:10:44 (SOC 59-50, Grid +0,34, Akku
 | 29.10. | 15 | 500: 5; 520: 9; 570: 1 (Kick und Nachlade-Boost ab 12:23, kein SG) |
 
 - Formeln `MAX(MAX(MIN(Manager;52+5*Deckel);Boost*52);Kick*57)` und `IF(I2>0;57;...)`: Mit I2 = 1 wäre 1497 ≥ 52, gemessen 50. [sicher] 24./25.10. keine SG-Flanke, die erste danach ist 26.10. 12:54.
-- **Umbau:** `[lokaler Pfad]`, Abschnitt 24.10. 18:27: I2 von Verweis.Q (dessen AI = Merker.AQ, `UMBAU_stand_20261024_1813.Loxone`) auf **Merker.Q** direkt (`UMBAU_stand_20261025_1340.Loxone` Z. 16382). Merker Tp=0, Eingang OL6. Gleich umgehängt: Klimacontroller HC1/HC2 Cool-/HeatAvailable. WW Status I3 hängt an Merker.AQ. [wahrscheinlich]
+- **Umbau:** `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\VERBESSERUNGEN_20261018.md`, Abschnitt 24.10. 18:27: I2 von Verweis.Q (dessen AI = Merker.AQ, `UMBAU_stand_20261024_1813.Loxone`) auf **Merker.Q** direkt (`UMBAU_stand_20261025_1340.Loxone` Z. 16382). Merker Tp=0, Eingang OL6. Gleich umgehängt: Klimacontroller HC1/HC2 Cool-/HeatAvailable. WW Status I3 hängt an Merker.AQ. [wahrscheinlich]
 - **Umbau 23.10. war es nicht:** Flanke 23.10. 19:06 gab noch 570; 19:03/19:29 änderten nur Kalender und Deckel-Freigabe. [sicher] Welchen Stand der Miniserver seit wann fährt, ist nicht direkt gelesen.
 
 ## Offen
@@ -57,5 +57,5 @@ Weitere dunkle Flanken ohne Ladung: 16.10. 06:10:44 (SOC 59-50, Grid +0,34, Akku
 | PV-57 seit 24.10. tot, nicht nur gedeckelt | F74-Wert für sonnige Tage **3,5-5 kWh_el/Woche** entfällt, bis repariert. Im November klein | [Vermutung] |
 | Sperre gegen dunkle Flanken | **Höchstens 2,6, eher 1-2 kWh_el/Woche** (F74), derzeit 0, weil SG 1497 nicht hebt | [Vermutung] |
 
-Vorschlag, nichts umgesetzt, der Betreiber entscheidet (Backup und Skill `loxone-xml-umbau` zuerst): I2 und Klimacontroller zurück auf Merker.AQ (Rückweg Merker.Q), danach über PV-Sperre per UND mit „Ppwr ≥ 1,5 kW" entscheiden ([Schwellwertschalter](https://www.loxone.com/dede/kb/schwellwertschalter/)).
-Skripte: `[lokaler Pfad]` bis `f76_g.py`, `f76_lib.py`.
+Vorschlag, nichts umgesetzt, Betreiber entscheidet (Backup und Skill `loxone-xml-umbau` zuerst): I2 und Klimacontroller zurück auf Merker.AQ (Rückweg Merker.Q), danach über PV-Sperre per UND mit „Ppwr ≥ 1,5 kW" entscheiden ([Schwellwertschalter](https://www.loxone.com/dede/kb/schwellwertschalter/)).
+Skripte: `C:\Users\user\Claude\data\vorhernachher_20261024\f76_a.py` bis `f76_g.py`, `f76_lib.py`.

@@ -26,7 +26,7 @@ Methode a = Stufe in der Bilanz, Methode b = C x Steigung + Ruheverlust 0,16 kW,
 | 01.11. | EIN 11:00:01Z, AUS 14:54:07Z | EIN 2,7-2,9, AUS ca. 1,9 (je +/- 0,6 bis 1) | 13:45-14:30 | 5,10 | **2,56** | Netz zu unruhig; b sinkt spaeter, siehe unten |
 | 01.11. | wie oben | - | 15:00-15:50 | 3,17 | 1,65 | Untergrenze, SF2 faellt zwischendurch |
 
-Werte in Klammern gehen nicht in das Ergebnis ein. Skripte: `[lokaler Pfad]`, `f90_b.py`, `f90_wp.py`, `f90_lox.py`, `f90_pi.py`; 1-min-Daten `f90_ww.csv` (Auszug aus `/home/<user>/hoxpi_fulllog/ww_hires.csv`).
+Werte in Klammern gehen nicht in das Ergebnis ein. Skripte: `C:\Users\user\Claude\data\vorhernachher_20261024\f90_kanten.py`, `f90_b.py`, `f90_wp.py`, `f90_lox.py`, `f90_pi.py`; 1-min-Daten `f90_ww.csv` (Auszug aus `/home/<user>/hoxpi_fulllog/ww_hires.csv`).
 
 ## Methode a: Bilanz an den Kanten
 
@@ -60,7 +60,7 @@ Werte in Klammern gehen nicht in das Ergebnis ein. Skripte: `[lokaler Pfad]`, `f
 
 ## Methode c: Zaehler-Logik
 
-**Festwert x Einschaltzeit** [sicher]. `[lokaler Pfad]`:
+**Festwert x Einschaltzeit** [sicher]. `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261101_2336.Loxone`:
 - Z. 16727 [Zaehler](https://www.loxone.com/dede/kb/zaehler/) `Type="MeterDig"` "Heizstab Trinkwasser", Notiz "24.09.2026: Ppwr 2,82 -> 2,5 kW".
 - Z. 16729 Eingang A = `<UUID>`, Ausgang des [UND](https://www.loxone.com/dede/kb/und/) "Heizstab: Freigabe" (Z. 16801).
 - Z. 16732 `Ppwr Def="2.5"`.
@@ -70,7 +70,7 @@ Werte in Klammern gehen nicht in das Ergebnis ein. Skripte: `[lokaler Pfad]`, `f
 Folgen:
 - **Daten:** Stundenmaximum 2,8200 bis 23.09., 2,5000 ab 29.09. (14Z 2,500003), 01.11. dreimal 2,5000. [sicher]
 - **Der Zaehler sieht weder Spannung noch einen stabeigenen Thermostat.** Bei z. B. 240 V Netzspannung waeren es rechnerisch 2,72 kW bei gleicher Anzeige. Ein Spannungswert ist in Loxone nicht vorhanden (`control_find`: nur Batteriespannung). [sicher]
-- **Typenschild:** Austria Email EBH-REU-1B, 2,5 kW / 230 V / 10,9 A, laut `[lokaler Pfad]` Z. 643. Foto hier nicht geprueft. `BAUTEILE_BEKANNT.md` enthaelt den Stab nicht. [wahrscheinlich]
+- **Typenschild:** Austria Email EBH-REU-1B, 2,5 kW / 230 V / 10,9 A, laut `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\loop_journal_archiv_bis_20260919.md` Z. 643. Foto hier nicht geprueft. `BAUTEILE_BEKANNT.md` enthaelt den Stab nicht. [wahrscheinlich]
 - **Altbestand:** Summen bis 23.09. sind um 12,8 % zu hoch, wie R110 sagt. Sept. 1.-23.: 59,5 kWh Zaehler, rund 6,8 kWh zu viel. Die September-Zahl 87,9 kWh in F57 enthaelt das. Der Jahreszaehler 1206,6 kWh waere etwa 130 kWh zu hoch, falls 2,82 das ganze Jahr galt. [Vermutung fuers Jahr]
 
 ## Korrektur F87-Rest
@@ -117,11 +117,11 @@ Alles Rechnung, Sicherheit [wahrscheinlich]. **Einsparung B gegen heute bleibt ~
 - **Netzspannung unbekannt,** kein Wert in Loxone. Damit ist 2,5 gegen 2,6 kW nicht trennbar.
 - **Kanten:** Keine davon ist minutengenau gemessen; Kantenzeiten stammen aus Zaehlerstunden, bei 27.09. aus der Stufe selbst. PV nur stuendlich, Trend linear angenommen. Die 28.09.-Stufe 3,53 kW ist ungeklaert.
 - **Alle sauberen Kanten aus Sept.** Am 01.11. nur grob bestaetigt. Der 08.11. ist die naechste Gelegenheit, dann mit `control_state` live die Sekundenkante.
-- **Stab fehlt in** `[lokaler Pfad]` (nicht geaendert, nicht Teil dieses Auftrags). R119 und der Vermerk in R110 sollten auf diese Analyse zeigen.
+- **Stab fehlt in** `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\BAUTEILE_BEKANNT.md` (nicht geaendert, nicht Teil dieses Auftrags). R119 und der Vermerk in R110 sollten auf diese Analyse zeigen.
 - **Lageversatz:** Wo die Anlaufwaerme der ersten 15 min bleibt, nicht geklaert.
 
 ## Stichproben
 
 1. **26.09. 12:30-12:50Z, Einspeisung:** Hauptstromzaehler `<UUID>`, Gruppe 2 raw, `totalNeg` 12:30Z 2667,3204, 12:40Z 2667,8076, 12:50Z 2668,6942, also 0,487 und 0,887 kWh je 10 min = 2,92 und 5,32 kW. Stab-Zaehler `<UUID>`, Gruppe 2 diff/hour, 26.09. 12Z = 1,7082 kWh = 41,0 min.
 2. **29.09. 16:05 und 17:00 MESZ, Speicher:** Volllogger `/home/<user>/hoxpi_fulllog/2026-09-29.csv.gz`, Zeile 16:05:01: 1500 = 552, 27483 = 551, 1504 = 0; Zeile 17:00:01: 1500 = 600, 27483 = 597, 1504 = 0. Das sind +4,65 K in 55 min = 5,07 K/h. Stab-Zaehler 29.09. 14Z = 2,500003 kWh.
-3. **Projektdatei:** `[lokaler Pfad]` Z. 16732: `<Co K="Ppwr" Def="2.5" ...>`, Z. 16727 `Type="MeterDig"`. Dazu Stab-Zaehler 23.09. 12Z = 2,8200 kWh (Quelle wie 1), 01.11. raw 12Z-11Z: 3346,99698 - 3344,49700 = 2,49998 kWh.
+3. **Projektdatei:** `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261101_2336.Loxone` Z. 16732: `<Co K="Ppwr" Def="2.5" ...>`, Z. 16727 `Type="MeterDig"`. Dazu Stab-Zaehler 23.09. 12Z = 2,8200 kWh (Quelle wie 1), 01.11. raw 12Z-11Z: 3346,99698 - 3344,49700 = 2,49998 kWh.

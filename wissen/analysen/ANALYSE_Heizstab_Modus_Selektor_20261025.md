@@ -20,7 +20,7 @@ Live (nur gelesen): X26-Mitschnitt `~/rs485_sniff/log/rs485_2026-10-25.log`, `rs
 ## Was bringt uns das
 - Der offene Parameter P+0x74C ist jetzt benannt (**BV007 = 10 min**) — die Heizstab-Bedingung im Gradminuten-Zweig ist vollständig mit Parameternummern beschrieben.
 - Wichtiger: Mit **BV001 = 4** wären die AT-Schwellen in V1.11 abgeschaltet. Ob unsere Anlage (V1.18) die −10/−20-°C-Schwellen überhaupt nutzt, ist damit **unsicher** — der W3-Wächter darf im Winter nicht nur bei AT < −10 °C auf Stab/Verdichtersperre achten, sondern muss jeden Stab-Einsatz und jede Verdichtersperre mit AT notieren (V103d).
-- Keine Handlung an der Anlage nötig. Falls der Betreiber BV001 je ansehen will: nur am HAICO-Servicemenü ablesen, nichts verstellen.
+- Keine Handlung an der Anlage nötig. Falls Betreiber BV001 je ansehen will: nur am HAICO-Servicemenü ablesen, nichts verstellen.
 
 ## Offen
 

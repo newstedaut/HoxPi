@@ -1,6 +1,6 @@
 # Vorher/Nachher Umbau 23.10.2026 – Zwischenstand nach 20 h (24.10.2026 17:15)
 
-Nur gelesen. Quellen: Prometheus 1-min-Export vom HoxPi (`[lokaler Pfad]`, erzeugt mit `[lokaler Pfad]`), Auswertung `[lokaler Pfad]`, Volllogger-Kopien im selben Datenordner, Loxone-MCP Klimacontroller UG, Raumlogger `[lokaler Pfad]`.
+Nur gelesen. Quellen: Prometheus 1-min-Export vom HoxPi (`C:\Users\user\Claude\data\vorhernachher_20261024\vn_export_20261024.csv`, erzeugt mit `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\cc_vorhernachher_export_20261024.py`), Auswertung `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\cc_vorhernachher_20261024.py`, Volllogger-Kopien im selben Datenordner, Loxone-MCP Klimacontroller UG, Raumlogger `C:\Users\user\Claude\data\loxone_raeume_20261024.csv`.
 
 - **Vorher:** 16.10. 17:00 – 23.10. 17:00 (7,0 Tage, Außen-Mittel 10,3 °C, 67,6 Kd)
 - **Nachher:** 23.10. 21:24 – 24.10. 17:14 (0,83 Tage, Außen-Mittel 6,4 °C, 11,2 Kd)
@@ -45,6 +45,6 @@ Die WW-Ladung 14:26–15:07 fällt in die Heizphase am Nachmittag: WZ fiel bis 2
 7. WZ-Minimum am Nachmittag während der WW-Ladung.
 
 ## Abschluss volle Woche (Claude, 31.10.2026 18:10)
-Unabhängige Stichprobe cc_vn_stichprobe_20261031.py gegen C:\\Users\\<user>\\Claude\\data\\vorhernachher_20261024\\vn_export_20261024.csv (Stand 31.10. 06:57) bestätigt Argons MD-01-Wochenvergleich exakt:
+Unabhängige Stichprobe cc_vn_stichprobe_20261031.py gegen C:\\Users\\user\\Claude\\data\\vorhernachher_20261024\\vn_export_20261024.csv (Stand 31.10. 06:57) bestätigt Argons MD-01-Wochenvergleich exakt:
 vorher 16.–23.10. 17:00: 52 Läufe (24 H / 28 WW), 7 Kurzläufe, Heizen Median 24,5 min, 79,53 kWh, 67,59 Kd → 1,18 kWh/Kd; nachher 24.–30.10.: 80 Läufe (54 H / 26 WW), 7 Kurzläufe, Heizen Median 30,5 min, 117,88 kWh, 93,33 Kd → 1,26 kWh/Kd. [sicher]
-Nächster Hebel: 07-001 von 3 K auf 2 K (MD-03/MD-04), Entscheidung der Betreiber, Rückweg 3 K, Abnahme: Δ WP-VL − HK1-Soll am Laufende sinkt von ~8,7 auf ~7,7 K, Unterdeckung HK1 < 2 % der Heizminuten.
+Nächster Hebel: 07-001 von 3 K auf 2 K (MD-03/MD-04), Entscheidung Betreiber, Rückweg 3 K, Abnahme: Δ WP-VL − HK1-Soll am Laufende sinkt von ~8,7 auf ~7,7 K, Unterdeckung HK1 < 2 % der Heizminuten.

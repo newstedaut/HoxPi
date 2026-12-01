@@ -1,7 +1,7 @@
 # F17 Rest: Abend-Anforderungen mit Soll 30,0 °C ohne Freigabe, Fall #12, Herkunft 30,0 (24.10.2026)
 
 **Auftrag:** Orchestrator 24.10.2026 14:00, Katalog F17 (Rest). Nur gelesen (X26-Mitschnitt dekodiert, Volllogger), an der Anlage nichts geschrieben.
-**Baut auf:** `[lokaler Pfad]` (Modell A, 49/54 Segmente), `ANALYSE_Sofortstart_HKA59_20261023.md`, `ANALYSE_Pumpe_ohne_Verdichter_20261024.md`.
+**Baut auf:** `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F17_Ausnahmen_20261024.md` (Modell A, 49/54 Segmente), `ANALYSE_Sofortstart_HKA59_20261023.md`, `ANALYSE_Pumpe_ohne_Verdichter_20261024.md`.
 **Konventionen wie dort:** X26 M0 = Heiz-Soll ×2, B29 = WEZ-RL: (B29 − 21)/2 °C, B22 0→x = Freigabe, B33 = Verdichterstatus (1 Heizen, 4 WW, 51 Anlauf), M11 Bit 64 = SG/PV-Bit. Schwelle = S − 1,5 K.
 
 ## Befund
@@ -49,7 +49,7 @@ In allen vier Abendfällen lief der Verdichter in der ganzen Anforderung nicht (
 
 ## Belegzeilen (zum Nachschlagen)
 
-Datei X26 dekodiert: `[lokaler Pfad]`. Format `hh:mm:ss Feld alt neu`, Abschnitt `TAG dd`. Volllogger: `[lokaler Pfad]` bzw. am Pi `~/hoxpi_fulllog/2026-10-23.csv` (Spalten 1490 = Feld 15, 1520 = Feld 45).
+Datei X26 dekodiert: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17x_20261024_1100_ev3.txt`. Format `hh:mm:ss Feld alt neu`, Abschnitt `TAG dd`. Volllogger: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_ag1_2026-10-1x.csv.gz` bzw. am Pi `~/hoxpi_fulllog/2026-10-23.csv` (Spalten 1490 = Feld 15, 1520 = Feld 45).
 
 - 16.10. (TAG 16): `18:43:54 M11 64 0` · `20:02:33 M0 0 60` · `20:02:54 B29 77 78` (28,5) · `20:02:57 B29 78 79` (29,0) · Volllogger `2026-10-16 20:05:02 1490=240 1520=300 1501=23 1539=0`
 - 17.10. (TAG 17): `18:42:53 M11 64 0` · `20:11:25 M0 0 60` · `20:11:40 B29 77 78` · `20:11:43 B29 78 79` · Volllogger `2026-10-17 20:15:02 1490=240 1520=300`
@@ -60,11 +60,11 @@ Datei X26 dekodiert: `[lokaler Pfad]`. Format `hh:mm:ss Feld alt neu`, Abschnitt
 - #26 zum E4-Konflikt (TAG 23): `18:51:26 M11 64 0` (im Lauf) · `19:06:30 M11 0 64` · Anforderung 19:07:02 · Freigabe 19:07:15 (= Stopp 18:52:14 + 15:00)
 
 Skripte und Ausgaben (alle neu, nur lesend):
-- `[lokaler Pfad]` → `_win.out`: Fenster −90/+30 min um die sechs Fälle.
-- `[lokaler Pfad]` → `_g2.out`: Blockmodell (Kopie von `or_f17x_..._g.py`), Varianten A, P, E, E2, E3. Ergebnis A 34/39, P 29/39, E 36/39, E2 37/39.
-- `[lokaler Pfad]` → `_h2.out`: Segmentmodell (Kopie von `or_f17x_..._h.py`), Aufruf `RL 1.5 E2,E4,E5 0`, viertes Argument = Reset-Hysterese.
+- `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17a_20261024_win.py` → `_win.out`: Fenster −90/+30 min um die sechs Fälle.
+- `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17a_20261024_g2.py` → `_g2.out`: Blockmodell (Kopie von `or_f17x_..._g.py`), Varianten A, P, E, E2, E3. Ergebnis A 34/39, P 29/39, E 36/39, E2 37/39.
+- `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17a_20261024_h2.py` → `_h2.out`: Segmentmodell (Kopie von `or_f17x_..._h.py`), Aufruf `RL 1.5 E2,E4,E5 0`, viertes Argument = Reset-Hysterese.
 - Ergebnis mit HY = 0: A 49, E 51, **E2 52**, E4 51, E5 51 von 54. Mit HY = 0,5: E2 51/54, mit HY = 1,0: E2 50/54.
-- `[lokaler Pfad]`: liest die Volllogger-Spalten 1490/1520/1501/1539/1535/1525 in Zeitfenstern.
+- `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17a_20261024_vl.py`: liest die Volllogger-Spalten 1490/1520/1501/1539/1535/1525 in Zeitfenstern.
 - Variante P (in der Pause weder Start noch Reset) ist **widerlegt**: Sie bricht 5 Sofortstarts (16.10. 05:49, 18.10. 07:01, 21.10. 15:24, 22.10. 04:21, 23.10. 03:00). Der Timer läuft in der Pause also normal; nur nach einer SG-Abschaltung läuft er nicht.
 
 ## Offene Reste

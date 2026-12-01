@@ -1,7 +1,7 @@
 # F50 – Loxone „WP Stromzähler“ gegen Hoval-Stromzähler 25614 (Orchestrator 29.10.2026 18:00)
 
 Nur gelesen: Loxone-MCP `control_statistics` auf [Zähler](https://www.loxone.com/dede/kb/zaehler/) „WP Stromzähler“ `<UUID>` (group 2 diff day/hour/month, group 1 raw), Volllogger `~/hoxpi_fulllog/2026-09-*.csv.gz` / `2026-10-*` (Reg 25614 = el. Gesamtenergie dp 23009, kWh ganzzahlig; 25613 High-Word = 0).
-Skript: `[lokaler Pfad]` (+ `.out`), am Pi nur `/tmp/or_f50strom_20261029_1800.py`. An Anlage, Loxone und Pi-Diensten nichts geändert.
+Skript: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f50strom_20261029_1800.py` (+ `.out`), am Pi nur `/tmp/or_f50strom_20261029_1800.py`. An Anlage, Loxone und Pi-Diensten nichts geändert.
 Loxone-Buckets beginnen 00:00 UTC (= 02:00 MESZ bis 25.10., 01:00 MEZ danach); Hoval-Stand jeweils an derselben Grenze genommen.
 
 ## Ergebnis
@@ -24,6 +24,6 @@ Beide verschwinden in Monatssummen nur zufällig gegeneinander (Oktober −5,3 /
 - Monats-/Jahresbilanzen (Wochenbilanz, AZ, Kosten) **nie aus dem Loxone-Zähler** für September/Jahr 2026 nehmen; Quelle für Tage/Monate = Hoval 25614 (Volllogger), Loxone nur für Stundenprofile.
 - Oktober-Loxone-Wert ist brauchbar (+1,4 %), Ausfalltage 20.10./29.10. aber einzeln falsch.
 
-## Vorschlag (der Betreiber entscheidet, nichts umgesetzt)
+## Vorschlag (Betreiber entscheidet, nichts umgesetzt)
 - Loxone: `actual` des WP-Zählers über ein Frische-Gate führen (0 setzen, wenn get_status-Feld `leistung_elektrisch_kw` in `verstummte_felder` steht) – beseitigt Fehlerbild 2; Fehlerbild 1 bleibt (Unterzählung, Hoval-Zähler ist Referenz).
 - Septemberwert in der Loxone-Statistik ist nur in Loxone Config von Hand korrigierbar (Vermutung) – sonst in Auswertungen mit 176 kWh rechnen.

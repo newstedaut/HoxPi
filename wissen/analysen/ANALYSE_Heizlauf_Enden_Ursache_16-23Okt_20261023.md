@@ -1,6 +1,6 @@
 # Heizlauf-Enden 16.–23.10.2026 – wer schaltet den Verdichter im Heizbetrieb ab?
 
-> → Korrektur 25.10.2026 (ersetzt den Vermerk vom 23.10.): soweit hier mit 300 l / 0,349 kWh/K gerechnet wird, gilt verbindlich das wirksame WW-Volumen des CombiVal ESR 400 von ~405 l, C = 0,47 ± 0,04 kWh/K (F1, 20 zapffreie Ladungen, `[lokaler Pfad]`). Speicher-Wärmemengen und Verluste hier um Faktor 1,35 (+35 %) nach oben korrigieren, nicht +26 %. (EnerVal 300 = Puffer, CombiVal ESR 400 = WW.)
+> → Korrektur 25.10.2026 (ersetzt den Vermerk vom 23.10.): soweit hier mit 300 l / 0,349 kWh/K gerechnet wird, gilt verbindlich das wirksame WW-Volumen des CombiVal ESR 400 von ~405 l, C = 0,47 ± 0,04 kWh/K (F1, 20 zapffreie Ladungen, `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_WW_Volumen_verbindlich_20261023.md`). Speicher-Wärmemengen und Verluste hier um Faktor 1,35 (+35 %) nach oben korrigieren, nicht +26 %. (EnerVal 300 = Puffer, CombiVal ESR 400 = WW.)
 Agent ag1, 23.10.2026 · nur lesend · Quelle: Volllogger `~/hoxpi_fulllog/2026-10-16…23.csv(.gz)` (Kopien `Emulation\or_ag1_2026-10-*.csv*`), 2136 Punkte 16.10. 00:00 – 23.10. 09:55.
 Skripte: `Emulation\or_ag1_enden.py` (Läufe, Starts, Energie), `or_ag1_enden2.py` (Klassen mit 1501/18768, WW-Segmente), `or_ag1_wwsoll.py` (WW-Soll 1497), `or_ag1_peek.py`/`or_ag1_peek2.py` (Rohzeilen).
 
@@ -70,7 +70,7 @@ WW-Soll 1497 (sicher aus Log): täglich **04:30 50 → 52 °C, 07:30 zurück auf
 - **Wahrscheinlich:** Das 52-°C-Morgenfenster ist die teuerste WW-Variante (AZ ~2,9 bei kältester Außentemperatur, 23.10.: 2,4–2,5).
 - **Nicht ermittelbar:** echte Stopp-Sekunde und RL genau beim Stopp (5-min-Raster); ob #6/#10 WP- oder Loxone-Ende war (beides im selben Intervall); Wärmepumpen-Mindeststehzeit exakt (Pausen ≥ 15–20 min sichtbar).
 
-## Einstellvorschlag (nur Vorschlag – nichts verstellt, der Betreiber entscheidet)
+## Einstellvorschlag (nur Vorschlag – nichts verstellt, Betreiber entscheidet)
 1. **Loxone-Heizanforderung mit Mindestlaufzeit/Hysterese** statt hartem Abwurf: Anforderung „Heizen extern“ erst wegnehmen, wenn sie ≥ 40–60 min stand, oder an die WP-Logik übergeben (WP schaltet selbst bei Soll + 2,5 K ab). Umsetzung z. B. mit Monoflop/Ausschaltverzögerung vor dem Ausgang ([Loxone Monoflop](https://www.loxone.com/dede/kb/monoflop/), [Intelligente Raumregelung](https://www.loxone.com/dede/kb/intelligente-raumregelung/)). Zuerst lesen, welcher Ausgang 1501 = 23 erzeugt.
 2. **52-°C-Morgenfenster 04:30–07:30 auf den Nachmittag verlegen** (z. B. 13:00–16:00, wärmste Stunden/PV), morgens Soll 50 lassen. Dann startet WW morgens erst bei 1500 ≤ 45,5 statt ≤ 47,5 °C – die typischen Morgenwerte 47,2–47,3 °C lösen keine Ladung mehr aus.
 3. 57-°C-Phasen nur bei echtem PV-Überschuss; 10 von 12 starteten bei 1500 ≥ 50 °C (reine Anhebungsladungen).

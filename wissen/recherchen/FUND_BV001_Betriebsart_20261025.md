@@ -12,7 +12,7 @@ Orchestrator-Recherche 25.10.2026 04:55–05:15 MEZ (Claude, nur öffentliche Se
 
 ## Wahrscheinlich / Vermutung
 - **Vermutung:** BV001 ist die Bivalenz-Konfiguration/-Strategie als Aufzählung. Navigator kennt 3 Strategien + „keine“ (+ evtl. „Nur Bivalenz“/3. Wärmeerzeuger) – das passt zur Zahl der Werte 0..4 im X26-Katalog (V1.18). Die V1.11-Logik (1 → BV002, 2 → BV003, sonst Merker 0) passt **nicht** 1:1 auf die Navigator-Semantik; Zuordnung 4 = ? bleibt offen.
-- **Folge für uns:** Eine Strategie „Alternativ“ oder „Parallel/Alternativ“ würde unter BP1/BP2 die **WP abschalten** (nicht nur Stab zuschalten). Mit BP -10/-20 °C wäre das in Alpenort (~rund 1000 m) nur in seltenen Frostnächten relevant – aber genau das soll der W3-Wächter beobachten (V103d: WP-Lauf und Stab bei AT < -10 und < -20 °C notieren).
+- **Folge für uns:** Eine Strategie „Alternativ“ oder „Parallel/Alternativ“ würde unter BP1/BP2 die **WP abschalten** (nicht nur Stab zuschalten). Mit BP -10/-20 °C wäre das in Alpenort nur in seltenen Frostnächten relevant – aber genau das soll der W3-Wächter beobachten (V103d: WP-Lauf und Stab bei AT < -10 und < -20 °C notieren).
 - BV011 = 3: nichts öffentlich gefunden (Argon-Altbestand nennt „Heizstab-Freigabe für Abtauung 0..1“, ungeprüft).
 
 ## Nicht gefunden

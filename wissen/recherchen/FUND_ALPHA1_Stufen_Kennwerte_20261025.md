@@ -1,7 +1,7 @@
 # FUND F24 – Grundfos ALPHA1 25-60 180: Kennwerte je Regelstufe (HK1 UG)
 
 Stand: 25.10.2026, Web-Recherche (Subagent), nur öffentliche Seiten, PDFs nur per WebFetch. Nichts an der Anlage verändert.
-Ausgangslage: Pumpe zeigt in CP3 = 22 W (Anzeige, von der Betreiber). HK1-Volumenstrom ungemessen.
+Ausgangslage: Pumpe zeigt in CP3 = 22 W (Anzeige, von Betreiber). HK1-Volumenstrom ungemessen.
 
 ## Kernergebnis
 Für **einzelne Stufen (CP1/CP2/CP3, PP1–3, I–III) gibt KEINE der geprüften öffentlichen Textquellen Förderhöhe oder P1 als Zahl** an. Grundfos zeigt sie in allen Datenheften nur als Kennliniengrafik. Belegt sind nur Gerätegrenzwerte (P1 min/max, Nennpunkt, EEI) und die Produktnummern.

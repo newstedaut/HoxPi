@@ -72,5 +72,5 @@ Ladung selbst: 44 min, 2,92 kWh_el, WW_Ist +3,7 K (45,1 -> 48,8). Das ist deutli
 
 - Daten: `~/hoxpi_fulllog/ww_hires.csv` (72 221 Zeilen ab 01.10., keine Luecken > 10 min), `~/hoxpi_fulllog/2026-11-02.csv`, Volllogger 2026-10/11 fuer 1497/1539.
 - Ladung = zusammenhaengende Zeilen `WW_Status` = 1 (Luecke <= 150 s; fuer die Fortsetzungssuche <= 15 min). Abtauung = `WW_Soll_eff` = 10,0 (Cluster, Luecke <= 150 s). Nur Lesen auf dem Pi.
-- Skripte (alle lesend): `[lokaler Pfad]` (Ausgabe `f79_cases.out`), `f79_stats.py` (`f79_stats.out`), `f79_rate.py`, `f79_kwh.py`, `f79_status51.py`, `f79_fulllog_check.py`, `f79_explore.py`; auf dem Pi unter `/tmp/f79_*.py`.
-- Vorlauf: `[lokaler Pfad]`, `ANALYSE_F75_SF2_Tiefstand_20261102.md`, `WP_Verhaltenskarte.md` (V1, V25, V130, V134).
+- Skripte (alle lesend): `C:\Users\user\Claude\data\vorhernachher_20261024\f79_cases.py` (Ausgabe `f79_cases.out`), `f79_stats.py` (`f79_stats.out`), `f79_rate.py`, `f79_kwh.py`, `f79_status51.py`, `f79_fulllog_check.py`, `f79_explore.py`; auf dem Pi unter `/tmp/f79_*.py`.
+- Vorlauf: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Abtauung_Heizstab_20261022.md`, `ANALYSE_F75_SF2_Tiefstand_20261102.md`, `WP_Verhaltenskarte.md` (V1, V25, V130, V134).

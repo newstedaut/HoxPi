@@ -33,4 +33,4 @@
 - Prometheus `hoval_ww_soll_c` 2026-10-22 11:51:36Z = 56.1, 11:51:06Z = 57.
 
 ## Quellen / Skripte (nur lesend)
-`[lokaler Pfad]`, `or_wwsoll2_20261025_1120.sh` (Pi `/tmp`), HoxPi-MCP `read_register` 1497/1499.
+`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\or_wwsoll_20261025_1115.sh`, `or_wwsoll2_20261025_1120.sh` (Pi `/tmp`), HoxPi-MCP `read_register` 1497/1499.

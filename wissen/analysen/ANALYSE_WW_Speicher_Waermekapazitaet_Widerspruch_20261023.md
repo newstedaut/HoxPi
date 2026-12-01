@@ -1,6 +1,6 @@
 # ANALYSE WW-Speicher Wärmekapazität – Widerspruch 495 l vs. 379 l – 23.10.2026 (Analyse-Agent, nur lesend)
 
-> → 25.10.2026: Zwischenstand (0,514 kWh/K, 34 Ladungen inkl. Zapfungen). Ersetzt durch F1: 0,47 ± 0,04 kWh/K ≈ 405 l aus 20 zapffreien Ladungen, Fixanteil ~1,3 kWh/Ladung – `[lokaler Pfad]`.
+> → 25.10.2026: Zwischenstand (0,514 kWh/K, 34 Ladungen inkl. Zapfungen). Ersetzt durch F1: 0,47 ± 0,04 kWh/K ≈ 405 l aus 20 zapffreien Ladungen, Fixanteil ~1,3 kWh/Ladung – `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_WW_Volumen_verbindlich_20261023.md`.
 
 **Frage:** Hat der WW-Speicher CombiVal ESR 400 wirksam ~0,44 kWh/K (Datenblatt 379 l) oder 0,576 kWh/K (~495 l, „gemessen“ 15./16.09., Memory/Skill `ww-speicher-combival-495l-pvstab`)?
 
@@ -19,7 +19,7 @@
 ---
 
 ## 1. Herleitung vom 15./16.09. (geprüft)
-Quelle: `[lokaler Pfad]` Abschnitt 2 und `loop_journal_archiv_bis_20260919.md` (Stundenbericht 19.09. 16:35). Später übernommen als „gemessen 23.09.“ in Memory/Skill.
+Quelle: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\R101_PV_Stab_kWh_K_GELOEST_20260919.md` Abschnitt 2 und `loop_journal_archiv_bis_20260919.md` (Stundenbericht 19.09. 16:35). Später übernommen als „gemessen 23.09.“ in Memory/Skill.
 
 | WP-Ladung (alt) | `27489` Zuwachs | ΔT Speichermittel (+12 min) | alt: scheinbares V |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Kritik:
 
 ## 2. Methode (eigene Rechnung)
 - **Daten (Pi, nur gelesen, per `hoxpi_ssh.py --get` kopiert):** `~/hoxpi_fulllog/ww_hires.csv` (1 min, Rohwerte ×10, 07.09.–23.10.2026, 93 607 Zeilen) und `~/ww_abnahme.csv` (1 min während Ladungen, Klartext, 5 212 Zeilen).
-- **Skripte:** `[lokaler Pfad]`, `or_wwkap_20261023_2_auswertung.py`, `or_wwkap_20261023_3_gegenprobe.py`, jeweils mit `.out`. Kein Bus-Zugriff, nichts geschrieben.
+- **Skripte:** `C:\Users\user\Claude\Projects\Heizung\Emulation\or_wwkap_20261023_1_ladungen.py`, `or_wwkap_20261023_2_auswertung.py`, `or_wwkap_20261023_3_gegenprobe.py`, jeweils mit `.out`. Kein Bus-Zugriff, nichts geschrieben.
 - **Ladung:** SLP an, mindestens 15 min (Lücken bis 3 min überbrückt). Start = letzte Zeile vor SLP an.
 - **ΔT:** Mittel (SF + SF2)/2, und zwar **30 min nach Ladeende** minus Start. Zum Vergleich auch am Ladeende und nach 60 min.
 - **Wärme Q**, drei Wege wie in `ANALYSE_Speicherrollen_…_20261023.md`:
@@ -194,9 +194,9 @@ Prüfbefehl Pi: `grep -E '^2026-09-1[25] (07:41|08:2[2]|08:52|05:30|06:2[7]|06:5
 **Nicht ermittelbar (mit diesen Daten)**
 - C genauer als ±10 %: Es gibt nur 2 Fühler mit unbekannter Höhe, ungeeichten Durchfluss und `27489` mit 1-kWh-Auflösung.
 - Wie sich Q0 auf WP-Inhalt, Leitungen und Zirkulation aufteilt.
-- Eine unabhängige Gegenprobe mit dem PV-Stab: Der Loxone-Zähler misst keinen Strom (Konstante 2,82 kW). Möglich wäre sie nur mit echtem Stromzähler am Stab (der Betreiber entscheidet).
+- Eine unabhängige Gegenprobe mit dem PV-Stab: Der Loxone-Zähler misst keinen Strom (Konstante 2,82 kW). Möglich wäre sie nur mit echtem Stromzähler am Stab (Betreiber entscheidet).
 
-## 7. Empfehlung Dokumentation (der Betreiber entscheidet / Orchestrator)
+## 7. Empfehlung Dokumentation (Betreiber entscheidet / Orchestrator)
 - Memory/Skill `ww-speicher-combival-495l-pvstab`: Die 495 l / 0,576 kWh/K umdeuten in „WP-Ladewärme je K bei Kaltstart **inkl.** Fixanteil ~1,8 kWh“. Als Speicherkapazität 0,46 kWh/K eintragen.
 - `02_Status_Offen.md`, Abschnitt „OR-23.10. – Widerspruch WW-Speicher wirksames Volumen“: kann mit Verweis auf diese Datei geschlossen werden.
 - Folgerechnungen mit 0,576 neu bewerten, etwa die Verlust-Obergrenze 510 W in `loop_journal.md` → mit 0,46 ≈ 405 W, und „50 → 62 °C = 6,9 kWh“ → ~5,5 kWh. Die Rechnungen mit 0,44 aus `ANALYSE_Speicherrollen_…` bleiben gültig.

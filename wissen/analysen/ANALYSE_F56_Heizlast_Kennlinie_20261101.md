@@ -10,9 +10,9 @@ Wie viel Heizwärme (ohne WW) braucht das Haus je Tag in Abhängigkeit vom Tages
 |---|---|---|
 | [VL] | Pi `~/hoxpi_fulllog/2026-09-01.csv.gz` … `2026-10-30.csv.gz`, `2026-10-31.csv`, `2026-11-01.csv` (5 min, Spalten per Kopfzeile) | 1477 AF1 außen (×0,1 °C), 1490 HK1-Soll von Loxone (×0,1 °C), 1510 Raum-Ist HK1 (×0,1 °C), 27484/27485 Wärmemenge Heizen (hi/lo, kWh), 27488/27489 Wärmemenge WW, 27486/27487 Wärmemenge Kühlen, 1505/1506 Wärmemenge gesamt, 25614 Strom gesamt (kWh), 1519 Starts |
 | [REG] | hoxpi `search_registers("Wärmemenge")` 01.11.2026 | 27485 „Wärmemenge Heizen_low“ 7,425 MWh-Anzeige, 27489 „Wärmemenge WW_low“ 40,194, 1506 gesamt 47,619 (je + High-Word ×65 536 kWh) |
-| [OFEN] | `[lokaler Pfad]` | Ofen-Nachlauf (seit 27.09.) setzt 1490 = 240 (24,0 °C); 25.09. von der Betreiber als Ofenabend bestätigt |
-| [KF] | `[lokaler Pfad]` Punkt 2 | Kühlmodus-Falle WZ 20.–22.10. (~36 h) und 22./23.10. (~11 h) |
-| [ALT] | `[lokaler Pfad]` | frühere Schätzung ~80 W/K (20.–22.10.), 3–5 kW bei −15 °C |
+| [OFEN] | `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Holzofen_UG_Raumregelung_20261022.md` | Ofen-Nachlauf (seit 27.09.) setzt 1490 = 240 (24,0 °C); 25.09. von Betreiber als Ofenabend bestätigt |
+| [KF] | `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\WOCHENBILANZ_KW43_2026.md` Punkt 2 | Kühlmodus-Falle WZ 20.–22.10. (~36 h) und 22./23.10. (~11 h) |
+| [ALT] | `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Auskuehlung_Heizlast_20261023.md` | frühere Schätzung ~80 W/K (20.–22.10.), 3–5 kW bei −15 °C |
 
 ## Methode
 - Tageswärme Heizen = (27484·65 536 + 27485) im **ersten gültigen Datensatz des Folgetags** minus im ersten gültigen Datensatz des Tages (≈ 00:00 Ortszeit, Datei-Zeitstempel). Nullwerte (Busausfall) übersprungen. WW (27488/89) und Kühlen (27486/87) getrennt, **nicht** mitgezählt [VL].
@@ -128,7 +128,7 @@ Strom 12.–18.09. leer: Zähler 25614 stand still bzw. 0 (bekannt aus `ANALYSE_
 30.10.2026, Datei `~/hoxpi_fulllog/2026-10-30.csv.gz`, erste Zeile `2026-10-30 00:00:02`: 27484 = 1, **27485 = 7296**, 27489 = 40127, 1477 = 38 (3,8 °C).
 Ende: Datei `~/hoxpi_fulllog/2026-10-31.csv`, erste Zeile `2026-10-31 00:00:02`: 27484 = 1, **27485 = 7349**, 27489 = 40145 (letzte Zeile 30.10. `23:55:02` ebenfalls 7349).
 → Heizen **53 kWh**, WW 18 kWh, Tagesmittel AT 6,83 °C; Modell D: 64,1 − 3,76·6,83 = 38,4 kWh → Tag liegt +15 kWh (≈ 2 s) über der Linie (kältester Wochenteil nach Ofenpause, Speicher nachgeladen) [sicher als Messung].
-Prüfbefehl: `py -3 [lokaler Pfad] "zcat ~/hoxpi_fulllog/2026-10-30.csv.gz | head -2 | cut -d, -f1,2,369,370,373,374"` (Spalten laut Kopfzeile dieser Datei).
+Prüfbefehl: `py -3 C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\hoxpi_ssh.py "zcat ~/hoxpi_fulllog/2026-10-30.csv.gz | head -2 | cut -d, -f1,2,369,370,373,374"` (Spalten laut Kopfzeile dieser Datei).
 
 ## Offen
 - **Kalte Tage fehlen:** kein Tagesmittel unter 4,6 °C. Neu rechnen, sobald ≥ 10 ofenfreie Tage unter 0 °C vorliegen (Skript auf dem Pi wiederverwendbar, Enddatum im Skript anpassen) → dann −15-°C-Wert mit halbem Fehlerband.

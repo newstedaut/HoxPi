@@ -12,13 +12,13 @@ Erstellt 02.11.2026 ~05:30 (Claude, Subagent Orchestrator, nur lesend). An Anlag
 F74: Wie oft stand 1497 seit 01.10. auf ≥ 55 °C (Beginn, Dauer)? Was löst das aus (SG/PV, Kick, Legionellen, sonst)? Wurde echter PV-Überschuss genutzt? Welche Temperatur wird erreicht, was kostet es gegenüber 50-52 °C?
 
 ## Datenquelle (nur gelesen)
-- Volllogger: `[lokaler Pfad]` ... `2026-11-01.csv`, 02.11. frisch vom Pi als `f74_2026-11-02.csv` (Original `~/hoxpi_fulllog/2026-11-02.csv`), 9.288 Zeilen, 5 min, 25.10. mit 300 Zeilen. Register 1497, 1499, 1500, 27483, 1521, 1525, 1477, 1539, 1504, 25611, 27489, 25614, 27545.
+- Volllogger: `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-01.csv.gz` ... `2026-11-01.csv`, 02.11. frisch vom Pi als `f74_2026-11-02.csv` (Original `~/hoxpi_fulllog/2026-11-02.csv`), 9.288 Zeilen, 5 min, 25.10. mit 300 Zeilen. Register 1497, 1499, 1500, 27483, 1521, 1525, 1477, 1539, 1504, 25611, 27489, 25614, 27545.
 - 30-s-Log für Flanken: `~/hoxpi_fulllog/ww_hires.csv` (Kopie `...\vorhernachher_20261024\f74_ww.csv`, 71.806 Zeilen, keine Lücke > 10 min). Spalte WW_Soll = 1497 (9.229 von 9.287 Vergleichszeilen gleich).
-- 1-min-P_el je WW-Ladung: `[lokaler Pfad]`.
-- Stundenwerte Loxone (`control_statistics` diff/hour, Gruppe 2, nur gelesen): Hauptstromzähler `<UUID>`, Batterie `<UUID>` (total = Entladung, totalNeg = Ladung; aus dem Tagesgang abgeleitet [wahrscheinlich]), 5 PV-Zähler wie in `[lokaler Pfad]`. Ablage: `...\vorhernachher_20261024\f74_lox_hour.txt` (alle Stunden, PV nachts 0). Heizstab `<UUID>` für 01.10.
-- Logik: `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone` (Stand 01.11.2026 23:36, 1.748.685 Byte). Die drei Kernformeln sind identisch in `...UMBAU.Loxone.backup` (25.10.). Ob der Miniserver genau diesen Stand fährt: nicht geprüft.
-- Vorarbeit: `ANALYSE_F68_WW_Ladungs_AZ_20261102.md`, `ARGON_WW_Ladesoll_Kosten_Okt2026.md` (MD-10), `R120_Flanken_PV_vs_Kick_20260927_1320.md`, `ANALYSE_WWSoll1499_nach_57Ladung_20261025.md` (alle in `[lokaler Pfad]`), `[lokaler Pfad]`.
-- Skripte: `[lokaler Pfad]` (`f74_lib.py`, `f74_phasen.py`, `f74_ausw.py`, `f74_final.py`).
+- 1-min-P_el je WW-Ladung: `C:\Users\user\Claude\data\ww_abnahme.csv`.
+- Stundenwerte Loxone (`control_statistics` diff/hour, Gruppe 2, nur gelesen): Hauptstromzähler `<UUID>`, Batterie `<UUID>` (total = Entladung, totalNeg = Ladung; aus dem Tagesgang abgeleitet [wahrscheinlich]), 5 PV-Zähler wie in `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F60_Legionellen_Kosten_20261101.md`. Ablage: `...\vorhernachher_20261024\f74_lox_hour.txt` (alle Stunden, PV nachts 0). Heizstab `<UUID>` für 01.10.
+- Logik: `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone` (Stand 01.11.2026 23:36, 1.748.685 Byte). Die drei Kernformeln sind identisch in `...UMBAU.Loxone.backup` (25.10.). Ob der Miniserver genau diesen Stand fährt: nicht geprüft.
+- Vorarbeit: `ANALYSE_F68_WW_Ladungs_AZ_20261102.md`, `ARGON_WW_Ladesoll_Kosten_Okt2026.md` (MD-10), `R120_Flanken_PV_vs_Kick_20260927_1320.md`, `ANALYSE_WWSoll1499_nach_57Ladung_20261025.md` (alle in `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\`), `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_CombiVal_Waermetauscher_20261102.md`.
+- Skripte: `C:\Users\user\Claude\data\vorhernachher_20261024\f74_*.py` (`f74_lib.py`, `f74_phasen.py`, `f74_ausw.py`, `f74_final.py`).
 
 ## Methode
 - **Phase** = 1497 ≥ 55,0 in der Vereinigung aus 5-min- und 30-s-Reihe. Kurze Zacken (≤ 2 min, dann < 6 min Pause) sind mit der Folgephase zusammengefasst (vier Fälle). Die reine 5-min-Zählung gibt ebenfalls 68.
@@ -161,7 +161,7 @@ Loxone Stunde 14.10. 04Z (imp, exp, PV, Akku Ent, Akku Lad, kWh): 1,95 / 0,01 / 
 
 Rechnung SG-57: PV direkt 26,0 kWh_el (Untergrenze 19,8) × AZ 3,42 = 89 (68) kWh_th. Ersatzladung normal AZ 3,01 mit 62 % Netz: 18,3 (14,0) kWh_el Netz. Abzug Mehrverlust: 22 Ladungen × ~26 W (6,7 W/K × 3,9 K) × ~12 h = 6,9 kWh_th = 2,3 kWh_el. Netto 11,7-16,0 kWh_el in 3,3 Wochen. Einspeisevergütung ist nicht gegengerechnet, und ob die Wärme sonst wirklich aus Netz käme, ist Annahme.
 
-**Vorschläge (nur Vorschlag, nichts geändert, der Betreiber entscheidet; vor Umbau Backup und Skill `loxone-xml-umbau`):**
+**Vorschläge (nur Vorschlag, nichts geändert, Betreiber entscheidet; vor Umbau Backup und Skill `loxone-xml-umbau`):**
 1. **SG-Pfad zu 57 mit PV absichern:** Formel „WW-Soll Manager" I2 nicht direkt vom Merker „Smart Grid Auslösen", sondern über UND mit „PV aktuell ≥ 1,5 kW" (Ppwr) bzw. „Sonne über Horizont". Rückweg: I2 wieder direkt. Doku [Energiemanager](https://www.loxone.com/dede/kb/energiemanager/), [Merker](https://www.loxone.com/dede/kb/). Mindestens zuerst Ursache der dunklen SG-Phasen klären (Offen 1).
 2. **Kick behalten.** Kostet praktisch nichts, die Hysterese wäre sonst das Problem (F39). Für Drift-Kicks SF2-Schwelle mit Gradient ergänzen ist möglich, lohnt in kWh aber nicht. Doku [Monoflop](https://www.loxone.com/dede/kb/monoflop/), [Schwellwertschalter](https://www.loxone.com/dede/kb/schwellwertschalter/).
 3. **Nichts am Deckel ändern.** Im November gibt es dafür kaum Einspeisung.

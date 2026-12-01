@@ -6,7 +6,7 @@
 2. Dazu kommt je Ladung ein **Fixanteil Q0 ≈ 1,3 kWh** (WP-Kreis, Leitungen), den `27489` zählt, der aber nicht im Speicher bleibt. Der Rohquotient Wärme/ΔT ohne Q0-Abzug liegt bei denselben Ladungen bei Median 0,56 (Kaltstarts 0,54). Das ist die alte 0,576. **Sicher.**
 3. **Datenblatt (379 l, 0,44 kWh/K) passt, 495 l als Speichergröße ist widerlegt:** 0,576 liegt außerhalb des 95-%-Bereichs, und das Modell „0,576 ohne Fixanteil“ erklärt die Ladungen schlechter (Gegenprobe Abschnitt 4). **Wahrscheinlich.** 0,44 und 0,47 kann ich mit diesen Fühlern nicht trennen.
 
-**Verbindliche Rechenwerte** *(verbindlich seit 25.10.2026 – der Betreiber: „bei neuem Wissen altes immer korrigieren“; Doku, Skill-Kopien, Vault und Memory an diesem Tag nachgezogen, Skript `[lokaler Pfad]`)*
+**Verbindliche Rechenwerte** *(verbindlich seit 25.10.2026 – Betreiber: „bei neuem Wissen altes immer korrigieren“; Doku, Skill-Kopien, Vault und Memory an diesem Tag nachgezogen, Skript `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ww_korrektur_20261025.py`)*
 - Speicherinhalt (PV-Stab, Ruheverlust, „wie viel kWh stecken drin“): **0,47 kWh/K**.
 - WP-Wärme je Ladung: **Q_WP ≈ 0,47 kWh/K · ΔT(Mittel SF/SF2) + 1,3 kWh**.
 
@@ -20,7 +20,7 @@
 
 ## 1. Methode
 - **Daten:** `~/hoxpi_fulllog/ww_hires.csv` (Rohwerte ×10; SF2 gemischt skaliert, mit `while >100: /10` korrigiert, SF2 = 0 verworfen) und `~/ww_abnahme.csv` (Klartext, nur während Ladungen). Es sind lokale Kopien in `%TEMP%\or_wwkap\`, Stand 23.10.2026 16:56, nur gelesen.
-- **Skripte:** `[lokaler Pfad]` (Ladungen + Ausschluss), `…_2_auswertung.py` (Ergebnis + Gegenprobe), `…_3_stichprobe.py` (Rohzeilen), `…_4_mdtabelle.py` (Tabellen). Zu jedem gibt es eine `.out`-Datei. Kein Bus-Zugriff, nichts geschrieben.
+- **Skripte:** `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f1_20261023_1_zapffrei.py` (Ladungen + Ausschluss), `…_2_auswertung.py` (Ergebnis + Gegenprobe), `…_3_stichprobe.py` (Rohzeilen), `…_4_mdtabelle.py` (Tabellen). Zu jedem gibt es eine `.out`-Datei. Kein Bus-Zugriff, nichts geschrieben.
 - **Ladung:** SLP an für mindestens 15 min (Lücken bis 3 Zeilen überbrückt). Start ist die letzte Zeile vor SLP an.
 - **ΔT:** Mittel (SF `1500` + SF2 `27483`)/2, und zwar 30 min nach Ladeende minus Start.
 - **Wärme:** Zähler `27489` (WW-Wärme WP, 1 kWh Auflösung). Gerechnet wird erste minus letzte Abnahme-Zeile der Ladung. Zum Vergleich: Flow `31708` · (VL `18725` − RL `1535`) · 1,163 Wh/(l·K). Abgezogen wird der Ruheverlust 137 W × (Dauer + 30 min).
@@ -73,7 +73,7 @@ Seit 08.10. gibt es kaum zapffreie Ladungen: Fast jede Ladung wird durch eine Za
 | SF2-Standbild 16.–18.10. | 7 |
 | Abnahme-Abdeckung < 85 % / Datenlücke / neue SLP | 5 |
 
-Die Einzelliste mit Grund je Ladung steht in `[lokaler Pfad]` (zweite Tabelle). Zwei der vier Ladungen der Sept.-Herleitung (16.09. 06:20 und 11:09) fallen dort heraus: Der SF2 fiel um 0,5 K.
+Die Einzelliste mit Grund je Ladung steht in `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f1_20261023_4_mdtabelle.out` (zweite Tabelle). Zwei der vier Ladungen der Sept.-Herleitung (16.09. 06:20 und 11:09) fallen dort heraus: Der SF2 fiel um 0,5 K.
 
 ## 3. Ergebnis (Quelle: `or_f1_20261023_2_auswertung.out`)
 | Größe | Wärme `27489` | Wärme Flow·ΔT |
@@ -167,8 +167,8 @@ Die Abnahme-Datei endet 06:29, SLP läuft bis 06:32. Höchstens ~0,4 kWh könnte
 
 **Nicht entscheidbar mit diesen Daten:** 0,44 gegen 0,47 (Gegenprobe a).
 
-## 7. Vorgeschlagene Korrekturen (nicht ausgeführt, der Betreiber bzw. Orchestrator entscheidet)
-1. **`[lokaler Pfad]`**, Abschnitt „Warmwasserspeicher – Hoval CombiVal ESR (400)“, neue Zeile:
+## 7. Vorgeschlagene Korrekturen (nicht ausgeführt, Betreiber bzw. Orchestrator entscheidet)
+1. **`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\BAUTEILE_BEKANNT.md`**, Abschnitt „Warmwasserspeicher – Hoval CombiVal ESR (400)“, neue Zeile:
 2. **„+26 %“-Vermerke** (Kopfzeile „rechnet mit 300 l statt ~379 l – Ergebnis um ca. +26 % zu korrigieren“) in:
    - `ANALYSE_Arbeitszahl_Aussen_20261022.md`
    - `ANALYSE_Arbeitszahl_je_Lauf_19-22Okt_20261022.md`
@@ -181,7 +181,7 @@ Die Abnahme-Datei endet 06:29, SLP läuft bis 06:32. Höchstens ~0,4 kWh könnte
    - `R101_kWh_nach_K_und_Skalenfehler_20260921_1630.md`
    - `R101_SF1SF2_Split_20260921_0730.md`
 
-   Alle liegen unter `[lokaler Pfad]`. Ersetzen durch:
+   Alle liegen unter `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\`. Ersetzen durch:
    `> Korrektur 23.10.2026 (F1): rechnet mit 300 l (0,35 kWh/K). Speicherinhalt richtig 0,47 kWh/K → Wärmeinhalte ×1,35 (+35 %). Wurde daraus WP-Ladewärme abgeleitet: Q = 0,47·ΔT + 1,3 kWh. Quelle: ANALYSE_WW_Volumen_verbindlich_20261023.md`
    - Die +26 % (379/300) unterschätzen den Wert. Mit 0,47/0,349 sind es +35 %.
 3. **Memory/Skill `ww-speicher-combival-495l-pvstab`** und Skill `hoxpi-heizung`: „~495 l, 0,576 kWh/K“ ersetzen durch „0,47 kWh/K (≈ 405 l äquivalent, F1 23.10.2026); 0,54–0,58 kWh/K = Ladewärme je K bei Kaltstart inkl. Fixanteil 1,3 kWh“. Den Dateinamen „495l“ am besten umbenennen.

@@ -1,6 +1,6 @@
 # ANALYSE F60 – Legionellen-Pflichtlauf 01.11.2026: Kosten, Aufteilung, Variante WP-Vorladung 57 °C
 
-Erstellt 01.11.2026 ~17:30 (Claude, Analyse-Agent, nur lesend). Keine Schreibzugriffe auf Anlage, Loxone oder Pi. Baut auf `[lokaler Pfad]` auf (Ablauf, Legionellen-Logik, Zählerreset dort, hier nicht wiederholt).
+Erstellt 01.11.2026 ~17:30 (Claude, Analyse-Agent, nur lesend). Keine Schreibzugriffe auf Anlage, Loxone oder Pi. Baut auf `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F57_PV_Heizstab_20261101.md` auf (Ablauf, Legionellen-Logik, Zählerreset dort, hier nicht wiederholt).
 
 ## Frage
 1. Wie viel kWh_el kostete der Pflichtlauf (Stab) und wie viel davon war Speicheraufheizung (C × ΔT) bzw. Verlust/Zapfung?
@@ -14,9 +14,9 @@ Erstellt 01.11.2026 ~17:30 (Claude, Analyse-Agent, nur lesend). Keine Schreibzug
 | Netzbezug/Einspeisung | Loxone Meter „Hauptstromzähler", UUID `<UUID>`, Gruppe 2 (total/totalNeg) diff/hour |
 | PV-Erzeugung | Loxone Meter „SÜD Hang 3,8kWp" `<UUID>`, „SÜD Balkon 2,43kWp" `<UUID>`, „OST Fassade 1,21kWp" `<UUID>`, „WEST Garage 1,62kWp" `<UUID>`, „Victron_Solar_Charger_288" `<UUID>` (je Gruppe 2 diff/hour) |
 | Batterie | Loxone Meter „LiFePO4 14,34kWh" `<UUID>`, Gruppe 2 total/totalNeg |
-| Speichertemperaturen, WP-WW | Volllogger auf dem Pi `/home/<user>/hoxpi_fulllog/2026-11-01.csv` (5 min, MEZ): 1500 WW oben (×10), 27483 SF2 unten (×10), 1499 WW-Soll aktiv (×10), 1504 WW-Ladung WP, 25611 P_el (×100), 27489 Wärmemenge WW (kWh, 1-kWh-Auflösung), 1477 Außen (×10). Gelesen per `py -3 [lokaler Pfad]` (awk, nur lesend) |
-| Speicherkapazität | C = 0,47 ± 0,04 kWh/K (`[lokaler Pfad]`, F1) |
-| Arbeitszahl WW nach Ladesoll | `[lokaler Pfad]` (MD-10, von Claude abgenommen 29.10.): Klasse 52 °C AZ 2,86 (Zähler gesamt), Klasse 57 °C Dauer 3,36 (wärmerer Außenbereich, Confounding), Grenz-AZ im Band 52→56 °C ≈ 2,85 [dort Vermutung]; Endtemperatur oben bei Soll 57 °C ≈ 55,8 °C (WP-Vorlaufgrenze 62 °C) |
+| Speichertemperaturen, WP-WW | Volllogger auf dem Pi `/home/<user>/hoxpi_fulllog/2026-11-01.csv` (5 min, MEZ): 1500 WW oben (×10), 27483 SF2 unten (×10), 1499 WW-Soll aktiv (×10), 1504 WW-Ladung WP, 25611 P_el (×100), 27489 Wärmemenge WW (kWh, 1-kWh-Auflösung), 1477 Außen (×10). Gelesen per `py -3 C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\hoxpi_ssh.py` (awk, nur lesend) |
+| Speicherkapazität | C = 0,47 ± 0,04 kWh/K (`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_WW_Volumen_verbindlich_20261023.md`, F1) |
+| Arbeitszahl WW nach Ladesoll | `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ARGON_WW_Ladesoll_Kosten_Okt2026.md` (MD-10, von Claude abgenommen 29.10.): Klasse 52 °C AZ 2,86 (Zähler gesamt), Klasse 57 °C Dauer 3,36 (wärmerer Außenbereich, Confounding), Grenz-AZ im Band 52→56 °C ≈ 2,85 [dort Vermutung]; Endtemperatur oben bei Soll 57 °C ≈ 55,8 °C (WP-Vorlaufgrenze 62 °C) |
 
 ## Methode
 - Speicher-Mittel T_m = (1500 + 27483)/2; Speicherinhalt ΔQ = C × ΔT_m. Stab-Strom = Wärme 1:1 (ohmsch) [sicher].
@@ -76,9 +76,9 @@ WP mit Soll 57 °C erreicht oben ≈ 55,8 °C (MD-10, V44); angesetzt T_m 55,5 �
 2. Volllogger gleiche Datei, Zeile `2026-11-01 15:55:02`: 1500 = **616**, 27483 = **611**, 1504 = 0, 25611 = 173 (Heiztakt), 27489 = 40194 → T_m 61,35 °C; ΔT 9,35 K × 0,47 = 4,39 kWh_th.
 3. Loxone „Heizstab Trinkwasser" `<UUID>`, diff/hour Gruppe 2, Bucket `2026-11-01T12:00:00Z` = **2,5000 kWh**; totalDay = 9,5638 kWh (ts 2026-11-01T15:58:00Z).
 
-## Vorschlag (nur Vorschlag, keine Umsetzung – Entscheidung der Betreiber)
+## Vorschlag (nur Vorschlag, keine Umsetzung – Entscheidung Betreiber)
 1. **Reihenfolge**: Heizstab im Pflichtfenster erst freigeben, wenn keine WP-WW-Ladung läuft/ansteht und T_m bzw. 1500 ≥ Endwert der WP-Ladung (z. B. Stab-Freigabe erst ab 1500 ≥ 55 °C oder nach Ende 1504 = 1). Spart ≈ 2,7 kWh_el/Woche ohne Hygieneverlust [wahrscheinlich].
-2. **WP-Vorladung 57 °C**: Am Pflichttag zum Fensterbeginn das vorhandene 57-°C-Soll (Smart-Grid-Pfad/1497) als WW-Ladung anstoßen, danach Stab nur für den Rest. Weitere ≈ 1,4 kWh_el/Woche [wahrscheinlich]. Rückweg: Daytimer/Logik wie Stand 25.10. (`[lokaler Pfad]`). Vor Umbau Backup und Skill `loxone-xml-umbau`.
+2. **WP-Vorladung 57 °C**: Am Pflichttag zum Fensterbeginn das vorhandene 57-°C-Soll (Smart-Grid-Pfad/1497) als WW-Ladung anstoßen, danach Stab nur für den Rest. Weitere ≈ 1,4 kWh_el/Woche [wahrscheinlich]. Rückweg: Daytimer/Logik wie Stand 25.10. (`C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_wwabend_20261025_NEU.Loxone`). Vor Umbau Backup und Skill `loxone-xml-umbau`.
 4. Netto-Kostenblick: Die Wärme über 52 °C ist nicht verloren, sie wird gezapft; echte Mehrkosten sind die Netto-Spalte, nicht die Stab-kWh.
 
 ## Offen

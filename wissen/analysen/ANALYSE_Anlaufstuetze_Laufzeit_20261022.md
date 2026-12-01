@@ -22,5 +22,5 @@ Frage: D-02-Gegenprobe Teil 2 aus `02_Status_Offen.md` — greift die 42-%-Anlau
 
 ## Was bringt uns das
 - Der Zwilling/Loxone kann jeden Start sicher mit **3 min × 42 %** rechnen (Strom- und Wärmespitze am Anfang), danach 35 % im Heizbetrieb.
-- Etwa **10 % der Heizläufe sind Kurzläufe (≤ 5 min)** — das ist der Bereich, wo die offene Überhöhung 30684/30685 (3,0 → 1,5 K, **der Betreiber entscheidet**) und die Loxone-Kurzlauf-Formel greifen müssten. Kein Handlungsbedarf an der Hoval selbst.
+- Etwa **10 % der Heizläufe sind Kurzläufe (≤ 5 min)** — das ist der Bereich, wo die offene Überhöhung 30684/30685 (3,0 → 1,5 K, **Betreiber entscheidet**) und die Loxone-Kurzlauf-Formel greifen müssten. Kein Handlungsbedarf an der Hoval selbst.
 - Für die Loop-Messung: V98 ist im Heizbetrieb erledigt; offen bleibt nur die genaue Dauer in Sekunden (X4 `0x0066`, wenn der Sniffer am Start nicht ausfällt).

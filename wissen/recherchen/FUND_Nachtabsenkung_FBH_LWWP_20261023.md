@@ -24,7 +24,7 @@ Rechercheagent im Orchestratorlauf 23.10.2026 01:54 (MEHR Stufe 2). Stichprobe C
 ## Was bringt uns das
 1. Keine WP-Heizpause nachts als Grundeinstellung; erst Heizkurve senken (0,9 → 0,8, 1–2 K/Woche), dann über Absenkung nachdenken.
 2. Wenn testen: max. 1–2 K, Fenster eher 22–04 h, nicht bis in den Morgen. A/B mit HoxPi je 1–2 Wochen bei ähnlicher Außentemperatur: Wärme, Strom, Starts, Abtauungen (7-Tage-AZ, siehe `HoxPi-Doku\ANALYSE_Datenqualitaet_Volllogger_Winter-AZ_20261023.md`).
-3. Alpenort (~rund 1000 m): kalte Talnächte, oft sonnige Nachmittage → Tagbetrieb hier eher sinnvoll als im Flachland (Vermutung; mit Außentemperaturverläufen prüfen).
+3. Alpenort: kalte Talnächte, oft sonnige Nachmittage → Tagbetrieb hier eher sinnvoll als im Flachland (Vermutung; mit Außentemperaturverläufen prüfen).
 4. Absenken nicht über „alle Ventile zu“ – Stellantriebe in FBH-Räumen überwiegend offen, Raumsoll-Toleranzen eng.
 5. Holzofenraum nicht auf 0 % Ventil – sonst Estrich nachts kalt und morgens Aufheizspitze (passt zu `ANALYSE_Holzofen_UG_Raumregelung_20261022.md`).
 6. Mit PV/Zeittarif: Raumsoll mittags +0,5–1 K, Estrich laden.

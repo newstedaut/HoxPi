@@ -38,7 +38,7 @@ Quellen:
 ## Wahrscheinlich
 - In der Projektdoku sind die Rollen VERTAUSCHT. Richtig ist sehr wahrscheinlich: CombiVal ESR 400 (379 l) = Warmwasserspeicher (Register von der WP geladen), EnerVal 300 (283 l) = Heizungs-/Kühlpuffer. Summe 662 l passt zu „ca. 700 l“.
 - Begründung: Ein EnerVal darf nach Datenblatt kein Trinkwasser führen (3 bar, keine Emaillierung/Anode). Ohne Frischwasserstation kann der EnerVal kein Warmwasser liefern.
-- Genau diese Kombination (UltraSource + CombiVal ESR für WW + EnerVal als Puffer) ist bei Hoval-Anlagen in AT üblich (Q2 Systemlösung, Q3 Praxisanlage). Die HomeVent comfort FR in Q2 passt außerdem zur vorhandenen Hoval-KWL (Modell bei der Betreiber noch offen).
+- Genau diese Kombination (UltraSource + CombiVal ESR für WW + EnerVal als Puffer) ist bei Hoval-Anlagen in AT üblich (Q2 Systemlösung, Q3 Praxisanlage). Die HomeVent comfort FR in Q2 passt außerdem zur vorhandenen Hoval-KWL (Modell bei Betreiber noch offen).
 - Der 22.10.-FUND ist damit bestätigt, nicht widerlegt.
 
 ## Nicht gefunden
@@ -49,7 +49,7 @@ Quellen:
 
 ## Was bringt uns das
 1. Projektdoku korrigieren (Projektanweisung „Bekannte Heizungsanlage“ und alle Docs, die den Enerval als WW-Speicher führen): WW = CombiVal ESR 400 (379 l, Register 3,8 m²), Puffer = EnerVal 300 (283 l, 3 bar). Vorher noch Typenschild-Fotos abwarten (siehe 2), dann korrigieren.
-2. der Betreiber soll fotografieren:
+2. Betreiber soll fotografieren:
    - Typenschild beider Speicher (meist oben am Mantel oder hinten unten): Typ, Art.-Nr. (ESR 400 = 7015 967), Inhalt, Betriebsdruck. Ein „3 bar“ auf dem Schild = Puffer.
    - Welche Leitung Kaltwasser/Warmwasser/Zirkulation trägt (Speicher mit Kaltwasser-Anschluss und Sicherheitsgruppe = WW-Speicher).
    - Steckplatz und Höhe des WW-Fühlers im Fühlerkanal des CombiVal (Kappe Ø 60 mm oben); beim EnerVal beide Fühlerkanäle und welcher Fühler (Pufferfühler oben/unten) wo steckt.

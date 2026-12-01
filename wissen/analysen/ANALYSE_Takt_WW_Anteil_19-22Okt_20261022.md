@@ -16,7 +16,7 @@ Kanäle: Byte 30 Modulation, 29 RL, 33 WEZ-Status (1 = Heizen, 4 = WW), 90-91 P_
 **Wahrscheinlich:** Die WW-Menge ist größer als der tatsächliche Zapfbedarf eines Haushalts (typisch 6–10 kWh Wärme/Tag); Treiber sind die hohen Sollwerte (57 °C abends, PV-Boost 57 °C) plus Speicherverluste Enerval 300 [⚠ Korr. 23.10.2026: WW-Speicher ist der CombiVal ESR 400, ~379 l] + Zirkulation (falls vorhanden – **noch zu prüfen**).
 **Vermutung:** Der Abbruch 19.10. 16:53 → Neustart 17:29 ist eine Sperre/Unterbrechung (SG, EVU oder Heizanforderung). Nicht belegt.
 
-**Was bringt uns das / Vorschlag (der Betreiber entscheidet, nichts verstellt):**
+**Was bringt uns das / Vorschlag (Betreiber entscheidet, nichts verstellt):**
 1. Abend-WW-Soll 57 → 52 °C (steht schon als offene Entscheidung im Log). Je Ladung 5 K weniger Hub = grob 10–15 % weniger Strom pro WW-kWh und weniger Speicherverlust → bei 5–10 kWh el/Tag WW ca. 0,5–1,5 kWh el/Tag.
 2. WW-Ladungen aus Netzstrom auf ein Zeitfenster bündeln (z. B. eine Ladung 12–15 Uhr, PV/wärmste Luft = besserer COP), statt 3–6 verteilter Ladungen. PV-Boost (SG Vorzug) bleibt.
 3. Prüfen, ob eine Zirkulationspumpe läuft und mit welchem Zeitprogramm – sonst erklärt sie einen Teil der Abendladungen.

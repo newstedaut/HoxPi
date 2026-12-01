@@ -1,8 +1,8 @@
 # ANALYSE F19 — Welches Register zeigt das Umschaltventil Heizen/WW? (Orchestrator 24.10.2026 03:00)
 
 Anlass: Nebenbefund F9 (OR 24.10. 00:54): Reg 19870 heißt offiziell „Status Kühlventil aktiv UKA" und ist bei WW-Ladung nie 1. Die Projektanweisung führt 19870 als „Umschaltventil Heizen/WW (UKA), funktioniert".
-Nur gelesen: offizielle Liste `[lokaler Pfad]`, Volllogger `~/hoxpi_fulllog/2026-07-30.csv.gz` … `2026-10-24.csv` (87 Tage, 5-min, 24 591 Zeilen), HoxPi `read_register` live 24.10. ~03:00.
-Skript: `[lokaler Pfad]` (auf dem Pi nach `/tmp/or_f19.py`, nur lesend).
+Nur gelesen: offizielle Liste `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\WEZ_Register_offiziell_UnitId1.csv`, Volllogger `~/hoxpi_fulllog/2026-07-30.csv.gz` … `2026-10-24.csv` (87 Tage, 5-min, 24 591 Zeilen), HoxPi `read_register` live 24.10. ~03:00.
+Skript: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f19_20261024_0300.py` (auf dem Pi nach `/tmp/or_f19.py`, nur lesend).
 
 ## Offizielle Namen (sicher, Datenpunktliste)
 | Reg | dp | Name | Gruppe |
@@ -32,5 +32,5 @@ Skript: `[lokaler Pfad]` (auf dem Pi nach `/tmp/or_f19.py`, nur lesend).
 WW-Ladung in Auswertungen und Loxone künftig an 19754/1550 (oder 1539 = 4) erkennen, nicht an 19870. 19870 bleibt der Marker für Kühlbetrieb (Taupunkt-/Kühlauswertungen im Sommer).
 
 ## Offen
-- der Betreiber: Projektanweisung und ggf. Vault/Skill `hoxpi-heizung` korrigieren (Orchestrator ändert die Projektanweisung nicht selbst).
-- Physischer Beleg SLP-Ausgang → Umschaltventil: zuerst `[lokaler Pfad]` nach Klemmleiste/Umschaltventil durchsuchen (nächster Lauf), erst dann Foto anfragen.
+- Betreiber: Projektanweisung und ggf. Vault/Skill `hoxpi-heizung` korrigieren (Orchestrator ändert die Projektanweisung nicht selbst).
+- Physischer Beleg SLP-Ausgang → Umschaltventil: zuerst `C:\Users\user\Claude\Projects\Heizung\Fotos_Album\_index.txt` nach Klemmleiste/Umschaltventil durchsuchen (nächster Lauf), erst dann Foto anfragen.

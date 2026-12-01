@@ -1,7 +1,7 @@
 # ANALYSE Heizpausen bei mildem Wetter (F54) — 31.10.2026 09:25, Orchestrator (Claude)
 
 Quelle: Volllogger `/home/<user>/hoxpi_fulllog/2026-10-24.csv.gz` … `2026-10-31.csv` (2136 Zeilen, 5-min-Raster, nur gelesen).
-Skripte: `[lokaler Pfad]`, `cc_or_pausen2_20261031_0910.py`, `cc_or_pausen3_20261031_0920.py` (am Pi nur /tmp, nur lesen).
+Skripte: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\cc_or_pausen_20261031_0900.py`, `cc_or_pausen2_20261031_0910.py`, `cc_or_pausen3_20261031_0920.py` (am Pi nur /tmp, nur lesen).
 Definition: Lauf = 25611 > 0,5 kW; Heizlauf = Mehrheit 1539 = 1. „Reine Pause" = Heizlauf → Pause → Heizlauf ohne WW-Ladung/Abtauung dazwischen.
 Wegen 5-min-Raster: Pausenbeginn/-ende ±5 min; „Pausenende-Wert" = letzte Pausenzeile vor dem Laufstart.
 
@@ -27,7 +27,7 @@ Wegen 5-min-Raster: Pausenbeginn/-ende ±5 min; „Pausenende-Wert" = letzte Pau
 ## Was bringt uns das
 - Für den Zwilling: Einschalten bei VL ≈ Soll, Ausschalten bei ≈ Soll+9 K; Pausenlänge folgt der Auskühlung von Puffer/Leitung, nicht direkt der Außentemperatur.
 - Die langen Nachtpausen sind kein Hoval-Takt, sondern fehlende Anforderung — das ist die eigentliche offene Frage (wer sperrt nachts? Loxone-Raumregler oder 1490 = 0).
-- Hebel ohne Anlagenänderung erkennbar: das Schaltfenster liegt fest an 1490 + 07-001; längere Läufe/weniger Starts gingen nur über 07-001 bzw. die Loxone-Vorgabe (Entscheidung der Betreiber, nicht umgesetzt).
+- Hebel ohne Anlagenänderung erkennbar: das Schaltfenster liegt fest an 1490 + 07-001; längere Läufe/weniger Starts gingen nur über 07-001 bzw. die Loxone-Vorgabe (Entscheidung Betreiber, nicht umgesetzt).
 
 ## Offen (nächster Schritt)
 1. Nachtpausen 29./30. und 30./31.10.: HK1-Betriebsart/-Anforderung (dp 5050/1496, Code 23) und Loxone-Raumregler-Bedarf zeitgleich lesen — Klimacontroller UG hat in Loxone **keine** Aktivitätshistorie (geprüft 09:20), also Loop-Live-Beobachtung nachts nötig.
@@ -37,4 +37,4 @@ Wegen 5-min-Raster: Pausenbeginn/-ende ±5 min; „Pausenende-Wert" = letzte Pau
 ## Nachtrag OR 31.10.2026 10:15 - Korrektur (sicher)
 - Die Zeile "2 Ausreisser = lange Nachtpausen ... VL fiel unter Soll" ist ein **Auswertefehler**: in beiden Naechten stand 1490 = 0 (Loxone hatte die HK1-Anforderung weggenommen, 1501/1520 = 0); das Skript hatte den letzten Sollwert vor dem Abschalten fortgeschrieben.
 - Stichprobe Claude (Volllogger `/home/<user>/hoxpi_fulllog/2026-10-31.csv`): 03:25:02 1490 = 0, 1525 = 27,5 C, 25611 = 0; 03:30:01 1490 = 32,0, 1501 = 23, 25611 = 2,04 kW. 30.10. 21:00:02 1490 = 0 (20:55 noch 29,5).
-- Ursache und Belege: `[lokaler Pfad]`, `[lokaler Pfad]`.
+- Ursache und Belege: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Nachtpausen_Loxone_20261031.md`, `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_1490_Null_Volllogger_20261031.md`.

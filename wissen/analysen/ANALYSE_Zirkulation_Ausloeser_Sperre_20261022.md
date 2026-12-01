@@ -1,7 +1,7 @@
 # Zirkulationspumpe: alle Auslöser in Loxone + Entwurf Sperrlogik – 22.10.2026 (Claude Code, nur lesend)
 
 Quellen (nur gelesen, nichts geändert):
-- Projektdatei `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone` (Stand 18.10.2026 18:07, 16 950 Zeilen). Zeilenangaben = Zeile in dieser Datei.
+- Projektdatei `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone` (Stand 18.10.2026 18:07, 16 950 Zeilen). Zeilenangaben = Zeile in dieser Datei.
 - Leseskripte: `Emulation\cc_zirk_ausloeser_20261022.py/.out` (Rückwärtsverfolgung ab Relais Q3), `cc_zirk_ausloeser2_…`, `cc_zirk_ausloeser3_…`.
 - Loxone-MCP lesend: `control_statistics` Zirkulationspumpe 22.10. (31 Pulse), `control_history` Lichtsteuerung WC UG und Badezimmer (je letzte 20 Einträge, nur 22.10.).
 - Vorgänger: `ANALYSE_Zirkulation_Loxone_20261022.md`.
@@ -107,4 +107,4 @@ Monoflop https://www.loxone.com/dede/kb/monoflop/ · Statusbaustein https://www.
 - Rohsignal „Bewegung“ zeitlich (nicht historisiert); Activity-Log nur 20 Einträge → Tage vor dem 22.10. nicht zuordenbar.
 - Leitungslänge, Pumpentyp, Zirk-Rücklauftemperatur.
 
-Nächster Schritt (falls gewünscht): V1 per Skript nach Skill `loxone-xml-umbau` als TEST-Datei bauen, der Betreiber prüft in Loxone Config und lädt selbst.
+Nächster Schritt (falls gewünscht): V1 per Skript nach Skill `loxone-xml-umbau` als TEST-Datei bauen, Betreiber prüft in Loxone Config und lädt selbst.

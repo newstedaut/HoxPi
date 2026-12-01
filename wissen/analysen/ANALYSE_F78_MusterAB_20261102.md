@@ -1,5 +1,5 @@
 # ANALYSE F78 - Muster a/b der dunklen SG-Flanken (02.11.2026)
-Claude, Subagent, nur lesend. An Anlage, Miniserver, Projektdatei und Pi nichts geändert. Ergänzt `[lokaler Pfad]` und `[lokaler Pfad]`.
+Claude, Subagent, nur lesend. An Anlage, Miniserver, Projektdatei und Pi nichts geändert. Ergänzt `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F76_SG_ohne_PV_20261102.md` und `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_Loxone_Energiemanager_20261102.md`.
 Zeiten: Z = UTC. Lokal im Oktober bis 25.10. = Z + 2, danach Z + 1. „Dunkel" = PV der Stunde unter 0,5 kWh.
 
 ## Ergebnis
@@ -10,7 +10,7 @@ Zeiten: Z = UTC. Lokal im Oktober bis 25.10. = Z + 2, danach Z + 1. „Dunkel" =
 5. **Korrektur F76: „Akku 0" bei den Abendflanken ist ein Abtastfehler.** Die Meter-Statistik hat nur 30-min-Punkte. 23.10. 17 Z: Punkte 0 und 0, aber 0,90 kWh entladen, SOC 93 → 87. Der Akku läuft dort in Pulsen. [sicher]
 
 ## Rechnung des EM und Verdrahtung
-Baustein [Energiemanager](https://www.loxone.com/dede/kb/energiemanager-2/), `[lokaler Pfad]`:
+Baustein [Energiemanager](https://www.loxone.com/dede/kb/energiemanager-2/), `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261101_2336.Loxone`:
 | Eingang | Quelle | Zeile |
 |---|---|---|
 | EM `EnergyManager2` | Reihenfolge: WP, Wallbox, Heizstab, Heizkörper (live `loads`: prio 0, 1, 2, 3) | 8078 |
@@ -51,7 +51,7 @@ Fett: die 3 dunklen Flanken mit Ladung aus F76. Pulsdauer = Entl / D nötig, obe
 | 31.10. 15-16 Z | 93 → 74 | 1,14-1,63 kWh/h | - | - | keine | SOC unter 95 sperrt |
 | 02.11. 13:15:55 | 44 | Spwr -8,147 (aus Katalog F78) | - | - | keine | Stärkster Wert; kurz, Spwr 30 s später -4,977. Letzter Statistik-Eintrag 31.10. |
 
-Zählung (Stunden mit Entl ≥ 1,5 kWh, `[lokaler Pfad]`): 32, davon mit Flanke 3 (14.10., 16.10., 26.10. 15:36). [sicher]
+Zählung (Stunden mit Entl ≥ 1,5 kWh, `C:\Users\user\Claude\data\vorhernachher_20261024\f78b_f.py`): 32, davon mit Flanke 3 (14.10., 16.10., 26.10. 15:36). [sicher]
 
 ### Vorher-Nachher-Fix (das stärkste Argument für Muster b)
 | Zeitraum | Spwr abends | Dunkle Flanken ab 13 Z | Stunden ab 13 Z mit Entl ≥ 1 kWh |
@@ -60,7 +60,7 @@ Zählung (Stunden mit Entl ≥ 1,5 kWh, `[lokaler Pfad]`): 32, davon mit Flanke 
 | 18.10. 17:48 - 23.10. | -D | **6** | nicht ausgezählt |
 | 24.10. - 02.11. | -D | 0 | SOC ≥ 95 abends nur 26.10. und 31.10. |
 
-Vor dem Fix gab es abends ebenfalls SOC ≥ 95 (13., 15., 16., 17., 18.10.), die Tage sind also vergleichbar. Formeländerung per Dateivergleich, sonst keine EM-Änderung seit `UMBAU_stand_20261011_0034` (`[lokaler Pfad]`). [sicher für die Dateien; welcher Stand wann lief, nicht direkt gelesen]
+Vor dem Fix gab es abends ebenfalls SOC ≥ 95 (13., 15., 16., 17., 18.10.), die Tage sind also vergleichbar. Formeländerung per Dateivergleich, sonst keine EM-Änderung seit `UMBAU_stand_20261011_0034` (`C:\Users\user\Claude\data\vorhernachher_20261024\f78b_e.py`). [sicher für die Dateien; welcher Stand wann lief, nicht direkt gelesen]
 
 ### Flanken ohne Entladung
 Keine dunkle Flanke liegt in einer Stunde mit Entl = 0, das Minimum ist 0,18 kWh. [sicher] Wenig trennscharf, weil abends fast jede Stunde etwas entlädt. Scharf ist nur 23.10.: 17 Uhr lokal (15 Z) Entl **0,00**, SOC 96, SG aus, keine Flanke; 18 und 19 Uhr Entl 0,46 und 0,90, je eine Flanke. [sicher]
@@ -99,8 +99,8 @@ Nebenbefund: Tagesflanken bei PV fallen fast alle in die Stunde, in der der SOC 
 ## Stichproben
 | Zeit | Wert | Quelle |
 |---|---|---|
-| 19.10. 06:05:01 lokal | 27545 = 0, 1497 = 520, 1539 = 4, 25611 = 482 (Gegenprobe; Akku 04:00 Z +5,68 aus Loxone-Statistik LiFePO4 Gruppe 1) | `[lokaler Pfad]` |
-| 14.10. 06:25:02 lokal | 27545 = 1, 1497 = 570, 1539 = 4, 25611 = 360 (Muster a) | `[lokaler Pfad]` |
-| 23.10. Stunde 15 Z | Bezug 7,26, PV 0,04, **Entl 0,00**, Lade 0,01 kWh; Stunde 17 Z Entl 0,90 | `[lokaler Pfad]`, Zeile `10-23` |
+| 19.10. 06:05:01 lokal | 27545 = 0, 1497 = 520, 1539 = 4, 25611 = 482 (Gegenprobe; Akku 04:00 Z +5,68 aus Loxone-Statistik LiFePO4 Gruppe 1) | `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-19.csv.gz` |
+| 14.10. 06:25:02 lokal | 27545 = 1, 1497 = 570, 1539 = 4, 25611 = 360 (Muster a) | `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-14.csv.gz` |
+| 23.10. Stunde 15 Z | Bezug 7,26, PV 0,04, **Entl 0,00**, Lade 0,01 kWh; Stunde 17 Z Entl 0,90 | `C:\Users\user\Claude\data\vorhernachher_20261024\f74_lox_hour.txt`, Zeile `10-23` |
 
-Skripte: `[lokaler Pfad]` bis `f78b_f.py`. Daten aus Loxone-Statistik: Meter `<UUID>`, Hauptstromzähler `<UUID>`, Wallbox `<UUID>`, „Berechneter SG Ready" `<UUID>`.
+Skripte: `C:\Users\user\Claude\data\vorhernachher_20261024\f78b_a.py` bis `f78b_f.py`. Daten aus Loxone-Statistik: Meter `<UUID>`, Hauptstromzähler `<UUID>`, Wallbox `<UUID>`, „Berechneter SG Ready" `<UUID>`.

@@ -3,7 +3,7 @@ Stand 01.11.2026 ca. 18:00. Strikt nur lesend (Sniffer-Log, Volllogger). Nichts 
 
 ## Frage
 F34: Gilt live M0 = Heiz-VL-Soll b*0,5, M1 = WW-Soll b*0,5, M10 = Aussen (b-1)*0,5-40, M12 = Kuehl-Soll?
-Vorstand (`[lokaler Pfad]`): M0 = floor0,5(1490 + 3 K), M1 = 1497 + 4,0 K nur bei WW-Anforderung, M10 = round(1477) auf 1 K, M12 immer 0, 1520 = M0-Echo.
+Vorstand (`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_X26_Sollwertframes_20261025.md`): M0 = floor0,5(1490 + 3 K), M1 = 1497 + 4,0 K nur bei WW-Anforderung, M10 = round(1477) auf 1 K, M12 immer 0, 1520 = M0-Echo.
 Neu: Seit 31.10. 22:01 ist 07-001 = 2,0 K (vorher 3,0). Erwartung: M0 = floor0,5(1490 + 2,0) - ohne Aenderung von 1490 muss M0 um 1 K fallen.
 
 ## Datenquelle (Pi <LAN-IP>, nur gelesen)
@@ -72,7 +72,7 @@ Volllogger `/home/<user>/hoxpi_fulllog/2026-11-01.csv` Zeile 13:05:01: 1497 = 52
 Umschaltpunkt: `zcat ~/rs485_sniff/log/rs485_2026-10-31.log.gz | grep -A3 8210201720 | grep -m1 -A3 '^22:02:01'` -> M0 0x43 (33,5); Volllogger 31.10. 22:05:01: 1490 = 319, 1520 = 335.
 
 ## Offen
-1. M12 an einem Kuehltag 2027 (einziger offener Rest von F34) -> `[lokaler Pfad]`.
+1. M12 an einem Kuehltag 2027 (einziger offener Rest von F34) -> `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\02_Status_Offen.md`.
 2. Uebergangsrampen 02:36-02:48 / 17:16-17:20: nur mit 1490 in Sekundenaufloesung (Loxone-Statistik) sauber abzugleichen; fuer F34 nicht noetig.
 3. Ursache der 57-C-WW-Ladung 05:50 (SG? Loxone-Kick?) gehoert nicht zu F34.
 4. Optional: Volllauf von `/tmp/or_x26soll_20261022_2300.py` mit CRC-Pruefung auf dem Pi im Hintergrund (dauert > 120 s), falls exakte Frame-Zahlen gebraucht werden.

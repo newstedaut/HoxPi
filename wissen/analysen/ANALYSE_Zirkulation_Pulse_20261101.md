@@ -7,8 +7,8 @@
 | Quelle | Inhalt | Zeitraum |
 |---|---|---|
 | Loxone-MCP `control_statistics` raw, Baustein „Zirkulationspumpe“ (InfoOnlyDigital, Raum Zentral, UUID <UUID> = Relais Q3) | 573 Flanken 0/1 mit Sekundenzeitstempel (UTC) | 23.10. 03:14Z – 01.11. 16:18Z |
-| Volllogger-Kopien `[lokaler Pfad] … 2026-11-01.csv` (5 min, Ortszeit, Spalte `zeit`) | `1500` WW oben (×10), `1539` Betriebsart WEZ (4 = WW-Ladung, 1 = Heizen), `25611` (≥ 30 bei Verdichterlauf, auch im Heizbetrieb) | 23.10. 00:00 – 01.11. 16:55, 2 808 Zeilen |
-| Loxone-Projektdatei `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone` | Pulslogik (Monoflop 240 s, Freigabe 05:00–23:30, Morgen 05:20) – übernommen aus Analyse 22.10., heute nicht neu gelesen | – |
+| Volllogger-Kopien `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-23.csv … 2026-11-01.csv` (5 min, Ortszeit, Spalte `zeit`) | `1500` WW oben (×10), `1539` Betriebsart WEZ (4 = WW-Ladung, 1 = Heizen), `25611` (≥ 30 bei Verdichterlauf, auch im Heizbetrieb) | 23.10. 00:00 – 01.11. 16:55, 2 808 Zeilen |
+| Loxone-Projektdatei `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone` | Pulslogik (Monoflop 240 s, Freigabe 05:00–23:30, Morgen 05:20) – übernommen aus Analyse 22.10., heute nicht neu gelesen | – |
 
 Zeitumrechnung: UTC+2 bis 25.10. 03:00, danach UTC+1. Zeilen 25.10. 02:00–02:59 (doppelte Stunde) verworfen.
 
@@ -72,10 +72,10 @@ Volllogger Reg 1500 (°C), alle Fenster mit `1539` = 1/0/8 (kein WW-Laden), näc
 - Eine 20-min-Sperre (V1, Analyse 22.10.) würde fast nur die „warm“-Klasse treffen → ~0,3–0,7 kWh Wärme/Tag Ersparnis [Vermutung], deckt sich mit der früheren Schätzung 0,4–0,8.
 
 ## Stichprobe (nachprüfbar)
-- Volllogger `[lokaler Pfad]`, Spalte `1500`: **04:00:01 = 473**, **05:20:01 = 471**, **05:50:01 = 465**, 06:20:02 = 465; Spalte `1539` = 1 (Heizen) bzw. 0, nie 4.
+- Volllogger `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-31.csv`, Spalte `1500`: **04:00:01 = 473**, **05:20:01 = 471**, **05:50:01 = 465**, 06:20:02 = 465; Spalte `1539` = 1 (Heizen) bzw. 0, nie 4.
 - → Drift vorher −0,2 K/80 min = −0,15 K/h; nach Puls −0,6 K/30 min; Überschuss −0,53 K ≈ 0,25 kWh (höchster Einzelwert der Reihe).
 
 ## Offen
 1. **Kosten eines Pulses auf warme Leitung** (58 % aller Pulse) sind nicht gemessen, nur geschätzt. Tagsüber fällt jeder Präsenzpuls mit Zapfung zusammen.
 2. Fehlender Datenpunkt: **Zirkulations-Rücklauftemperatur** (kein Fühler, Hoval 19755 leer) und **Zapfmenge/Kaltwasserdurchfluss**. Beides bräuchte Hardware.
-5. Pulsrate 30/Tag ist gegenüber 22.10. unverändert → Sperre V1 ist nicht eingebaut (Entscheidung der Betreiber).
+5. Pulsrate 30/Tag ist gegenüber 22.10. unverändert → Sperre V1 ist nicht eingebaut (Entscheidung Betreiber).

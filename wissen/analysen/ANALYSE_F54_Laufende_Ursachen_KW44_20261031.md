@@ -1,6 +1,6 @@
 # F54 Vertiefung: Wer beendet die Heizlaeufe und wer verlaengert die Pausen? (OR 31.10.2026 14:00, nur lesend)
 
-**Daten:** Volllogger `~/hoxpi_fulllog/2026-10-24.csv.gz` ... `2026-10-31.csv` (5-min-Raster), Skript `[lokaler Pfad]` (am Pi nur /tmp, nur lesend).
+**Daten:** Volllogger `~/hoxpi_fulllog/2026-10-24.csv.gz` ... `2026-10-31.csv` (5-min-Raster), Skript `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\cc_f54ursache_20261031_1400.py` (am Pi nur /tmp, nur lesend).
 **Methode:** Lauf = 1539 = 1 (Heizen). Ende klassifiziert nach dem ersten Wert danach: 1539 = 4 -> WW-Umschaltung, 8 -> Abtauen, 0 mit 1490 = 0 -> Loxone hat die Anforderung genommen, 0 mit 1490 > 0 -> Kaelteregler-Hysterese (RL >= 1520 + HV011, siehe `ANALYSE_F54_Hysterese_HV011_HV012_20261031.md`). Pause = Ende bis naechster Start (< 10 h).
 
 ## Ergebnis (24.-31.10.2026, 67 Heizlaeufe, AT mild ~3-11 °C)
@@ -22,5 +22,5 @@
 
 ## Was bringt uns das
 - Zwilling: Lauf-Ende = Hysterese (Regelfall) **oder** Loxone-Schnitt (1/Tag, kurz); Pause = 50 min Hysterese, verlaengert durch 1490 = 0.
-- Hebel zur Entscheidung durch der Betreiber (nichts geaendert): (a) Loxone 1490 erst nach z. B. 30 min Mindestlauf auf 0 nehmen -> ~1 kurzer Start/Tag weniger; (b) HV011 groesser (Kaelteregler, Orchestrator schreibt dort nie). (a) ist der billigere, rein Loxone-seitige Hebel.
+- Hebel zur Entscheidung durch Betreiber (nichts geaendert): (a) Loxone 1490 erst nach z. B. 30 min Mindestlauf auf 0 nehmen -> ~1 kurzer Start/Tag weniger; (b) HV011 groesser (Kaelteregler, Orchestrator schreibt dort nie). (a) ist der billigere, rein Loxone-seitige Hebel.
 - Offen: warum demandHeat tagsueber unter 30 % faellt (Loop: demandHeat je Pause mitschreiben).

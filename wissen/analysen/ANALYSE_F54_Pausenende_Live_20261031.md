@@ -19,7 +19,7 @@ Quelle: HoxPi `get_history` (Prometheus, 1-min, MEZ) `hc1_status`, `wp_ruecklauf
 - Zwischen Loxone-Freigabe und Verdichterstart liegen dadurch ≥ 24 min + 15 min HKA59, weil der stehende RL-Fühler (33,2) wärmer ist als das FBH-Wasser (wahrscheinlich).
 
 ## Was bringt uns das
-Der Zwilling kann Pausen bei mildem Wetter als „Loxone-Pause bis demandHeat ≥ threshold“ + „RL-Absenkung mit Pumpe“ + „HKA59“ modellieren. Hebel (nur Entscheidung der Betreiber): threshold 30 des Klimacontrollers UG – kleiner = kürzere Pausen, mehr Starts. Doku Baustein: https://www.loxone.com/dede/kb/klimacontroller/
+Der Zwilling kann Pausen bei mildem Wetter als „Loxone-Pause bis demandHeat ≥ threshold“ + „RL-Absenkung mit Pumpe“ + „HKA59“ modellieren. Hebel (nur Entscheidung Betreiber): threshold 30 des Klimacontrollers UG – kleiner = kürzere Pausen, mehr Starts. Doku Baustein: https://www.loxone.com/dede/kb/klimacontroller/
 
 ## Offen
 Verdichterstart-Zeitpunkt und 1490 in den ersten 15 min nach Start (Bitte F54 von 16:05) → Loop 19-Lauf.

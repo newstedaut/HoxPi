@@ -4,7 +4,7 @@
 
 ## 1. Enum-Text (sicher)
 Quelle 1: HoxPi `read_register(1501)`, Name „Status Heizkreisregelung“, Typ U8, nicht schreibbar.
-Quelle 2: `[lokaler Pfad]`, Zeile 1501 (fg 1, fn 0, dp 2051, Funktion „Heizkreis 1“), gleicher Text.
+Quelle 2: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\WEZ_Register_offiziell_UnitId1.csv`, Zeile 1501 (fg 1, fn 0, dp 2051, Funktion „Heizkreis 1“), gleicher Text.
 
 Wörtlich (Auszug): `#0 = Abgeschaltet#1 = Normal Heizbetrieb ... #5 = Zwangsabnahme (bei Zwang > +50%)#6 = Zwangsdrosselung  (bei Zwang < -50%)#7 = Ferienbetrieb ... #9 = Normal K?hlbetrieb ... #22 = K?hlbetrieb Extern/Konstantanforderung#23 = Heizbetrieb Extern/Konstantanforderung#26 = Vorzugsbetrieb SmartGrid`
 
@@ -14,7 +14,7 @@ WW-Gegenstück Reg 1504 „Status Warmwasserregelung“ (HoxPi `read_register(15
 - Volllogger `~/hoxpi_fulllog/2026-*.csv(.gz)` auf dem Pi, **2026-07-30 22:26 bis 2026-10-24 00:55**, **24.467 Punkte** (5-min-Raster).
 - Spalten: 1501 (HK1-Status), 1504 (WW-Status), 1539 (WEZ-Status; 4 = WW-Betrieb, siehe `ANALYSE_Mischer_HK1_HK2_Regelguete_20261023.md`), 19870, 19706 (HK1-Pumpe). Statuswerte sind Rohwerte ohne ×10.
 - WW-Ladung definiert als **1539 = 4 oder 1504 ∈ {1, 2, 4, 8, 12, 13}**.
-- Skripte: `[lokaler Pfad]` (holt die Spalten, Ergebnis `...\Emulation\or_f9_20261024_extrakt.csv`), `[lokaler Pfad]`.
+- Skripte: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f9_20261024_extrakt.py` (holt die Spalten, Ergebnis `...\Emulation\or_f9_20261024_extrakt.csv`), `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f9_20261024_analyse.py`.
 
 ## 3. Ergebnis Status 6 (sicher, aus Daten)
 | Größe | Wert |
@@ -48,10 +48,10 @@ Rechnet man die beiden Nachlaufpunkte zur WW-Ladung, sind es 255/265 = **96,2 %*
 | 6 | Zwangsdrosselung (bei Zwang < -50%) | 265 | 1,1 % |
 | 26 | Vorzugsbetrieb SmartGrid | 111 | 0,5 % (nur August) |
 
-Seit Oktober kommen nur noch 0, 23 und 6 vor (sicher), passend zu Zeile 14 in `[lokaler Pfad]`.
+Seit Oktober kommen nur noch 0, 23 und 6 vor (sicher), passend zu Zeile 14 in `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Mischer_HK1_HK2_Regelguete_20261023.md`.
 
 ## 6. Nebenfund Reg 19870 (wahrscheinlich, Korrektur der Projektdoku)
-Offizieller Name laut CSV: „Status Kühlventil aktiv UKA“ (dp 22024). Im Logger ist 19870 = 1 nur bei 1501 = 22/9/27 (Kühlen, 6.540 Punkte) plus 7 Punkte bei 0, aber **nie** bei 1539 = 4 (0 von 1.736). 19870 zeigt also das Kühl-Umschaltventil, **nicht** Heizen/WW. Die Angabe „Umschaltventil Heizen/WW = Reg 19870“ in den Projektanweisungen sollte der Betreiber prüfen und korrigieren. Als WW-Indikator taugen 1539 = 4 und 1504 = 1.
+Offizieller Name laut CSV: „Status Kühlventil aktiv UKA“ (dp 22024). Im Logger ist 19870 = 1 nur bei 1501 = 22/9/27 (Kühlen, 6.540 Punkte) plus 7 Punkte bei 0, aber **nie** bei 1539 = 4 (0 von 1.736). 19870 zeigt also das Kühl-Umschaltventil, **nicht** Heizen/WW. Die Angabe „Umschaltventil Heizen/WW = Reg 19870“ in den Projektanweisungen sollte Betreiber prüfen und korrigieren. Als WW-Indikator taugen 1539 = 4 und 1504 = 1.
 
 ## Was bringt uns das
 - F9 ist beantwortet: Status 6 ist die offizielle HK-Zwangsdrosselung. In der Heizperiode ist sie praktisch gleichbedeutend mit der WW-Vorrangschaltung (sicher). Für Auswertungen kann „1501 = 6“ als Marker „HK1 wegen WW gesperrt“ dienen. Kühl-Übergänge und der erste Punkt nach WW-Ende müssen dabei ausgeklammert werden.

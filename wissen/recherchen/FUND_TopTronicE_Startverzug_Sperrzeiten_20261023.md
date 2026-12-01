@@ -57,7 +57,7 @@ Ergänzend (gleiche Quelle): dp 1501 HK-Zustand „#23 = Heizbetrieb Extern/Kons
 - Den Startverzug muss man nicht mehr per Webrecherche klären, sondern per Zustandslog. Dafür in der Wartezeit alle 1 min mitschreiben: dp 18743 (Zustand WEZ-Regelung), 18723 (FA-Status), 18724/18744 (WEZ-Soll), 18725 (WEZ-Ist), 18742 (RL) und 1501 (HK-Zustand). Das geht über HoxPi, nur lesen. Die Zustandsfolge zeigt dann direkt, ob es an 28 (Mindest-Auszeit), 27 (WW-Sperre), 2 (Vorlaufzeit) oder an der Temperaturschwelle (33-054) liegt.
 - Nur die Temperaturschwelle lässt sich sinnvoll beeinflussen: 33-054 kleiner bedeutet früherer Start, aber mehr Takte. Die Mindest-Auszeit ist Verdichterschutz und soll nicht verkürzt werden.
 
-## 5. Was der Betreiber am Bedienteil ablesen soll (nur lesen, nichts verstellen)
+## 5. Was Betreiber am Bedienteil ablesen soll (nur lesen, nichts verstellen)
 1. Info › Wärmeerzeuger › UltraSource während einer Wartephase (Anforderung von Loxone aktiv, Verdichter aus): „Status Wärmeerzeugerregelung“ und „FA-Status“ alle 2–3 min fotografieren, mit Uhrzeit. Erwartet wird ein Wert aus 2 / 27 / 28 / 1.
 2. Dabei auch WEZ-Soll Heizen, WEZ-Ist und RL WEZ notieren. Startet sie bei WEZ-Ist ≈ Soll − 33-054?
 3. Info › Heizkreis HK1: Zustand sollte „Heizbetrieb Extern/Konstantanforderung“ (23) sein. Vorlauf-Soll Konstant ablesen.

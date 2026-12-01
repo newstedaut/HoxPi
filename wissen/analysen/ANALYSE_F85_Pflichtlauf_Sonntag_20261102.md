@@ -14,7 +14,7 @@ Claude, Subagent, nur gelesen. An Anlage, Bussen, Loxone und Pi nichts geändert
 
 ## 1. Logik mit Zeilen
 
-**Laufender Stand:** Der Umbau 01.11. 23:36 ist nicht im Miniserver (F67, `[lokaler Pfad]` Z. 155). Letzter Stand davor ist `[lokaler Pfad]` (SHA C02DE5E8, 25.10. 22:44). [wahrscheinlich, Miniserver nicht zurücklesbar] **Das ändert hier nichts:** alle 28 Bausteine der Kette sind in diesem Stand, in `UMBAU_wwabend_20261025_NEU.Loxone` und in `UMBAU_kwl_zirk_wcug_20261101_NEU.Loxone` gleich, nur Koordinaten ignoriert (`f85_e.py`). [sicher] Das Einspielen vor dem 08.11. ändert die Kette also nicht.
+**Laufender Stand:** Der Umbau 01.11. 23:36 ist nicht im Miniserver (F67, `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\02_Status_Offen.md` Z. 155). Letzter Stand davor ist `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261101_2336.Loxone` (SHA C02DE5E8, 25.10. 22:44). [wahrscheinlich, Miniserver nicht zurücklesbar] **Das ändert hier nichts:** alle 28 Bausteine der Kette sind in diesem Stand, in `UMBAU_wwabend_20261025_NEU.Loxone` und in `UMBAU_kwl_zirk_wcug_20261101_NEU.Loxone` gleich, nur Koordinaten ignoriert (`f85_e.py`). [sicher] Das Einspielen vor dem 08.11. ändert die Kette also nicht.
 
 "-" in der Spalte NEU heisst: Zeile nicht einzeln notiert, Baustein laut Vergleich gleich.
 
@@ -132,17 +132,17 @@ F60 rechnet Netto = (Stab über 52: 5,39 - Gutschrift 1,36) + Malus. Malus = Sta
 
 ## Belege
 
-Alles nur gelesen. Skripte `[lokaler Pfad]` bis `f85_g.py`.
+Alles nur gelesen. Skripte `C:\Users\user\Claude\data\vorhernachher_20261024\f85_a.py` bis `f85_g.py`.
 
 **Messung:**
 - `/home/<user>/hoxpi_fulllog/2026-11-01.csv`, `2026-10-25.csv.gz` (Kopien im Ordner oben), Spalten 1497, 1499, 1500, 27483, 1504, 1539, 25611, 27489.
-- `/home/<user>/hoxpi_fulllog/ww_hires.csv`, Kopie `[lokaler Pfad]`: 01.11. 13:00:13 Status 1, Ist 471, Soll 520; 13:37:02 Status 0, Ist 518; 25.10. 14:07:22 Status 1, Ist 449, Soll 500.
+- `/home/<user>/hoxpi_fulllog/ww_hires.csv`, Kopie `C:\Users\user\Claude\data\vorhernachher_20261024\f84_ww.csv`: 01.11. 13:00:13 Status 1, Ist 471, Soll 520; 13:37:02 Status 0, Ist 518; 25.10. 14:07:22 Status 1, Ist 449, Soll 500.
 - Loxone `<UUID>` value 0,7982407 (10:56:28Z), 0,8020949 (11:02:01Z).
 - Loxone `<UUID>` mode 3, value 0; `<UUID>` mode 2, modeList.
 - Loxone Heizstab `<UUID>` Leistung: 11:30Z bis 14:30Z 2,5 kW, 15:00Z 0 (30-min-Punkte). 1-Wire `<UUID>`, nur Stundenwerte: 15:00 MEZ 58,5; 16:00 61,0; 17:00 60,1.
 - PV_Forecast_Today 16,16, Tomorrow 12,36.
 
-**Datei:** `[lokaler Pfad]`, Zeilen Abschnitt 1. Kalender Z. 352/420 Allerheiligen; Ferien-Einträge Z. 440-448 enden 04.04.2026.
+**Datei:** `C:\Users\user\Claude\Projects\Heizung\Loxone-Umbau\UMBAU_stand_20261101_2336.Loxone`, Zeilen Abschnitt 1. Kalender Z. 352/420 Allerheiligen; Ferien-Einträge Z. 440-448 enden 04.04.2026.
 
 **Theorie, nicht gemessen:** Laufzeit- und kWh-Modell, Netto-Rechnung, Wahrscheinlichkeit Fensterverfehlen. Übernommen aus F57/F60: Zeiten 15:54:07 und 15:54:21, Stab-Stunden, C = 0,47, AZ 2,86, Phase (b).
 

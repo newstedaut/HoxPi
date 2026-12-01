@@ -10,8 +10,8 @@
 
 
 ## Paket
-- **Paket-ID:** MD-28 (`[lokaler Pfad]`, Zeile 305) [sicher].
-- **Katalog-Nr.:** Regelwächter SPEC Abschnitt 6c (`[lokaler Pfad]`, Zeilen 166–177) [sicher].
+- **Paket-ID:** MD-28 (`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ARGON_PAKETE.md`, Zeile 305) [sicher].
+- **Katalog-Nr.:** Regelwächter SPEC Abschnitt 6c (`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\regelwerk\regeln.yaml`, Zeilen 166–177) [sicher].
 - **Frage:** Die Regel `A05a` (*„Keine Abtauung ohne Verdampfer-/Rücklauffühler (27492) unter 0 °C in den 15 min davor"*) ist im Regelwächter `nicht_pruefbar` (`11` von `11` Fällen unprüfbar), weil Register `27492` im Volllogger durchgehend den Ungültig-Rohwert `32768` liefert [sicher]. Welche passiv mitgeschriebene Größe (X4-Sniffer: CAREL EVD Slave `99`, Volllogger/Prometheus: Quelle/Luft/Kältekreis) kann `27492` ersetzen, und hält die Regel damit [sicher]?
 - **Zeitbasis:** Alle Zeitangaben in lokaler Ortszeit (`CET`/`CEST`) [sicher].
 
@@ -26,15 +26,15 @@
 3. **X4-Modbus-Mitschnitt und Statistik auf dem HoxPi:**
    - `/home/<user>/x4_sniff/x4_2026-10-26.log.gz`, `/home/<user>/x4_sniff/x4_2026-11-02.log.gz`, `/home/<user>/x4_sniff/x4_2026-11-04.log`, `/home/<user>/x4_sniff/x4_stat.json` sowie `/home/<user>/x4_coilwatch.csv` (enthält nur `423` Zeilen vom `2026-09-10 06:57:01` bis `2026-09-10 10:28:02`) [sicher].
 4. **Projektdokumentation und Regelwächter:**
-   - `[lokaler Pfad]` (Kapitel `4.1` und `5.B`) [sicher].
-   - `[lokaler Pfad]` (Zeilen 166–177) sowie `/home/<user>/regelwaechter/rw_daten.py` und `/home/<user>/regelwaechter/rw_pruefung.py` [sicher].
+   - `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\SPEZ_X4_Modbus.md` (Kapitel `4.1` und `5.B`) [sicher].
+   - `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\regelwerk\regeln.yaml` (Zeilen 166–177) sowie `/home/<user>/regelwaechter/rw_daten.py` und `/home/<user>/regelwaechter/rw_pruefung.py` [sicher].
 
 ---
 
 ## Methode
 1. **Vollständige Erfassung aller Abtauungen (`1539 = 8`):** Über `rw_daten.lade_volllogger` wurden sämtliche `4.264` 5-min-Zeilen vom `2026-10-21 00:00:01` bis `2026-11-04 18:10:02` geladen und alle steigenden Flanken auf `1539 == 8` bestimmt (`11` Ereignisse) [sicher].
 2. **Minimum im 15-min-Vorfenster (`[-15, 0] min`):** Für jede der `11` Abtauungen wurden im 5-min-Volllogger (`4` Stützstellen: `-15 min`, `-10 min`, `-5 min`, `0 min`), im 30-s-Prometheus-Archiv und im X4-Mitschnitt (`Slave 99 Reg 6`, `Reg 131`, `Reg 134`) die Minimalwerte vor Abtaubeginn berechnet [sicher].
-3. **Physikalische Umrechnung Niederdruck $\rightarrow$ Verdampfungstemperatur ($T_{\text{sat,R410A}}$):** Da der Kältekreis mit R410A arbeitet, entspricht der Gefrierpunkt $T_{\text{sat}} = 0,0\,^\circ\text{C}$ einem Absolutdruck von `7,99 bar` bzw. auf Seehöhe `rund 1000 m` (Alpenort (~rund 1000 m), $p_{\text{atm}} \approx 0,90\text{--}1,01\,\text{bar}$) einem Relativdruck von **`7,00 bar`** (`6,98..7,09 bar`) [sicher]. Ein Niederdruck `31915 <= 7,00 bar` beweist damit unmittelbar eine Verdampfungstemperatur unter `0,0 °C` [sicher].
+3. **Physikalische Umrechnung Niederdruck $\rightarrow$ Verdampfungstemperatur ($T_{\text{sat,R410A}}$):** Da der Kältekreis mit R410A arbeitet, entspricht der Gefrierpunkt $T_{\text{sat}} = 0,0\,^\circ\text{C}$ einem Absolutdruck von `7,99 bar` bzw. auf Seehöhe `rund 1000 m` (Alpenort, $p_{\text{atm}} \approx 0,90\text{--}1,01\,\text{bar}$) einem Relativdruck von **`7,00 bar`** (`6,98..7,09 bar`) [sicher]. Ein Niederdruck `31915 <= 7,00 bar` beweist damit unmittelbar eine Verdampfungstemperatur unter `0,0 °C` [sicher].
 4. **Gegenprobe an Laufphasen ohne Abtauung:** Im selben Zeitraum (`21.10.–04.11.2026`) wurden alle `153` zusammenhängenden Verdichter-Laufphasen (`1539` in `{1, 4}`, `25611 >= 0,50 kW`, Mindestdauer `15 min`), in denen **keine** Abtauung (`1539 = 8`) auftrat, identifiziert [sicher]. Als direkte `11`-zu-`11`-Gegenprobe wurden erstens `11` zeitlich gleichverteilte Nicht-Abtau-Läufe (Index `0, 15, 30, ..., 150`), zweitens die `11` kältesten Nicht-Abtau-Läufe (nach `27491`) und drittens alle `153` Nicht-Abtau-Läufe auf Unterschreitung derselben Schwellen geprüft [sicher].
 5. **Direkter Nachweis im Regelwächter (`rw_pruefung.pruefe`):** Die vorgeschlagenen Ersatz-Regelkarten wurden auf dem HoxPi direkt gegen den Original-Prüfkern `/home/<user>/regelwaechter/rw_pruefung.py` (`P.pruefe`) über den gesamten 15-Tage-Bestand getestet [sicher].
 
@@ -126,17 +126,17 @@ Original-Zeilen aus `/home/<user>/hoxpi_fulllog/2026-11-03.csv.gz` (`27491 = 15`
 ---
 
 ## Offen
-1. **Korrektur von `/home/<user>/hoval-bridge/registers.json` für `31905` und `31915` (Entscheidung Claude/der Betreiber):**
+1. **Korrektur von `/home/<user>/hoval-bridge/registers.json` für `31905` und `31915` (Entscheidung Claude/Betreiber):**
    - Register `31905` (`Sauggastemperatur`) steht in `registers.json` aktuell auf `"type": "S32"` statt `"S16"`, wodurch negative Temperaturen in `rw_daten.py` als `6537,3..6546,0 °C` statt `-16,3..-7,6 °C` erscheinen [sicher].
    - Register `31915` (`Niederdruck Verdampfer bar`) trägt in `registers.json` noch die Altbezeichnung `"CP rotation speed"` (`"unit": "rpm"`), obwohl `"decimal": 2` bereits den exakten Druck in `bar` liefert [sicher].
-2. **Entscheidung über die Übernahme der vorgeschlagenen Karte `A05a` in `[lokaler Pfad]`:**
+2. **Entscheidung über die Übernahme der vorgeschlagenen Karte `A05a` in `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\regelwerk\regeln.yaml`:**
    - Claude rechnet gemäß Abnahmekriterium eine Abtauung nach und entscheidet, ob die kombinierte Karte (`27491 <= 4,0 °C` + `31915 <= 7,0 bar`) oder die reine Lufteintrittskarte (`27491 <= 4,0 °C`) in `regeln.yaml` übernommen wird [sicher].
 
 ---
 
 ## Vorschlag
 
-### Vorgeschlagene Regelkarte `A05a` für `[lokaler Pfad]`
+### Vorgeschlagene Regelkarte `A05a` für `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\regelwerk\regeln.yaml`
 Die folgende Karte ersetzt den toten Fühler `27492` durch die Kombination aus Lufteintritts-/Verdampfer-Luftfühler `27491` (`<= 4,0 °C` für alle Abtauungen) und Kältekreis-Niederdruck `31915` (`<= 7,00 bar` entsprechend $T_{\text{sat,R410A}} \le 0,0\,^\circ\text{C}$ für alle Abtauungen mit mindestens einem vorangehenden Lauf-Abtastpunkt im 5-min-Raster `mx('1539', -15, -1) > 0`). Sie wurde mit `rw_pruefung.pruefe` direkt gegen den 15-Tage-Volllogger (`21.10.–04.11.2026`) geprüft und liefert sofort **`status: bestaetigt` (`n_ok: 11`, `n_verletzt: 0`, `n_unpruefbar: 0`, `quote: 0.0`, `null_quote: 0.7273`)** [sicher]:
 
 ```yaml

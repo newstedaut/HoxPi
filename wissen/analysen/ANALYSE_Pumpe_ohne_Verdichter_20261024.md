@@ -2,7 +2,7 @@
 
 Frage (Katalog F18): 23.10. 20:51–22:51 lief Volumenstrom (31708) ohne Wärmezählung, VL ≈ RL ≈ 36 °C. Wer/was, wie oft, was kostet es?
 Quelle: Volllogger `/home/<user>/hoxpi_fulllog/<tag>.csv` (5 min, Rohwerte ×10, 31708 in 0,1 L/min), nur gelesen.
-Skripte: `[lokaler Pfad]` (Fenster/Episoden), `or_f18_20261024_0215_summe.py` (Tagessummen).
+Skripte: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f18_20261024_0200.py` (Fenster/Episoden), `or_f18_20261024_0215_summe.py` (Tagessummen).
 
 ## Ergebnis
 **Auslöser = Loxone-Heizanforderung an HK1, bei der die WP (noch) nicht startet (sicher).** Kein Frostschutz, kein Kühl-/Taupunktbetrieb, keine WW-Ladung.

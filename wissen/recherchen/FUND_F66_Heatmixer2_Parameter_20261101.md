@@ -3,7 +3,7 @@
 Erstellt: Orchestrator-Lauf 01.11.2026 21:54 (Recherche-Subagent, Gegenprobe Claude). Nur gelesen, nichts an Loxone/Anlage geändert.
 
 ## Frage
-Heatmixer2 „Vorlautemperatur HC1“ (Projektdatei `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone`, Z. 13350): Transconductance 0.3, Translate leer, Max 40, Gain 1, Treshold 35, PrevInc 2, BufferInc 5, UseHVAc 1, Def 0.9 am Eingang „Outer“. Welche Doku-Parameter stehen dahinter, und warum liefert AQf nur ~16–17 °C bei 4–6 °C außen?
+Heatmixer2 „Vorlautemperatur HC1“ (Projektdatei `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone`, Z. 13350): Transconductance 0.3, Translate leer, Max 40, Gain 1, Treshold 35, PrevInc 2, BufferInc 5, UseHVAc 1, Def 0.9 am Eingang „Outer“. Welche Doku-Parameter stehen dahinter, und warum liefert AQf nur ~16–17 °C bei 4–6 °C außen?
 
 ## Quellen
 - https://www.loxone.com/enen/?p=1272 – abgerufen (offizielle Doku „Flow Temperature Calculator“ = Vorlauftemperaturregler)
@@ -38,6 +38,6 @@ Heatmixer2 „Vorlautemperatur HC1“ (Projektdatei `[lokaler Pfad] Config\Proje
 
 ## Was bringt uns das
 - Die niedrigen 1490-Werte kommen nicht aus einer „falschen Steilheit“ allein: ohne Wärmebedarf liefert der Baustein den Taupunktschutz (Min) – der wirkt im Heizbetrieb als Untergrenze, unschädlich.
-- Wenn geheizt wird, rechnet die Kurve mit S 0,3 (nicht 0,9 wie in NDOC/Projektanweisung). Ob 0,3 gewollt ist, entscheidet der Betreiber; 0,9 ergäbe bei 6 °C außen ~37–39 °C – für FBH vermutlich zu hoch.
+- Wenn geheizt wird, rechnet die Kurve mit S 0,3 (nicht 0,9 wie in NDOC/Projektanweisung). Ob 0,3 gewollt ist, entscheidet Betreiber; 0,9 ergäbe bei 6 °C außen ~37–39 °C – für FBH vermutlich zu hoch.
 - MD-17 muss 1490 nur in Laufphasen (Freigabe, Qp) gegen die Kurve fitten; Werte nahe Taupunkt+2 K als „Min“ getrennt zählen.
 - Doku: https://www.loxone.com/dede/kb/vorlauftemperaturregler/ (englisch abrufbar https://www.loxone.com/enen/?p=1272)

@@ -43,7 +43,7 @@ Zitate in "..." = selbst per WebFetch gesehen (wörtlich laut Fetch-Auszug). "si
 ## 2b. WAHRSCHEINLICH (nicht direkt aus Feldtest belegt)
 - Einzelraumregelung: In keiner gefundenen Feldstudie quantifiziert. Plausibler Mechanismus: schließen viele Stellantriebe, sinkt der Volumenstrom/die Abnahme → Mindestleistung der WP > Bedarf → mehr Starts (Fraunhofer: Überdimensionierung + hohe Schalthäufigkeit). Selbstregeleffekt FBH (sinngemäß, SBZ: Sonne 20→21 °C senkt ΔT Boden-Raum von 3 K auf 1 K). https://www.sbz-monteur.de/sites/default/files/sbzm_pdf/file_377808.pdf
 - Faustwert 2–3 %/K VL-Absenkung ist über mehrere Quellen konsistent (1,5–4 %/K BINE, 2–3 %/K OST, ~1,8 %/K FAWA).
-- Höhenlage 1000 m: tiefere Außentemp. → Feldtest-Mittelwerte (Flachland DE/CH) sind eher optimistisch für Alpenort (~rund 1000 m) (Vermutung, nicht belegt).
+- Höhenlage 1000 m: tiefere Außentemp. → Feldtest-Mittelwerte (Flachland DE/CH) sind eher optimistisch für Alpenort (Vermutung, nicht belegt).
 
 ## 3. NICHT GEFUNDEN
 - Studie mit Zahl "Einzelraumregelung (geschlossene Stellantriebe) → x % JAZ / y Starts".

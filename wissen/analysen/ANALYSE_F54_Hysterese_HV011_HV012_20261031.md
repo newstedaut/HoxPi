@@ -17,5 +17,5 @@
 
 ## Was bringt uns das
 - Zwilling (`wez_zwilling.py`): Taktregel = AUS bei RL >= 1520 + 3,0; EIN, wenn RL 15 min lang <= 1520 - 1,0 (und Loxone-Anforderung 1490 > 0). Statt fester "+6 K VL".
-- Hebel (nur zur Entscheidung durch der Betreiber, nichts geaendert): HV011 groesser = laengere Laeufe/weniger Starts, aber hoeherer Vorlauf (COP); HV012 wurde am 09.09. schon von 3,0 auf 1,0 K gesenkt. Rueckweg und Schreibweg betreffen den Kaelteregler - **Orchestrator schreibt dort nie**.
+- Hebel (nur zur Entscheidung durch Betreiber, nichts geaendert): HV011 groesser = laengere Laeufe/weniger Starts, aber hoeherer Vorlauf (COP); HV012 wurde am 09.09. schon von 3,0 auf 1,0 K gesenkt. Rueckweg und Schreibweg betreffen den Kaelteregler - **Orchestrator schreibt dort nie**.
 - Offener Rest F54: Nacht-Zeitreihe demandHeat (Loop).

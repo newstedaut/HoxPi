@@ -15,11 +15,11 @@ Nur lesend ausgewertet. Keine Schreibzugriffe, keine Bus-Probes.
 - Reg 6 (Slave 99): Rohwert gelesen, Bedeutung (Ueberhitzung?) und Skalierung [Vermutung], nicht belegt. Beispiel: 4-6 im ruhigen Heizlauf, 16 in der Abtauung, im Stillstand ~41. Die Spalte in den Tabellen mischt Anlauf-/Stoppminuten und ist nur Rohwert.
 
 ## Vorgehen
-- X4-Frames: Pi `/home/<user>/x4_sniff/x4_<datum>.log(.gz)` fuer 31.10., 01.11., 02.11. (bis 08:00), gefiltert auf Slave 99, je Minute Soll/Ist/Reg6 aggregiert (`[lokaler Pfad]`, Lauf ueber `f15_run.sh`, nice, nur lesend).
+- X4-Frames: Pi `/home/<user>/x4_sniff/x4_<datum>.log(.gz)` fuer 31.10., 01.11., 02.11. (bis 08:00), gefiltert auf Slave 99, je Minute Soll/Ist/Reg6 aggregiert (`C:\Users\user\Claude\data\vorhernachher_20261024\f15_min.py`, Lauf ueber `f15_run.sh`, nice, nur lesend).
 - Ergaenzt aus `~/hoxpi_fulllog/ww_hires.csv` (AT = Aussen/10, Modulation, WW_Status, Status_HK1, WW_Soll_eff) -> `f15_auswertung.py`.
 - Klassifizierung je Minute: aktiv = Soll oder Ist > 0; WW = WW_Status = 1 oder Status_HK1 = 6; Abtauung = Soll >= 450 oder WW_Soll_eff = 100, jeweils +-1 Minute. Heizlauf = zusammenhaengende aktive Nicht-WW-Minuten (Luecke <= 2 Min.), mind. 8 Minuten.
 - Die Laeufe enthalten die Anlauf- und Auslaufminute mit Soll 0 (daher "min 0"). Abweichung = |Mittel Soll - Mittel Ist| je Minute.
-- Alle Dateien: `[lokaler Pfad]` (CSV Minutenwerte, Skripte, `f15_ergebnis.md`).
+- Alle Dateien: `C:\Users\user\Claude\data\vorhernachher_20261024\f15_*` (CSV Minutenwerte, Skripte, `f15_ergebnis.md`).
 - Nicht ausgewertet: 0x44-Abo-Effekte, EVD-Interna, Kaelteregler-Sollwertlogik.
 
 ## Ergebnistabellen

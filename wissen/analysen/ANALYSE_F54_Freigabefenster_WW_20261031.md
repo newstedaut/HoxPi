@@ -18,5 +18,5 @@ Quelle: Prometheus am HoxPi (hoval_p_el_kw, hc1_status, uka, wp_vorlauf_c, wp_ru
 
 ## Was bringt uns das
 - Bei mildem Wetter liegt demandHeat knapp um den threshold 30; ein Freigabefenster von ~70 min kann komplett an die WW-Abendladung gehen. Zwilling: WW-Vorrang verbraucht Heizfreigaben, Heizpause = Loxone-Fenster minus WW-Zeit.
-- Komfort unkritisch (Raum 22,4). Kein Handlungsbedarf; Hebel bleibt threshold im Klimacontroller UG (Entscheidung der Betreiber, https://www.loxone.com/dede/kb/klimacontroller/).
+- Komfort unkritisch (Raum 22,4). Kein Handlungsbedarf; Hebel bleibt threshold im Klimacontroller UG (Entscheidung Betreiber, https://www.loxone.com/dede/kb/klimacontroller/).
 - 57er-Kick um 17:06 ohne PV (Dunkelheit) - Herkunft (WW-Abend-Logik UMBAU_wwabend 25.10. oder SG) offen; geht an Loop (dp 5051 lesen).

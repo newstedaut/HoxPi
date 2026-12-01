@@ -50,7 +50,7 @@ Nächste b-Fälle an der Grenze: 15.10. 05:36:11 (18,3 min), 24.10. 14:24:31 (18
 | 7 Pausen nach Abtauung seit 01.10. (13.10. 07:15 und 08:42, 26.10. 05:09, 27.10. 06:47, 02.11. 02:26, 04:51, 06:30) | Heizen nach Abtauung | 4,8-6,5 min | Passt ungefähr zu 300 s (V99/CL006) [wahrscheinlich]. Die in der Firmware genannten 30 s nicht beobachtet [sicher] |
 | 18.10. 11:11:32 -> 11:13:52 | **Mitten in einer WW-Ladung**: Fehler 222/Regler-Reset, dann Neustart | 2,0-2,3 min | Reset hebt die Sperre auf; 1 Fall [Zeit sicher, Mechanismus wahrscheinlich] |
 
-**Keine echte Pause, aus der Wertung genommen:** 7 Lücken direkt vor dem Status-8-Lauf einer Abtauung (0-3 min) und 29.10. 10:41:52 -> 10:46:52: Standbild, der Betreiber hatte die WP ab 08:55 abgeschaltet (`ANALYSE_F73_Lauf_ohne_Soll_20261102.md`). [sicher]
+**Keine echte Pause, aus der Wertung genommen:** 7 Lücken direkt vor dem Status-8-Lauf einer Abtauung (0-3 min) und 29.10. 10:41:52 -> 10:46:52: Standbild, Betreiber hatte die WP ab 08:55 abgeschaltet (`ANALYSE_F73_Lauf_ohne_Soll_20261102.md`). [sicher]
 
 **Unklar:** die 3 c-Fälle oben und der unbeobachtete Bereich unter „Offen“.
 
@@ -94,4 +94,4 @@ Für Loxone: Eine PV-Anhebung auf 57 kurz nach einem Heizstopp kann die Ladung n
 
 ## Vorgehen und Dateien
 
-Ladung = zusammenhängende Zeilen `WW_Status` = 1 (Lücke ≤ 150 s, wie F79). Verdichter an = P_el ≥ 20 (Einheit 10 W). Skripte, Rohdaten und Ausgaben (`f83_f.out`, `f83_g.out`, `f83_h.out`, `f83_i.out`) in `[lokaler Pfad]`: `f83_a.py` bis `f83_i.py`, `f83_ww_hires.csv`, `f83_full\`. Vorlauf: `[lokaler Pfad]`, `ANALYSE_Taktschutz_V99_V101_20261022.md`, `WP_Verhaltenskarte.md` (V99, V107, Z. 917).
+Ladung = zusammenhängende Zeilen `WW_Status` = 1 (Lücke ≤ 150 s, wie F79). Verdichter an = P_el ≥ 20 (Einheit 10 W). Skripte, Rohdaten und Ausgaben (`f83_f.out`, `f83_g.out`, `f83_h.out`, `f83_i.out`) in `C:\Users\user\Claude\data\vorhernachher_20261024\`: `f83_a.py` bis `f83_i.py`, `f83_ww_hires.csv`, `f83_full\`. Vorlauf: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_F79_Abtauung_WW_Abbruch_20261102.md`, `ANALYSE_Taktschutz_V99_V101_20261022.md`, `WP_Verhaltenskarte.md` (V99, V107, Z. 917).

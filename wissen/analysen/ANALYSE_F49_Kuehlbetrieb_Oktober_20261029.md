@@ -3,7 +3,7 @@
 Frage (02_Status_Offen Z. 138, OR 22.10. 20:54): Der WZ-Raumregler UG stand am 20.10. 14:14 und 22.10. 13:56 im Kühlmodus (Komfort Kühlen 22,5 °C). Hat die WP im Oktober wirklich gekühlt?
 
 Methode (nur lesen): Volllogger `~/hoxpi_fulllog/2026-07-30.csv.gz` … `2026-10-27.csv.gz` (90 Dateien, 5-min), Spalten 27487 (Wärmemenge Kühlen_low, Roh = kWh), 18736 (Aktuelle Leistung Kühlen_low), 1539 (WP-Status). Live 29.10. ~17:00: `read_register 27487`.
-Skript `[lokaler Pfad]`, Ausgabe `…\Emulation\or_f49kuehl_20261029_1700.out`.
+Skript `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f49kuehl_20261029_1700.py`, Ausgabe `…\Emulation\or_f49kuehl_20261029_1700.out`.
 
 ## Ergebnis
 | Zeitraum | 27487 (kWh Kühlen) | 1539 = 2 (5-min-Zeilen) |

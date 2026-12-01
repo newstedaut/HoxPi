@@ -21,7 +21,7 @@
 | Control | UUID | Wert | Aussage |
 |---|---|---|---|
 | Klimacontroller HC2 | <UUID> | `controls = []`, demandHeat 0, stage 0 | Keine Raumregler zugeordnet (sicher) |
-| Klimacontroller UG | <UUID> | 8 Regler: Wohnzimmer, Badezimmer, WC UG, Büro, Zimmer OG 1, Nebengebäude, Technikraum, Zimmer OG 2 | Alle Raumregler sitzen am UG-Kreis (sicher) |
+| Klimacontroller UG | <UUID> | 8 Regler: Wohnzimmer, Badezimmer, WC UG, Büro, Zimmer, Nebengebäude, Technikraum, Zimmer | Alle Raumregler sitzen am UG-Kreis (sicher) |
 | HK2 Pumpe | <UUID> | „Aus“ | deckt sich mit 19707 = 0 |
 | HK2 Vorlauf ist | <UUID> | 18,9 °C | Raumniveau, kein Durchfluss |
 | Thermometer_HK1_UG_Vorlauf (1-Wire) | <UUID> | 33,25 °C, error 0 | Der Schwesterfühler lebt |
@@ -29,7 +29,7 @@
 - Räume (`list_rooms`): Es gibt keinen OG- oder EG-Raum mit Raumregler. Die einzigen Stockwerkskennungen sind „WC UG“ und „Terrasse UG“.
 
 ### C. Loxone-Projektdatei (nur gelesen)
-Datei: `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone`, Stand 23.10.2026 17:15, 17 031 Zeilen.
+Datei: `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone`, Stand 23.10.2026 17:15, 17 031 Zeilen.
 - Z. 6340/6341: `Lox1wireDevice` „Thermometer_HK2_OG_Vorlauf“, ROMID 28CE2F540D0000C3, Sensor AWI4. **Ohne** `Visu="true"`, ohne `StatsType`, deshalb weder Kachel noch Statistik.
 - `MaxVal="10"` haben **alle** 1-Wire-Fühler, auch HK1 (Z. 6325), und HK1 liefert 33,25 °C. Die Vermutung aus `ANALYSE_Loxone_Fuehler_Inventar_Heizung_20261023.md`, MaxVal würde den Wert begrenzen, ist damit **widerlegt**. MaxVal ist hier nur die Anzeigeskala.
 - Z. 10427: InputRef des Fühlers, Ausgang AQ → nur Z. 10801. Das ist die Formel „Heizen/Kühlen“ (Z. 10799, `IF(I1>26;1;IF(I1<21;2;0))`). Ihr Ausgang AQ (<UUID>) kommt in der Datei **nur einmal vor** (Z. 10806), ist also nicht weiterverdrahtet. Sicher: Der Fühler steuert nichts.
@@ -43,7 +43,7 @@ Datei: `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone`, Stand 23
 - `[eigene Notizen]` Z. 17: „Vorlaufist HC2 (OG)“. Das ist nur die Benennung und belegt keinen Betrieb.
 
 ### E. Auf Foto sichtbar
-- Nichts. `[lokaler Pfad]` enthält nur Google-Photos-URLs ohne Beschreibung, und kein Foto ist als Verteiler/HK2/OG benannt. Deshalb habe ich kein Bild geöffnet. Ob am Verteiler im Technikraum ein zweiter Abgang (HK2) **physisch** vorhanden und vorbereitet ist, ist **nicht** per Foto belegt.
+- Nichts. `C:\Users\user\Claude\Projects\Heizung\Fotos_Album\_index.txt` enthält nur Google-Photos-URLs ohne Beschreibung, und kein Foto ist als Verteiler/HK2/OG benannt. Deshalb habe ich kein Bild geöffnet. Ob am Verteiler im Technikraum ein zweiter Abgang (HK2) **physisch** vorhanden und vorbereitet ist, ist **nicht** per Foto belegt.
 
 ## Was bringt uns das
 - Die Heizkurven- und Effizienzbewertung bezieht sich **nur auf das UG (HK1)**. Wärme ins EG und OG kommt nur indirekt über die ungedämmten Zwischendecken, ins EG zusätzlich über Split-Klima und den elektrischen Bad-Kreis. Das erklärt einen Teil der „Grundlast“ außerhalb der WP.
@@ -52,11 +52,11 @@ Datei: `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone`, Stand 23
 - Den Fühler `Thermometer_HK2_OG_Vorlauf` brauchen wir erst, wenn der Dachboden-/EG-Umbau mit FBH kommt. Bis dahin kann er (nur mit Freigabe) umgewidmet werden, z. B. als HK1-Rücklauf.
 - **Zur Korrektur der Projektanweisung** (macht die Hauptsitzung, nicht dieser Agent): Statt „FBH 2 Stockwerke à ca. 100 m²“ besser „WP-FBH nur UG (~100 m²); EG Küche Split-Klima, EG-Bad elektrisch; OG = Dachboden, Infrarot Zimmer OG; HK2 = Reserve, nie in Betrieb“.
 
-## Frage an der Betreiber
+## Frage an Betreiber
 Keine nötig. Das Fertig-Kriterium ist aus Daten und deiner eigenen Vault-Angabe erfüllt.
 Ein Restpunkt, nur zur Info und ohne Eile: Ob am Verteiler/Mischer im Technikraum ein HK2-Abgang physisch verrohrt ist (z. B. als Vorbereitung für den Umbau), zeigt kein Foto. Für die Regelung spielt das keine Rolle.
 Durchsucht: BAUTEILE_BEKANNT.md, 02_Status_Offen.md, ANALYSE_Loxone_Fuehler_Inventar_Heizung_20261023.md, ANALYSE_Mischer_HK1_HK2_Regelguete_20261023.md, Fotos_Album\_index.txt, Vault (*.md ohne HoxPi_Docs), Loxone live (Räume, Raumregler, Klimacontroller, HK2-Controls, Zähler), Projektdatei UMBAU.Loxone, HoxPi 1514/19707, Volllogger 2026-10-23.csv.
 
 ## Stichprobe für den Prüfer
-1. **Volllogger:** Auf dem Pi `~/hoxpi_fulllog/2026-10-23.csv`, Zeile mit `zeit = 2026-10-23 18:55:01`. Spalte `1514` = **189** (×10 → 18,9 °C), Spalte `1502` = **0**, Spalte `1479` = **0**. Nachlesen mit: `python [lokaler Pfad] 'grep 18:55:01 ~/hoxpi_fulllog/2026-10-23.csv | head -c 200'` (Spalte n = Register − 1475).
-2. **Projektdatei:** `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone`. Z. 6341 trägt `Title="Thermometer_HK2_OG_Vorlauf"` ohne `Visu="true"`. Die UUID `<UUID>` (Ausgang der Formel „Heizen/Kühlen“) kommt in der ganzen Datei **genau einmal** vor (Z. 10806), ist also unverdrahtet. Prüfen mit `Select-String -SimpleMatch '<UUID>'`.
+1. **Volllogger:** Auf dem Pi `~/hoxpi_fulllog/2026-10-23.csv`, Zeile mit `zeit = 2026-10-23 18:55:01`. Spalte `1514` = **189** (×10 → 18,9 °C), Spalte `1502` = **0**, Spalte `1479` = **0**. Nachlesen mit: `python C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\hoxpi_ssh.py 'grep 18:55:01 ~/hoxpi_fulllog/2026-10-23.csv | head -c 200'` (Spalte n = Register − 1475).
+2. **Projektdatei:** `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone`. Z. 6341 trägt `Title="Thermometer_HK2_OG_Vorlauf"` ohne `Visu="true"`. Die UUID `<UUID>` (Ausgang der Formel „Heizen/Kühlen“) kommt in der ganzen Datei **genau einmal** vor (Z. 10806), ist also unverdrahtet. Prüfen mit `Select-String -SimpleMatch '<UUID>'`.

@@ -13,15 +13,15 @@ Wie oft läuft der Verdichter im Heizbetrieb (keine WW-Ladung, keine Abtauung, k
 ## Datenquelle
 | Quelle | Pfad | Inhalt | Raster |
 |---|---|---|---|
-| Volllogger | Pi `/home/<user>/hoxpi_fulllog/JJJJ-MM-TT.csv`, Kopien `[lokaler Pfad]` … `2026-11-01.csv`, `f73_2026-11-02.csv` (frisch gezogen) | alle Register, 2664 Zeilen, 24.10. 00:00:02 – 02.11. 04:55:01; 25.10. mit 300 Zeilen (25 h) | 5 min |
+| Volllogger | Pi `/home/<user>/hoxpi_fulllog/JJJJ-MM-TT.csv`, Kopien `C:\Users\user\Claude\data\vorhernachher_20261024\2026-10-24.csv` … `2026-11-01.csv`, `f73_2026-11-02.csv` (frisch gezogen) | alle Register, 2664 Zeilen, 24.10. 00:00:02 – 02.11. 04:55:01; 25.10. mit 300 Zeilen (25 h) | 5 min |
 | Minutenlogger | Pi `/home/<user>/hoxpi_fulllog/kuehltest.csv`, Auszug `...\f73_kuehltest.csv` | Status_HK1 (= 1501), Soll_1490, Aussen, Vorlauf, Ruecklauf, P_el, Modulation; 13317 Zeilen, keine Lücke > 90 s | 60 s |
 | WW-Logger | Pi `/home/<user>/hoxpi_fulllog/ww_hires.csv`, Auszug `...\f73_ww_hires.csv` | WW_Status, SLP, WP_VL, WP_RL, P_el, Modulation | 60 s, bei WW dichter |
 | Bridge-Journal | Pi `journalctl -u hoval-bridge`, Auszug `...\f73_set1490.txt` | jeder Schreibzugriff `SET reg 1490`, **erst ab 01.11. 10:44** vorhanden | Sekunde |
 | Verdichter-Catcher | Pi `/home/<user>/verdichter_catch/runs.log`, `runs/run_20261101_201149.csv`, `run_20261029_212206.csv`, `run_20261029_104633.csv` | Start und Verlauf je Lauf | ca. 46 s |
-| Loxone-Projekt | `[lokaler Pfad] Config\Projects\Fam der Betreiber UMBAU.Loxone`, Zeilen 13581–13650 | Ofen-Nachlauf-Logik, Formel 1490 | – |
-| Abschaltung 29.10. | `[lokaler Pfad]`, Zeile 801 (F47) | WP von der Betreiber abgeschaltet, Standbild 08:55–10:41 | – |
+| Loxone-Projekt | `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone`, Zeilen 13581–13650 | Ofen-Nachlauf-Logik, Formel 1490 | – |
+| Abschaltung 29.10. | `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ORCHESTRIERUNG_LOG.md`, Zeile 801 (F47) | WP von Betreiber abgeschaltet, Standbild 08:55–10:41 | – |
 
-Skripte: `[lokaler Pfad]`, `f73_e.py`, `f73_f.py`, `f73_g.py`, `f73_h.py`, `f73_i.py`, `f73_j.py`.
+Skripte: `C:\Users\user\Claude\data\vorhernachher_20261024\f73_lib.py`, `f73_e.py`, `f73_f.py`, `f73_g.py`, `f73_h.py`, `f73_i.py`, `f73_j.py`.
 
 ## Methode
 - **Phase:** 60-s-Zeile mit P_el > 0, Soll_1490 = 0, kein WW_Status/SLP im Fenster ± 30 s. Gegenprobe ± 90 s ergibt dieselben Minuten. Zusammenhängende Minuten = eine Phase. E_el = Σ P_el/100 · 1/60.
@@ -53,7 +53,7 @@ Werte aus den 5-min-Zeilen, Rohwert/10. "a→b" = Zeile davor → Zeile danach, 
 | P2 | 26.10. 15:43:02 | ≤ 1 min | 9,8 | 32,0→0 | 36,5→34,0 | 32,5→34,0 | 1→0 | 23 | 0,029 | 15 min | wie P1 | Ablauf [sicher]; Kurzlauf-Schutz [Vermutung], 1490 = 29,2 folgt 1513 = 30,8 nicht |
 | P3 | 28.10. 10:42:01 | ≤ 1 min | 9,9 | 32,0→0 | 38,5→36,0 | 34,5→35,5 | 1→0 | 0 | 0,031 | 15 min | wie P1 | [wahrscheinlich], 1490 = 29,4 ≈ 1513 = 29,4 |
 | P4 | 28.10. 15:03:02 | ≤ 1 min | 10,7 | 31,5→0 | 38,0→36,0 | 34,0→35,5 | 1→0 | 23 | 0,030 | 15 min | wie P1 | [wahrscheinlich], 1490 folgt 1513 ab 14:50 |
-| P5 | 29.10. 10:47:02 | 5 min | 8,5 | 34,5→0 | 40,0 | 37,0 | 1 (10:45: 51) | 0 | 0,172 | Startminute | Wiederanlauf nach Abschaltung durch der Betreiber: Hoval hält noch das alte 31,8, Loxone überschreibt mit 0 | Abschaltung [sicher]; Ablauf [wahrscheinlich] |
+| P5 | 29.10. 10:47:02 | 5 min | 8,5 | 34,5→0 | 40,0 | 37,0 | 1 (10:45: 51) | 0 | 0,172 | Startminute | Wiederanlauf nach Abschaltung durch Betreiber: Hoval hält noch das alte 31,8, Loxone überschreibt mit 0 | Abschaltung [sicher]; Ablauf [wahrscheinlich] |
 | P6 | 29.10. 21:23:01 | 4 min | 5,0 | 35,0→0 | 34,5 | 31,5 | 1 | 0 | 0,131 | Startminute | Start und Loxone-Rücknahme in derselben Minute, Kurzlauf-Schutz greift nicht | Ablauf [sicher]; Reihenfolge [Vermutung] |
 | | **Summe** | **18 min** | | | | | | | **0,590** | | | |
 
@@ -99,7 +99,7 @@ Einordnung:
 - **Nachlauf bis RL-Schwelle:** Bei keiner Phase. P1–P4 stoppen binnen 60 s nach 1490 → 0, P5–P7 nach rund 5 min unabhängig vom RL [wahrscheinlich].
 
 ### E. P5 und P6
-- **P5 (29.10. 10:47):** der Betreiber hatte die WP ab 08:55 abgeschaltet (F47, ORCHESTRIERUNG_LOG.md Zeile 801) [sicher]. Bei der Rückkehr 10:43 steht im Register wieder 318, obwohl Loxone zuletzt 0 wollte; 1539 = 51 ist laut F47 der normale Anlauf. Der Verdichter startet 10:46:33 mit VL_Soll 34,5, Soll_1490 = 0 ab 10:47:02 [sicher]. Bedienereingriff, einmalig. Nebenbefund: 1506 fällt von 47397 auf 47391 [sicher]; Standbild plus Neustart, Ursache nicht weiter geprüft.
+- **P5 (29.10. 10:47):** Betreiber hatte die WP ab 08:55 abgeschaltet (F47, ORCHESTRIERUNG_LOG.md Zeile 801) [sicher]. Bei der Rückkehr 10:43 steht im Register wieder 318, obwohl Loxone zuletzt 0 wollte; 1539 = 51 ist laut F47 der normale Anlauf. Der Verdichter startet 10:46:33 mit VL_Soll 34,5, Soll_1490 = 0 ab 10:47:02 [sicher]. Bedienereingriff, einmalig. Nebenbefund: 1506 fällt von 47397 auf 47391 [sicher]; Standbild plus Neustart, Ursache nicht weiter geprüft.
 - **P6 (29.10. 21:23):** 1490 > 0 lief seit 14:11 (432 min). Letzter Wert 322 um 21:22:01, Catcher erkennt Modulation 10 um 21:22:06, Soll_1490 = 0 um 21:23:01 [sicher]. Danach bleibt 1490 bis etwa 00:15 auf 0 (Nachtpause, ORCHESTRIERUNG_LOG). Ablauf: Der Kurzlauf-Schutz braucht Verdichterstart und OutHeat1 = 1 gleichzeitig. Ist OutHeat1 schon weg, bevor 25611 in Loxone über 0,5 kW steht, greift er nicht [Vermutung; 25611 ist bis 60 s alt, Loxone-Historie reicht nicht zurück]. Warum die Hoval erst um 21:22 startet, obwohl die RL-Bedingung schon länger erfüllt war: 1520 sprang um 21:07 auf 35,0, also genau 15 min vorher. Passt zum 15-min-Bild aus dem Arbeitsstand [Vermutung].
 
 ### F. Stichprobe Rohzeilen

@@ -1,6 +1,6 @@
 # F17-Ausnahmen #4 und #25: Warum die Freigabe 11,4 min später bzw. 9,2 min früher kam (24.10.2026)
 Analyse-Agent 24.10.2026 ~11:00–12:30 · strikt nur lesend (kein Schreiben an Anlage, CAN, X26, X4, Kälteregler; keine Bus-Probes; nichts gelöscht; keine Dienste neu gestartet) · Katalogfrage F17.
-Vorlauf: `[lokaler Pfad]` (inkl. Nachtrag 04:00).
+Vorlauf: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Sofortstart_HKA59_20261023.md` (inkl. Nachtrag 04:00).
 
 **Frage:** Die Regel „HKA59 (33-055) läuft gegen den letzten Heiz-Soll, WW setzt zurück; Freigabe = max(Anf., Stopp + 15, Bed. + 15)“ erklärt 24 von 26 Heizstarts (16.–23.10.). Warum passen #4 (16.10. 13:18) und #25 (23.10. 18:05) nicht?
 
@@ -17,14 +17,14 @@ Vorlauf: `[lokaler Pfad]` (inkl. Nachtrag 04:00).
 
 ## Datenquellen (alle nur gelesen)
 - **X26-Sniffer roh** am Pi (<LAN-IP>): `/home/<user>/rs485_sniff/log/rs485_2026-10-16.log.gz` … `rs485_2026-10-23.log.gz`. Dekodiert mit dem vorhandenen Parser `/home/<user>/rs485_sniff/rs485_9600parse.py` (`frames_from_log`), nur CRC-gültige Rahmen.
-  - Master → Kälteregler, Obj 0x20 (23 B, Sollwertvektor): **M0** = Heiz-VL-Soll (b·0,5 °C, 0 = keine Heizanforderung), **M1** = WW-Ladesoll, **M11** Bit 6 = SG-Ready. Belegung laut `[lokaler Pfad]` und `SPEZ_X26_RS485.md`.
+  - Master → Kälteregler, Obj 0x20 (23 B, Sollwertvektor): **M0** = Heiz-VL-Soll (b·0,5 °C, 0 = keine Heizanforderung), **M1** = WW-Ladesoll, **M11** Bit 6 = SG-Ready. Belegung laut `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_X26_Obj20_Sollwerte_Gegenprobe_20261022.md` und `SPEZ_X26_RS485.md`.
   - Kälteregler → Master, Obj 0x20 Selektor 0x64 (100 B Statusblock, ~1 s): **B22/B24** = Hauptregler-VL-Soll / wirksamer Soll (0 = nicht freigegeben), **B29** = WEZ-Rücklauf ((b−21)/2 °C, = FARL), **B17** = WEZ-Vorlauf, **B31** = Leistung %, **B33** = Status (= Modbus 1539: 0/51/1/4), **B88** = Mindestlaufzeit-Zähler (30-s-Schritte, 10 → 0 = 5 min).
-- **X26 ZUSTAND-Auszüge** (Modbus-Werte, bis 60 s alt): `[lokaler Pfad]` … `_23.txt`.
-- **Volllogger** (5 min): `[lokaler Pfad]`, `or_f5_20261023_vl23.csv` (1490, 1520, 1501, 1529, 1539).
+- **X26 ZUSTAND-Auszüge** (Modbus-Werte, bis 60 s alt): `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f5_20261023_x26z_16.txt` … `_23.txt`.
+- **Volllogger** (5 min): `C:\Users\user\Claude\Projects\Heizung\Emulation\or_ag1_2026-10-16.csv.gz`, `or_f5_20261023_vl23.csv` (1490, 1520, 1501, 1529, 1539).
 - `~/hoxpi_fulllog/ww_hires.csv` (10 s) geprüft: enthält WP_VL/WP_RL/Status_HK1/Modulation, aber **weder 1520 noch 1490** – für H2 nicht nötig, weil X26 B29 und M0 sekundengenau sind.
 
 ## Methode
-- `[lokaler Pfad]` (am Pi, nohup, gz direkt gelesen, keine Temp-Kopie): Änderungsliste M0, M1, M11, B17, B22, B29, B31, B33 für 16.–23.10. → lokal `or_f17x_20261024_1100_ev3.txt` (23 108 Zeilen; `_ev.txt`/`_ev2.txt` = Vorstufen).
+- `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17x_20261024_1100_pi3.py` (am Pi, nohup, gz direkt gelesen, keine Temp-Kopie): Änderungsliste M0, M1, M11, B17, B22, B29, B31, B33 für 16.–23.10. → lokal `or_f17x_20261024_1100_ev3.txt` (23 108 Zeilen; `_ev.txt`/`_ev2.txt` = Vorstufen).
 - `_pi2.py` (Fensteranalyse aller Bytes des Statusblocks um ein Ereignis), `_pi4.py` + `_pi4.out` (kompletter Statusblock zu Stichzeitpunkten), `_a.py`/`_b.py` (ZUSTAND- und Volllogger-Fenster), `_c.py/.out` (Ereignisse je Anforderung).
 - `_d.py`, `_e.py`, `_f.py`, `_g.py`, `_h.py` (+ `.out`): sekundengenaue Simulation des HKA59-Timers gegen die gemessene Freigabe (B22 0 → x). Varianten: A (Pause setzt nicht zurück), B (Pause setzt zurück = alte F17-Regel), C/D (ohne WW-Reset), E (SG-Flanke setzt zurück), Hysterese H, Fühler RL/VL/Mittel/Max, Schwelle 1,0/1,25/1,5/2,0 K.
 - Definitionen: **Anforderung** = M0 0 → > 0 bei M1 = 0. **Freigabe** = B22 0 → > 0. **Stopp** = B33 1/4 → 0. **Toleranz** −1,0 … +1,5 min wie in F17.
@@ -100,7 +100,7 @@ Zusätzlich die Wiederanläufe innerhalb einer liegenden Anforderung (Kälteregl
 5. Laut Auftrag nicht geändert: `FRAGENKATALOG.md` und `ANALYSE_Sofortstart_HKA59_20261023.md`. Dort sind „#4/#25 offen“ und die Erklärung der 20:02-Fälle zu korrigieren, sobald diese Analyse abgenommen ist.
 
 ## Rohdaten-Stichprobe zum Gegenlesen
-- `~/rs485_sniff/log/rs485_2026-10-16.log.gz` (Pi), dekodiert in `[lokaler Pfad]` (Abschnitt TAG 16):
+- `~/rs485_sniff/log/rs485_2026-10-16.log.gz` (Pi), dekodiert in `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17x_20261024_1100_ev3.txt` (Abschnitt TAG 16):
   - `13:07:39 M0 77 0`
   - `13:07:52 B33 1 0`
   - `13:18:43 M0 0 60`
@@ -117,4 +117,4 @@ Zusätzlich die Wiederanläufe innerhalb einer liegenden Anforderung (Kälteregl
   - `20:02:33 M0 0 60`, dabei B29 = 73 (RL 26,0 °C) bis 20:02:41
   - kein `B22 0 …` bis zum Tagesende
 - Befehl (Windows-PC, PowerShell, nur lesend):
-  `Select-String -Path [lokaler Pfad] -Pattern '^(13:07:39|13:07:52|13:18:43|13:18:51|13:33:51|17:56:1[45]|18:06:14|18:11:15) '`
+  `Select-String -Path C:\Users\user\Claude\Projects\Heizung\Emulation\or_f17x_20261024_1100_ev3.txt -Pattern '^(13:07:39|13:07:52|13:18:43|13:18:51|13:33:51|17:56:1[45]|18:06:14|18:11:15) '`

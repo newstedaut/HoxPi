@@ -57,7 +57,7 @@ Alle Parameterbelege unten stammen aus Nutzerforen (energiesparhaus.at) mit Disp
 - Starts und Laufzeit getrennt nach Heizen/WW/Abtauen zählen, bevor etwas geändert wird.
   (Zur Puffer-Rechnung: Die 18 min gelten ohne gleichzeitige Abnahme. Läuft die FBH mit 4 kW mit, reicht es für ca. 40 min.)
 
-## 5. Ablese-Aufträge für der Betreiber (NUR LESEN, nichts verstellen)
+## 5. Ablese-Aufträge für Betreiber (NUR LESEN, nichts verstellen)
 1. 33-053 und 33-054 am Bedienteil: Wert, Bereich (min/max) und Werkswert, falls angezeigt. Klartext genau abschreiben (DK/WPF, CRF/CVF).
 2. 33-061 und 33-062 (Kühlen) zum Vergleich, ebenso 07-001 (WEZ Überhöhung/Abschlag Vorlauf).
 3. 06-050 (Puffer aktiv?): Welcher Fühler ist als Puffer- bzw. WP-Fühler zugeordnet (Fühlerbezeichnung)? Alle angrenzenden 06-0xx-Werte mit „Puffer“ oder „Diff“ im Namen.

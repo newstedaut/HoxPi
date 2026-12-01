@@ -29,7 +29,7 @@ Pi `~/hoxpi_fulllog/ww_hires.csv` (60 s). Skript `Emulation\or_zirk_20261022_190
 15 min ab Pulsbeginn: oben -0,6 K (Median, n = 76) gegen -0,1 K in gleichen Fenstern ohne Puls (n = 109).
 - **Wahrscheinlich:** ein Puls kostet grob 0,3-0,5 K mehr Speicherabfall als Ruhe, also ~0,1-0,2 kWh Wärme. Bei ~35 Pulsen/Tag **~2-5 kWh Wärme/Tag (~0,7-1,5 kWh Strom bei WW-AZ 3,0)** - aber Puls und Zapfung fallen zusammen (Präsenz -> Puls -> Händewaschen), daher Obergrenze, nicht sauber getrennt.
 
-## Vorschlag (der Betreiber entscheidet, nichts geändert)
+## Vorschlag (Betreiber entscheidet, nichts geändert)
 1. **Sperrzeit nach Puls 20 min** (Loxone: Monoflop/Sperre vor dem Pumpenausgang). Die Leitung ist 5-15 min nach einem Puls noch warm; 84 von 135 Pulsen fielen in dieses Fenster. Spart Pumpenstarts (~60 %) und etwas Durchmischung im Speicher; Wärmeersparnis klein (~0,5-1 kWh/Tag, Vermutung).
 3. Der große WW-Posten bleibt die Zapfung selbst (~20 kWh Wärme/Tag) -> WW-Soll 57 -> 52 °C bleibt der stärkere Hebel.
 

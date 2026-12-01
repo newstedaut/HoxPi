@@ -2,7 +2,7 @@
 **Stand 22.10.2026 ~22:05 (Claude Code, Subagent). Nur gelesen: nichts an Loxone, Hoval oder Pi geändert.**
 
 ## Kurzfassung
-- **Belegt:** Der WZ-Raumregler stand von **20.10. 16:14 bis 22.10. 04:20** (≈ 36 h) und erneut ab **22.10. 15:56** (bis jetzt) im **Kühlmodus**. Das Gleiche gilt für **Büro, Technikraum und Zimmer OG 1**.
+- **Belegt:** Der WZ-Raumregler stand von **20.10. 16:14 bis 22.10. 04:20** (≈ 36 h) und erneut ab **22.10. 15:56** (bis jetzt) im **Kühlmodus**. Das Gleiche gilt für **Büro, Technikraum und Zimmer**.
 - **Belegt:** **Gekühlt wurde im Oktober nie.** WEZ-Status 1539 war nie 2, HK1-Status 1501 nie im Kühlbereich, Kühlventil (UKA) nie 1, Kühl-Soll 19482 immer 0. Die zentrale Betriebsart steht auf **„Heizen“**.
 - **Folge (wahrscheinlich):** Im Kühlmodus gibt der Regler **keine Heizanforderung** aus. Das WZ-Ventil bleibt zu, bis der Raum unter den Heiz-Sollwert fällt. Am 20.–22.10. fiel 1510 dabei von 22,5 auf 20,4 °C.
 - **Holzofen:** Die beiden belegten Wechsel (20.10. und 22.10.) lagen **am Nachmittag ohne Ofen-Nachlauf** (1490 ≠ 24). An Ofenabenden mit 24–26 °C ist ein Wechsel aber sehr wahrscheinlich (nicht belegbar, keine Historie).
@@ -13,9 +13,9 @@ Zeiten: Loxone liefert UTC, hier umgerechnet auf **MESZ = UTC+2**. Der Volllogge
 ## Quellen
 | Kürzel | Quelle |
 |---|---|
-| [LXH] | Loxone `control_history` (je Regler die letzten 20 Einträge, abgefragt am 22.10. ~21:56). WZ reicht zurück bis 20.10. 16:14, Zimmer OG 1 bis 19.10. 18:56 |
+| [LXH] | Loxone `control_history` (je Regler die letzten 20 Einträge, abgefragt am 22.10. ~21:56). WZ reicht zurück bis 20.10. 16:14, Zimmer bis 19.10. 18:56 |
 | [LXS] | Loxone `control_state`, Momentwerte 22.10. 21:56–22:00 |
-| [XML] | `Documents\Loxone\Loxone Config\Projects\Fam der Betreiber UMBAU.Loxone`, gelesen mit `Emulation\or_kuehl_xml*_20261022_2200.py` |
+| [XML] | `Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone`, gelesen mit `Emulation\or_kuehl_xml*_20261022_2200.py` |
 | [VL] | Volllogger `~/hoxpi_fulllog/2026-10-01…22.csv(.gz)`, 5 min, Spalten = Registernummern, Skala ×0,1 °C. Auswertung: `or_kuehl_r1/r2/r3_20261022_2200.py`, Ausgabe `or_kuehl_r3_20261022_2200.out` |
 | [KT] | `~/hoxpi_fulllog/kuehltest.csv`, 1 min, Spalten `Status_HK1, Kuehlventil_UKA, Soll_19482, AnlageSoll_Kuehl, Strategie …`, 01.–22.10. = 31 560 Zeilen |
 | [DOC] | Loxone-KB „Intelligent Room Controller“ (lokale Kopie `Loxone-Umbau\loxone-skill\extern\lox-cli\docs\kb\intelligent-room-controller.md`, Quelle https://www.loxone.com/enen/kb/intelligent-room-controller/) |
@@ -29,7 +29,7 @@ Im Aktivitätslog [LXH] stehen die Einträge „Zwischen Heizen und Kühlen umge
 |---|---|---|---|---|
 | **Wohnzimmer** `<UUID>` | **20.10. 16:14:54** („wird zum Kühlen verwendet“) | **22.10. 04:20:57** („Vorbereitung Heizphase Komfort“, „zum Heizen verwendet“) | 2 | [LXH] |
 | Wohnzimmer | **22.10. 15:56:52** („Zwischen Heizen und Kühlen umgeschaltet → Kühlen aktiviert“) | — (Ziel 23,5 = Eco Kühlen) | 2, `tempTarget` 23,5, `tempActual` 22,1 | [LXH], [LXS] |
-| Zimmer OG 1 `<UUID>…` | 19.10. 19:39 – 20.10. 14:00; 20.10. 16:14 – (spätestens) 22.10. 09:37 | 22.10. 09:37:34 „Heizen aktiviert“ | 1 | [LXH] |
+| Zimmer `<UUID>…` | 19.10. 19:39 – 20.10. 14:00; 20.10. 16:14 – (spätestens) 22.10. 09:37 | 22.10. 09:37:34 „Heizen aktiviert“ | 1 | [LXH] |
 | Büro `<UUID>…` | 22.10. 13:57, 14:39, 17:00, 18:11 (wiederholt „zum Kühlen verwendet“) | — | 2 | [LXH] |
 | Technikraum `<UUID>…` | 22.10. 13:14 bis jetzt („Vorbereitung der Kühlphase“ 19:00) | — | 2 | [LXH] |
 | WC UG, Garage | im Log nur Heizen bzw. Standby | — | 4 (Bedeutung unklar) | [LXH], [LXS] |
@@ -54,7 +54,7 @@ Im Aktivitätslog [LXH] stehen die Einträge „Zwischen Heizen und Kühlen umge
 
 - **Belegt:** Die Wärmepumpe hat im Oktober nicht gekühlt. Auch Loxone hat keinen Kühlbefehl an die Hoval geschickt.
 - Im WZ-Log steht bei Kühlende „**Kühlen wird vom Regler nicht erlaubt**“ (20.10. 19:12). Der Kühlmodus blieb also **reine Regler-Logik**.
-- Am 20.10. 16:14 meldeten WZ, Zimmer OG 1 und Technikraum **gleichzeitig** (±2 s) „zum Kühlen verwendet“, am 20.10. 19:12 ebenso gleichzeitig „nicht mehr verwendet“ (auch Zimmer OG 2). Der Auslöser lag also beim Klimacontroller, nicht im Raum.
+- Am 20.10. 16:14 meldeten WZ, Zimmer und Technikraum **gleichzeitig** (±2 s) „zum Kühlen verwendet“, am 20.10. 19:12 ebenso gleichzeitig „nicht mehr verwendet“ (auch Zimmer). Der Auslöser lag also beim Klimacontroller, nicht im Raum.
   Was dort umschaltete, **lässt sich nicht ermitteln**, weil der Klimacontroller keine Historie führt.
 
 ## 3. Folgen: Ventil zu, Fußboden kühlt aus?
@@ -84,7 +84,7 @@ Doku: Intelligente Raumregelung https://www.loxone.com/dede/kb/intelligente-raum
 | Nr | Wo | Parameter | Ist | Vorschlag | Was bringt uns das |
 |---|---|---|---|---|---|
 | 1 (zuerst) | Raumregler **Wohnzimmer** (in der App: Einstellungen → Betriebsmodus; in Config: Eingang/Parameter **Mode**) | **Mode** | 0 = Automatik (Heizen *oder* Kühlen) [`operatingMode` 0] | **1 = Automatik, nur Heizen** (Okt.–Apr.) | Der Raum kann nicht mehr in den Kühlmodus fallen. Das Ventil öffnet wieder, sobald der Raum unter 21,5 (Komfort) bzw. 20,0 (Eco) fällt, statt bis 36 h zu bleiben. Laut [DOC] sind die Kühlausgänge dabei aus. Im Sommer zurück auf 0 |
-| 1b | Büro, Technikraum, Zimmer OG 1, Zimmer OG 2 (alle hängen am Klimacontroller UG) | **Mode** | 0 | 1 im Winterhalbjahr | Dasselbe Verhalten in allen UG-Räumen. Die Umschaltung ließe sich an die zentrale Betriebsart koppeln: Radio Q2 „Heizen“ → Mode 1 |
+| 1b | Büro, Technikraum, Zimmer, Zimmer (alle hängen am Klimacontroller UG) | **Mode** | 0 | 1 im Winterhalbjahr | Dasselbe Verhalten in allen UG-Räumen. Die Umschaltung ließe sich an die zentrale Betriebsart koppeln: Radio Q2 „Heizen“ → Mode 1 |
 | 2 (Alternative) | Raumregler Wohnzimmer | **ϑcc Komfort Kühlen** (`TComfortC`) | 22,5 °C | **24,5 °C** (Loxone-Default) | Die Floating Zone wird 21,5–24,5 statt 21,5–22,5 breit, und Nachmittagssonne löst keinen Wechsel mehr aus. Ofenabende (bis 25,8 °C) lösen trotzdem noch aus, deshalb ist Nr. 1 besser |
 | 3 | Raumregler Wohnzimmer | **ϑec Eco Kühlen** (`TSaveU`) | 1,0 → 23,5 °C | bei Nr. 2 egal; bei Mode 1 wirkungslos | — |
 | 4 | Klimacontroller UG | `TempLimitC` (Min. Außentemp. Kühlen) / `TOm` | Live 19 / 48-h-Mittel | lassen | Blockiert das echte Kühlen im Herbst bereits zuverlässig (belegt: nie gekühlt) |

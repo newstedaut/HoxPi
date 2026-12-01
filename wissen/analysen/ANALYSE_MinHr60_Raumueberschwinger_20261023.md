@@ -6,7 +6,7 @@ Vertiefung zu `ANALYSE_Loxone_MinHr40_Startverzug_20261023.md` (Vorschlag MinHr 
 | Kürzel | Quelle | Auflösung |
 |---|---|---|
 | [VL] | Volllogger-Kopien `Emulation\or_ag1_2026-10-16…23.csv(.gz)`, 2136 Zeilen 16.10. 00:00 – 23.10. 09:55 (Ortszeit CEST). 1510 Raum HK1 (×0,1 °C, 0,1 K Auflösung), 1539, 18726, 25611, 25612, 1501, 1520, 1513, 1529, 1535, 1490 | 5 min |
-| [LXH] | Loxone `control_history` (je 20 Einträge) Badezimmer, Zimmer OG 2, Technikraum, abgerufen 23.10. ~11:55 – Zeitstempel UTC, hier in Ortszeit (+2 h) umgerechnet | Ereignis |
+| [LXH] | Loxone `control_history` (je 20 Einträge) Badezimmer, Zimmer, Technikraum, abgerufen 23.10. ~11:55 – Zeitstempel UTC, hier in Ortszeit (+2 h) umgerechnet | Ereignis |
 | [LX] | Loxone `control_state tempActual` aller Raumregler, 23.10. 11:56 (Momentwert; **keine Historie** im MCP-Speicher) | Moment |
 | [ALT] | Holzofen-Analyse 22.10. (1510 läuft bis 0,8 K kälter als WZ-Fühler T_A), Raumventile-Analyse 22.10. | – |
 
@@ -60,7 +60,7 @@ Summe 144 min/Woche, **Ø ~13 min je betroffenem Lauf** (0–20 min).
 
 - **Zusätzliche Energie je Lauf (Schätzung):** 13 min × 8–9 kW (mittlere Q_th dieser Läufe 7,4–12 kW) ≈ **~1,8 kWh_th, Spanne 0–2,9 kWh_th** ≈ 0,4–0,7 kWh_el bei AZ ~4–4,5. Das ist **keine Mehrverbrauch pro Tag** – die Tages-Heizlast bleibt gleich, die Wärme kommt nur in weniger, längeren Portionen. Leichter Mehrverlust durch etwas höheres Temperaturniveau: < 1 % (Vermutung).
 - **Erwarteter Überschwinger (wahrscheinlich):** 1,8 kWh × 0,03–0,08 K/kWh ≈ **+0,05 … +0,15 K** am 1510, schlimmster Fall (2,9 kWh) **+0,1 … +0,25 K**, Maximum 1–2 h nach Laufende. Gegenprobe Physik: 2,9 kWh in ~4 kWh/K Estrich → Estrich +0,7 K → ~+0,7 kW mehr Abgabe über einige Stunden bei 3–5 kW Heizlast → Raum steigt um wenige Zehntel. Passt.
-- **Risiko Komfort + 0,5 K (WZ 21,5 → 22,0):** **gering**. Gründe: (a) Überschwinger ≤ 0,25 K selbst im ungünstigsten Fall; (b) die Raumregler (Intelligente Raumregelung, PI) schließen das Ventil eines Raums über Soll – Zusatzwärme geht vor allem in Räume unter Soll (heute Bad 22,6 bei 23,5; Zimmer OG 2 20,7) (wahrscheinlich, Ventilstellung nicht messbar); (c) WZ/Büro liegen schon **ohne** Heizlauf bei 21,8–22,1 °C [LX] – Überschreitungen kommen dort aus Sonne/Ofen, nicht aus dem Heizlauf (sicher aus Tabelle 1: alle Anstiege > +0,5 K in Sonnen-/Ofenzeiten).
+- **Risiko Komfort + 0,5 K (WZ 21,5 → 22,0):** **gering**. Gründe: (a) Überschwinger ≤ 0,25 K selbst im ungünstigsten Fall; (b) die Raumregler (Intelligente Raumregelung, PI) schließen das Ventil eines Raums über Soll – Zusatzwärme geht vor allem in Räume unter Soll (heute Bad 22,6 bei 23,5; Zimmer 20,7) (wahrscheinlich, Ventilstellung nicht messbar); (c) WZ/Büro liegen schon **ohne** Heizlauf bei 21,8–22,1 °C [LX] – Überschreitungen kommen dort aus Sonne/Ofen, nicht aus dem Heizlauf (sicher aus Tabelle 1: alle Anstiege > +0,5 K in Sonnen-/Ofenzeiten).
 
 ## 3. Wie viele Starts fallen weg? (Abschätzung, nicht gemessen)
 Basis: 28 Heiz-Starts in 7,4 Tagen = **3,8/Tag** (zusätzlich ~3,6 WW-Starts/Tag, unberührt).
@@ -80,7 +80,7 @@ Vorbehalt: Der Hoval-seitige Startverzug (~20 min) kann bei durchgehender Anford
 
 ## 5. Zusammenfassung nach Sicherheit
 - **Wahrscheinlich:** MinHr 60 verlängert diese Läufe im Mittel um ~13 min, also um ~1,8 kWh_th (0–2,9). Der Raum schwingt dabei um +0,05 … +0,25 K über, mit 1–2 h Verzögerung. Das Risiko, Komfort + 0,5 K zu überschreiten, ist gering. Es fallen 0,4–0,6 Heiz-Starts pro Tag weg.
-- **Vermutung:** Die Zusatzwärme landet vor allem im Bad und in Zimmer OG 2, also in den Räumen unter Soll. Der Mehrverlust liegt unter 1 %. An Ofenabenden ist der Effekt vernachlässigbar.
+- **Vermutung:** Die Zusatzwärme landet vor allem im Bad und in Zimmer, also in den Räumen unter Soll. Der Mehrverlust liegt unter 1 %. An Ofenabenden ist der Effekt vernachlässigbar.
 - **Nicht ermittelbar:** der Raumverlauf je Raum, die Stellung der Stellantriebe und warum die Loxone-Heizphasen am 22.10. nachmittags keine Hoval-Anforderung ausgelöst haben.
 
 ## 6. Empfehlung
@@ -95,6 +95,6 @@ Vorbehalt: Der Hoval-seitige Startverzug (~20 min) kann bei durchgehender Anford
 ## Was bringt uns das
 - Etwa **0,4–0,6 Heiz-Starts pro Tag weniger**, also ~3–4 pro Woche. Die Läufe dauern im Mittel ~13 min länger (25 → ~38 min), weil die Läufe mit 20 min Verzug nicht mehr nach ~20 min abgewürgt werden.
 - Strom: Pro eingespartem Start entfällt grob eine Anlaufphase mit ~0,3–0,4 kWh_el schlechter Arbeitszahl. Das sind **~1–1,5 kWh_el pro Woche**, also weniger als die früher genannten 3–5 kWh_el (Schätzung). Der Hauptnutzen ist **Verschleiß**, also weniger Takte, und nicht die Stromrechnung.
-- Komfort: unverändert. Der erwartete Überschwinger von ≤ 0,25 K liegt innerhalb der Toleranz von 0,5 K. Bad und Zimmer OG 2 bekommen eher etwas mehr Wärme.
+- Komfort: unverändert. Der erwartete Überschwinger von ≤ 0,25 K liegt innerhalb der Toleranz von 0,5 K. Bad und Zimmer bekommen eher etwas mehr Wärme.
 
 ## Prüfbare Stichprobe

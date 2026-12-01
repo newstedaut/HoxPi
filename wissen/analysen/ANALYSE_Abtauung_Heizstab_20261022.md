@@ -31,7 +31,7 @@ Unterbrechung der Heizleistung je Abtauung ≈ **12 min** (6,5 min Abtauen + 5 m
 - **Abtauzähler ohne Hoval-Register:** Das Lüftermuster ist eindeutig und sekundengenau. Der Loop kann daraus diesen Winter Anzahl, Dauer und Außentemperatur jeder Abtauung zählen (nur X4-Log lesen).
 - **Kosten einschätzen:** Je Abtauung ~0,25 kWh_el + Wärme aus dem Heizkreis (VL fällt 7-10 K unter RL, die HK1-Pumpe läuft weiter — die Abtauenergie kommt aus dem Fußboden/Heizwasser). Bei ~1 Abtauung je 1,5 h Laufzeit unter 3 °C ist das ein messbarer, aber normaler Winterposten.
 - **Kein Heizstab** bis jetzt: keine versteckten Stromkosten; W3-Wächter bleibt die Frostwache.
-- **Handlungsbedarf an der Hoval: keiner.** Offen (nur Vermutung, der Betreiber entscheidet später): ob die HK1-Pumpe während der Abtauung laufen muss — wenn das Heizwasser dafür den Puffer statt den Estrich nutzen könnte, wäre das hydraulisch günstiger. Dazu fehlt das Hydraulikschema.
+- **Handlungsbedarf an der Hoval: keiner.** Offen (nur Vermutung, Betreiber entscheidet später): ob die HK1-Pumpe während der Abtauung laufen muss — wenn das Heizwasser dafür den Puffer statt den Estrich nutzen könnte, wäre das hydraulisch günstiger. Dazu fehlt das Hydraulikschema.
 
 ## Für den Loop (nur lesend)
 1. Bei jedem Tag mit außen < 4 °C: X4-Log nach dem V102-Muster durchsuchen, Abtauungen je Tag + Dauer + außen ins Journal.

@@ -19,14 +19,14 @@ Unsere Kette: Loxone schreibt HK1-Soll 1490; Hoval startet bei RL ≈ Soll − 1
 - iDM: Mindestlaufzeit 2–5 min, Mindeststillstand 3–10 min; > 6 Starts/h = Zeichen für Überdimensionierung/zu enges Totband. [10]
 
 ## Wahrscheinlich
-- Loxone-Taktschutz (MinHr, Sot, Doff, 3-min-Sperre) wirkt bei uns nicht auf den Verdichter: H/C des Klima Controllers sind laut `[lokaler Pfad]` nicht zur WP verdrahtet. Wirksam sind nur 1490 (Höhe/Änderung) und Masse/Volumenstrom über die Stellantriebe.
+- Loxone-Taktschutz (MinHr, Sot, Doff, 3-min-Sperre) wirkt bei uns nicht auf den Verdichter: H/C des Klima Controllers sind laut `C:\Users\user\Claude\Projects\Heizung\Konzept_Heizen_Kuehlen_Loxone.md` nicht zur WP verdrahtet. Wirksam sind nur 1490 (Höhe/Änderung) und Masse/Volumenstrom über die Stellantriebe.
 - Schließende Stellantriebe verkürzen Läufe (weniger Masse → RL erreicht Soll + 3 K schneller). [6][8]
 - Unser Takt (30–35 min Lauf, ≥ 20 min Pause) liegt weit unter der iDM-Warnschwelle 6 Starts/h. [10]
 
 ## Nicht gefunden
 - Offizielle Loxone-Empfehlung "Stellantriebe offen lassen"/"Abgleich statt Raumregelung"/Grundlastkreis; Parametername der IRR-Mindestöffnung; Inhalte der DE-Loxforum-Threads (403); haustechnikdialog.
 
-## Vorschläge ohne Umsetzung (der Betreiber entscheidet)
+## Vorschläge ohne Umsetzung (Betreiber entscheidet)
 | # | Vorschlag | Ort | Erwartete Wirkung | Sicherheit |
 |---|---|---|---|---|
 | 1 | UG-Kreise großteils dauerhaft offen, nur 1–2 Räume über IRR schließen, Verteilung über Abgleich | [IRR v2](https://www.loxone.com/dede/kb/irr-v2/) H-Ausgang | mehr Masse → längere Läufe, seltener Starts | wahrscheinlich [6][8] |

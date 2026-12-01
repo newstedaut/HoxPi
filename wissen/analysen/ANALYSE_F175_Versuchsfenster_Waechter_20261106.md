@@ -6,7 +6,7 @@
 - `/home/<user>/regelwaechter/experiment_aktiv.json` wird nach dem Versuch geloescht, danach ist das Fenster fuer den Waechter weg.
 
 ## Vorschlag (nicht umgesetzt, Aenderung am Waechter-Code ist nicht Teil des Orchestratorlaufs)
-1. Neue Datei `/home/<user>/regelwaechter/versuchsfenster.csv` mit `id;von;bis`. Startwerte aus dem Vermerk in `[lokaler Pfad]`, korrigierte Zeiten.
+1. Neue Datei `/home/<user>/regelwaechter/versuchsfenster.csv` mit `id;von;bis`. Startwerte aus dem Vermerk in `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ARGON_Versuchsfenster_Nov2026.md`, korrigierte Zeiten.
 2. Fensterende = Start des naechsten Verdichterlaufs nach dem Rueckweg, weil die Wirkung den Rueckweg ueberdauert (E12 bis 11:34:45).
 3. In `rw_pruefung.py` in der Ereignisschleife (`for i in ev:`) und in `pruefe_dauer` (`for i in ev_von:`, `for n, i in enumerate(ev):`) je eine Abfrage: Liegt `zeilen[i]["t"]` im Fenster, `unp += 1; continue`. Kein Fall zaehlt dann als ok oder Verstoss.
 4. Der Orchestrator traegt in R5/R6 das Fenster ein; das spart die Handarbeit.
@@ -18,7 +18,7 @@
 
 ## Offen
 - Die Zaehlung der Auswertungen in den MD-Paketen ist davon nicht beruehrt; dort steht das Fenster als Ausschluss im Paket.
-- Soll das so gebaut werden? Das entscheidet der Betreiber. Rueckweg: Datei leer lassen.
+- Soll das so gebaut werden? Das entscheidet Betreiber. Rueckweg: Datei leer lassen.
 
 ## Was bringt uns das
 Regelstatus und Verstoesse zeigen dann die Anlage, nicht unsere Versuche. Bei rund 10 Versuchen am Tag ist das noetig, sonst verlieren bestaetigte Regeln ihre Aussage.

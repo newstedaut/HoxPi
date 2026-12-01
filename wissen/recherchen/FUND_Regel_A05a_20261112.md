@@ -4,7 +4,7 @@
 - **Paket-ID:** `MD-22i` (`A05a` aus dem Regelwächter-Lauf vom `12.11.2026`, `n = 25` Flanken im `14`-Tage-Fenster bzw. `n = 29` Flanken `13.10.–12.11.2026`, `3` Verstöße; inkl. `13.11.2026`: `n = 34` Flanken, `8` Verstöße) [sicher]
 - **Regel in `/home/<user>/regelwaechter/regeln.yaml` (Stand `12.11.2026`):** `A05a` („Abtauung nur nach Lufteintritt <= 4 °C und ND <= 7 bar (oder Start aus Aus)“, `pruefart: ereignis`, `ausloeser: "vor('1539') != 8 and r('1539') == 8"`, `erwartung: "mn('27491', -15, 0) <= 4.0 and (mx('1539', -15, -1) == 0 or mn('31915', -15, 0) <= 7.0)"`, `fenster_min: 15`, `min_quote: 0.90`, `status: widerlegt`) [sicher]
 - **Untersuchte Fragestellung:** (1) Tabellierung aller `1539 -> 8`-Flanken mit `27491`, `31915`, `1539` in den `15 min` davor sowie Vorlauf-/Leistungsreaktion während `1539 = 8`: sind die `3` Verstöße (`06.11. 12:00:01`, `07.11. 13:30:01`, `11.11. 22:25:01`) echte Abtauungen mit Kreislaufumkehr? (2) Warum zeigt `27491` (`SO017`) bei `t = 0` Werte von `34,0 °C`, `27,5 °C` bzw. `9,5 °C` (und bis `40,2 °C` in Prometheus)? (3) Wie muss `A05a` korrigiert werden, damit sowohl die Vorab-Bedingung bei hoher Last als auch die Heißgas-Verfälschung bei `t = 0` und der Sensor-Freeze ab `12.11. 20:06:45` sauber abgebildet sind? [sicher]
-- **Ergebnisdatei:** `[lokaler Pfad]` [sicher]
+- **Ergebnisdatei:** `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_Regel_A05a_20261112.md` [sicher]
 
 ## Datenquelle
 1. **Regelwächter-Dateien auf dem HoxPi (`<LAN-IP>`, rein lesend):**
@@ -16,8 +16,8 @@
    - Prometheus (`http://localhost:9090`, `15-s`-Raster für `hoval_wez_status`, `hoval_Leistung_kW`, `hoval_nd_bar`, `hoval_lufteintritt_c`, `hoval_sauggas_c`, `hoval_wp_vorlauf_c` am `06.11. 11:53–12:07`, `07.11. 13:23–13:37` und `11.11. 22:18–22:32`) [sicher]
    - `/home/<user>/ww_abnahme.csv` (`10-s`-Raster während der Warmwasserladung am `2026-11-11 22:00:03–22:40:02`) [sicher]
 4. **Projekt-Dokumentation (lokal):**
-   - `[lokaler Pfad]` (erste Nachschärfung für Start-Abtauungen aus `1539 = 0`) [sicher]
-   - `[lokaler Pfad]` (Abschnitt `3.2`, Regeln `A05a`/`A05b`) [sicher]
+   - `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_Regel_A05a_20261104.md` (erste Nachschärfung für Start-Abtauungen aus `1539 = 0`) [sicher]
+   - `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\REGELWERK_rohstoff_AG_20261102.md` (Abschnitt `3.2`, Regeln `A05a`/`A05b`) [sicher]
 
 ## Methode
 1. **Vollständige Tabellierung aller `34` Flanken `vor('1539') != 8 and r('1539') == 8` (`13.10.–13.11.2026`):** Für jede Flanke wurden die vier Abtastpunkte `t = -15, -10, -5, 0 min` der Register `27491` (`SO017` Lufteintritt Verdampfer `= 31903`), `31915` (Niederdruck), `1539` (WEZ-Status) sowie Außentemperatur `1477`, Vorlauf-Einbruch `1525` (`t = -5 -> 0 min`) und elektrische Leistung `25611` (`t = -5 -> 0 min`) bestimmt und sowohl `mn(..., -15, 0)` (inkl. `t = 0`) als auch `mn(..., -15, -1)` (nur Vorlauf `t = -15..-5 min` vor Abtaubeginn) berechnet [sicher].
@@ -104,7 +104,7 @@ Die folgenden `3` wörtlichen Rohdatenzeilen aus `/home/<user>/hoxpi_fulllog/202
 **Vor jedem Übergang in den Abtaubetrieb (`vor('1539') != 8 and r('1539') == 8`, bei nicht eingefrorenem Drucksensor `mn('31915', -15, 0) != mx('31915', -15, 0)`) lag in den `15 min` vor Abtaubeginn (`t = -15..-5 min`) die Lufteintrittstemperatur am Verdampfer `mn('27491', -15, -1)` bei höchstens `7,5 °C` und zugleich entweder der Verdichter zuvor im Stillstand (`mx('1539', -15, -1) == 0`) oder der Niederdruck `mn('31915', -15, -1)` bei höchstens `7,0 bar` (`29 / 29` Flanken = `100 %` erfüllt, `0` Verstöße vom `13.10.` bis `13.11.2026`).** [sicher]
 
 ### 2. Dokumentations-Ergänzung für `REGELWERK_rohstoff_AG_20261102.md` und `FUND_Regel_A05a_20261104.md`
-- In `[lokaler Pfad]` (Abschnitt `3.2`, Regel `A05a`) und `FUND_Regel_A05a_20261104.md` ist zu ergänzen:
+- In `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\REGELWERK_rohstoff_AG_20261102.md` (Abschnitt `3.2`, Regel `A05a`) und `FUND_Regel_A05a_20261104.md` ist zu ergänzen:
   1. Fühler `27491` (`SO017` `= 31903`) sitzt direkt am Verdampferregister und wird während `1539 = 8` durch das Heißgas auf bis zu **`40,2 °C`** aufgeheizt; Vorab-Bedingungen dürfen daher nur im Fenster `[-15, -1]` (ohne `t = 0`) abgefragt werden [sicher].
   2. Bei hoher Verdichterlast (`45–74 %` Modulation) tritt Verdampfervereisung (`31915 = 4,51–6,53 bar <= 7,0 bar`) bereits ab Lufteintritt **`27491 <= 7,5 °C`** (`1477 <= 8,3 °C`) auf [sicher].
 
