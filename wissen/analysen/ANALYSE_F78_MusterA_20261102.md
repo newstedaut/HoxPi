@@ -29,7 +29,7 @@ Dunkle Morgenflanken seit 01.08.: nur diese 2 (Statistik „Berechneter SG Ready
 | MinRt | Vorige Abschaltung 13.10. 16:09 und 15.10. 19:01. Beide Phasen enden nach 45,2 min. Wirkt aufs Halten | **nur Haltezeit** [sicher] |
 | IL6 (25611) | 14.10. 3,95, 16.10. 3,69, aber 19.10. 4,82 ohne Flanke | **kein Unterscheider** [sicher] |
 | Lastprioritäten | Wallbox 0 (F76). Heizstab-Zähler 14.-16.10. 0. **Heizkörper an** | **Heizkörper ist der Unterscheider** [sicher Messung, Kette wahrscheinlich] |
-| Reset Wallbox-Logik | Braucht Wallbox OL1 > 2 (Formel O63508, Stand 11.10. Z. 8258); Wallbox 0 | **nein** [wahrscheinlich] |
+| Reset E-Auto-Logik | Braucht Wallbox OL1 > 2 (Formel O63508, Stand 11.10. Z. 8258); Wallbox 0 | **nein** [wahrscheinlich] |
 | Miniserver-Neustart, Speicherung | Kein Stand in `[lokaler Pfad]` zwischen 11.10. 00:34 und 18.10. 16:53. Keine Lücke in den 10-min-Punkten. Kein Neustart-Protokoll lesbar, Pi-Journal erst ab 01.11. | **kein Hinweis, nicht ausgeschlossen** [wahrscheinlich] |
 | Sprung Akkuzustand | 14.10. 04 Z: 12 % = 1,72 kWh gegen Entladung 1,65. 16.10. 04 Z: 19 % = 2,72 gegen 2,89 | **nein** [sicher] |
 | Akku-Stopp bei SOC 30 | 14.10. Stopp erst ca. 06:28-06:30, 16.10. nach 06:40, 19.10. ohne Flanke | **nein** [wahrscheinlich] |

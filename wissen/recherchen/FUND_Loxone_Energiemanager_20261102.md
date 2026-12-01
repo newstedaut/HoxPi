@@ -25,7 +25,7 @@ Hintergrund: `[lokaler Pfad]`
 | Soc | % | Victron |
 | L1-L12 (Datei IL1-12) | Status digital oder Leistung analog in kW | IL1 Wallbox, IL3 Heizkörper, IL6 = 25611; IL2 Heizstab frei |
 | Prio / Recalc | Startet Last sofort / rechnet sofort neu | Nicht verdrahtet (Z. 8087 f.) |
-| Off (Datei Reset) | Impuls setzt zurück, Dauer-Ein sperrt | Wallbox-Logik |
+| Off (Datei Reset) | Impuls setzt zurück, Dauer-Ein sperrt | E-Auto-Logik |
 | MinSoc | Unter MinSoc hat Speicherladen höchste Priorität | SOC_Freigabe, live 95 |
 | MaxSpwr | Max. Ladeleistung des Speichers | 6 kW, live gelesen |
 
