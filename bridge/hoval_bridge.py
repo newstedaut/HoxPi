@@ -51,7 +51,14 @@ def unit_node(unit_id):
     return None if unit_id is None else int(unit_id) & 0x1F
 
 def poll_arb(unit_id):
-    """GET-ID fuer einen WEZ: ARB_POLL mit Ziel-Knoten in den unteren 11 Bit."""
+    """GET-ID fuer einen WEZ: ARB_POLL mit Ziel-Knoten in den unteren 11 Bit.
+
+    Hinweis (Issue #1, 02.12.2026): Die Anlage selbst fragt WEZ 2 mit 0x1FE00802
+    (an einer Anlage mit zwei WP verifiziert), das PS-Modul (UnitId 143) mit
+    0x1FE0888F. HoxPi nutzt bewusst msg_id 6 (0x06E4...), um sich nicht mit den
+    Transaktionen der Anlage zu ueberschneiden; fuer Knoten 2 ist das noch
+    ungetestet. Antwortet ein weiterer WEZ nicht, ist 0x1FE0... die erste Alternative.
+    """
     return (ARB_POLL & ~0x7FF) | (int(unit_id) & 0x7FF)
 
 # Nur diese Register darf Loxone schreiben (verifizierte, sichere WEZ-Steuer-Datenpunkte).
