@@ -78,6 +78,14 @@ def _host_ok(hostport, extra):
     except ValueError:
         return False
 
+def _no_dupes(pairs):
+    d = {}
+    for k, v in pairs:
+        if k in d:
+            raise ValueError("doppelter Schluessel: %s" % k)
+        d[k] = v
+    return d
+
 class AccessGuard:
     """Reine ASGI-Schicht vor dem MCP-App: Client-IP, Token, Host/Origin, Schreibrecht."""
     MAX_BODY = 1_000_000
@@ -128,7 +136,10 @@ class AccessGuard:
                 return await self._deny(send, 413, "Anfrage zu gross")
         body = b"".join(chunks)
         try:
-            data = json.loads(body or b"null")
+            # Doppelte Schluessel abweisen: dieser Guard und der MCP-Parser dahinter koennten
+            # sich sonst uneins sein, welcher der beiden "name"-Werte gilt (einer liest
+            # get_status, der andere write_register).
+            data = json.loads(body or b"null", object_pairs_hook=_no_dupes)
         except Exception:
             return await self._deny(send, 400, "Anfrage nicht lesbar (Guard: fail closed)")
         for m in (data if isinstance(data, list) else [data]):
@@ -200,10 +211,20 @@ def _mb(fc, addr, val_or_words):
                 s = _sock()
                 s.sendall(struct.pack(">HHHBBHH", _tid[0], 0, 6, 1, fc, addr, val_or_words))
                 r = s.recv(260)
-                if not r or (r[7] & 0x80):
+                if not r:
+                    raise OSError("Verbindung vom Modbus-Server geschlossen")
+                if len(r) < 9 or r[:2] != struct.pack(">H", _tid[0]):
+                    # zu kurz oder Antwort auf eine fruehere Anfrage: Verbindung verwerfen,
+                    # sonst wuerde ab jetzt jede Antwort der falschen Frage zugeordnet
+                    _drop()
+                    return None
+                if r[7] & 0x80:
                     return None
                 if fc == 3:
                     words = val_or_words
+                    if len(r) < 9 + 2 * words:
+                        _drop()
+                        return None
                     return [struct.unpack(">H", r[9 + 2 * i:11 + 2 * i])[0] for i in range(words)]
                 return True
             except Exception:
@@ -386,7 +407,7 @@ def read_register(reg: int) -> dict:
     Typ, Einheit, ob laut Katalog schreibbar und ob in der Schreib-Whitelist."""
     r = _regmap().get(reg)
     if r is None:
-        return {"fehler": f"Register {reg} nicht in der Registerkarte (514 bekannte)"}
+        return {"fehler": f"Register {reg} nicht in der Registerkarte ({len(_regmap())} bekannte)"}
     w = _rd(reg)
     raw = w[0] if w else None
     v, _ = _scaled(reg, raw) if raw is not None else (None, r)

@@ -319,10 +319,11 @@ if ask "MCP-Server installieren (KI-Assistenten wie Claude koennen die Anlage in
   VENV=$HOME_ADM/hoxpi-mcp-venv
   if [ "$DRY" = "1" ]; then
     run python3 -m venv "$VENV"
-    run "$VENV/bin/pip" install --quiet mcp
+    run "$VENV/bin/pip" install --quiet "mcp>=1.12,<2"
   else
     python3 -m venv "$VENV" 2>/dev/null || { VENV=/opt/hoxpi/mcp-venv; python3 -m venv "$VENV"; }
-    "$VENV/bin/pip" install --quiet mcp || die "pip install mcp fehlgeschlagen (Netz? python3-venv installiert?)."
+    # mcp 2.x hat FastMCP umbenannt (MCPServer); hoxpi_mcp.py ist fuer die 1.x-Reihe geschrieben
+    "$VENV/bin/pip" install --quiet "mcp>=1.12,<2" || die "pip install mcp fehlgeschlagen (Netz? python3-venv installiert?)."
   fi
   run mkdir -p "$HOME_ADM/hoxpi-mcp"
   run install -m 755 mcp/hoxpi_mcp.py "$HOME_ADM/hoxpi-mcp/"
