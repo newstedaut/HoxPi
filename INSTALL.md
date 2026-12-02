@@ -88,11 +88,11 @@ candump can0   # Test: es müssen Frames durchlaufen (mit Strg+C beenden)
 Virtuelle Umgebung für die Bridge (hält Abhängigkeiten sauber):
 ```bash
 python3 -m venv ~/hoval-bridge-venv
-~/hoval-bridge-venv/bin/pip install python-can pymodbus pyserial
+~/hoval-bridge-venv/bin/pip install python-can "pymodbus>=3.6,<3.13" pyserial
 # für den MQTT-Dienst nutzt das System-Python paho:
 sudo apt install -y python3-paho-mqtt
 ```
-Getestete Stände: Debian 13, Python 3.13, python-can 4.6.1, pymodbus 3.6.9, pyserial 3.5.
+Getestete Stände: Debian 13, Python 3.13, python-can 4.6.1, pymodbus 3.6.9 (im Dauerbetrieb) sowie 3.7 bis 3.12 (automatische Tests), pyserial 3.5. pymodbus 3.13 und neuer wird nicht unterstützt.
 > ⚠ **Python 3.12 oder neuer erforderlich** (das Dashboard nutzt moderne f-strings / PEP 701). Raspberry Pi OS „Bookworm" liefert 3.11 — dann Raspberry Pi OS „Trixie" (Debian 13) nehmen oder Python 3.12+ nachinstallieren.
 
 **Programme ablegen** (aus Repo/Backup entpacken). Standard-Ablage:

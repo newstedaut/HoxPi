@@ -61,6 +61,27 @@ def poll_arb(unit_id):
     """
     return (ARB_POLL & ~0x7FF) | (int(unit_id) & 0x7FF)
 
+def system_wez_arb(unit_id):
+    """GET-ID, mit der die Anlage selbst einen weiteren WEZ fragt (Absender Knoten 1):
+    0x1FE00802 fuer WEZ 2. Von einem Nutzer an einer Anlage mit zwei WP verifiziert
+    (Issue #1); nur mit --wez-system-id aktiv."""
+    return 0x1FE00800 | (int(unit_id) & 0x7FF)
+
+def system_poll_arb(unit_id):
+    """GET-ID, mit der die Anlage selbst ein Modul fragt (Absender Knoten 17):
+    0x1FE08800 | UnitId. Ergibt 0x1FE08A08 fuer die HomeVent (520, seit jeher so
+    gepollt) und 0x1FE0888F fuer das PS-Modul (143, Issue #1)."""
+    return 0x1FE08800 | (int(unit_id) & 0x7FF)
+
+def parse_units(spec):
+    """'143, 144' -> [143, 144]; leer -> []. Unlesbares wird ignoriert."""
+    out = []
+    for x in str(spec or "").replace(";", ",").split(","):
+        x = x.strip()
+        if x.isdigit() and int(x) not in out:
+            out.append(int(x))
+    return out
+
 # Nur diese Register darf Loxone schreiben (verifizierte, sichere WEZ-Steuer-Datenpunkte).
 # Kritische/interne Register bleiben tabu, auch wenn Hoval sie als "writable" fuehrt.
 WRITE_WHITELIST = {
@@ -93,6 +114,14 @@ WRITE_WHITELIST = {
     27531,  # SG Offset Raum-Soll Kuehlen HK1/UG (dp 7046, dec1, 0-120 = 0-12.0 K) - 04.07.2026
     27532,  # SG Offset Raum-Soll Kuehlen HK2/OG (dito) - 04.07.2026
 }
+# Stumme Ziele (02.12.2026): ein Datenpunkt, der in den ersten DEAD_AFTER vollen
+# Durchlaeufen nie geantwortet hat, wird nur noch jeden --dead-skip-ten Durchlauf
+# gefragt. An der Referenzanlage (eine UltraSource B) antworten 25 der 304 WEZ-Ziele
+# nie (Sole-, Solar- und Kaskadenwerte, die es dort nicht gibt): 2,5 s je Durchlauf
+# und 25 unbeantwortete Fragen auf dem Bus. Antwortet ein Ziel doch (auch auf eine
+# Frage der Anlage selbst), wird es sofort wieder normal gepollt.
+DEAD_AFTER = 3
+RX_RETRY = 5.0              # s Pause, bevor ein weggefallener CAN-Bus neu geoeffnet wird
 WRITE_MIN_INTERVAL = 0.05   # s, minimales Intervall (verhindert Bus-Flut, laesst Loxone-Befehle sofort durch)
 
 # --- Fast-Lane (07.09.2026) -------------------------------------------------
@@ -205,18 +234,43 @@ class RegMap:
 
 # ---- Modbus-Datastore-Brueckung --------------------------------------------
 def build_modbus(regmap, on_write):
-    from pymodbus.datastore import (ModbusServerContext, ModbusSlaveContext,
-                                    ModbusSparseDataBlock)
+    """Modbus-Datenspeicher, Adresse = Registernummer.
+
+    Laeuft mit pymodbus 3.6 bis 3.12 (02.12.2026). Vorher nur bis 3.7: ab 3.8 gibt es
+    das Argument zero_mode nicht mehr (Debian 13 liefert 3.8.6 - die Bridge startete
+    dort gar nicht), ab 3.10 heisst ModbusSlaveContext ModbusDeviceContext. Seit 3.8
+    schlaegt der Kontext auf jede Adresse 1 auf; der Block unten rechnet das zurueck,
+    den Versatz misst er beim Start selbst. Ab 3.13 ist der Datenspeicher umgebaut.
+    """
+    import pymodbus
+    from pymodbus import datastore as ds
+    from pymodbus.datastore import ModbusServerContext, ModbusSparseDataBlock
+    if not hasattr(ModbusSparseDataBlock, "setValues"):
+        raise SystemExit("pymodbus %s wird nicht unterstuetzt (Datenspeicher ab 3.13 umgebaut). "
+                         "Bitte installieren: pip install 'pymodbus>=3.6,<3.13'" % pymodbus.__version__)
+    DevCtx = getattr(ds, "ModbusDeviceContext", None) or ds.ModbusSlaveContext
     class WriteBlock(ModbusSparseDataBlock):
+        off = 0          # Versatz des pymodbus-Kontexts (0 bis 3.7, 1 ab 3.8), siehe unten
+        _probe = None
         def set_internal(self, address, values):
             # interne Aktualisierung aus CAN-Dekodierung -> NUR Datastore, KEIN Rueckschreiben
             super().setValues(address, values)
-        def setValues(self, address, values):
+        def validate(self, address, count=1):
+            return super().validate(address - self.off, count)
+        def getValues(self, address, count=1):
+            if self._probe is not None:
+                self._probe.append(address)
+                return [0] * count
+            return super().getValues(address - self.off, count)
+        def setValues(self, address, values, *_a, **_k):
             # externer Modbus-Schreibzugriff (FC6/FC16) von Loxone -> ggf. CAN-SET.
             # 22.11.2026: NUR angenommene Werte in den Datenspeicher. Frueher stand jeder
             # geschriebene Wert sofort im Speicher, auch abgelehnte und auch ohne
             # --enable-write: ein beliebiger Modbus-Client konnte so Messwerte (z. B.
             # Aussentemperatur 1477) fuer alle Leser faelschen, bis zum naechsten CAN-Poll.
+            address -= self.off
+            if not isinstance(values, (list, tuple)):
+                values = [values]
             try:
                 ok = on_write(address, values) or set()
             except Exception as e:
@@ -227,8 +281,29 @@ def build_modbus(regmap, on_write):
                     super().setValues(address + i, [v])
     init = {r: 0 for r in regmap.by_reg}      # alle bekannten Register, Startwert 0
     block = WriteBlock(init)
-    slave = ModbusSlaveContext(hr=block, zero_mode=True)  # Adresse = Registernummer
-    return ModbusServerContext(slaves=slave, single=True), block
+    try:
+        slave = DevCtx(hr=block, zero_mode=True)   # pymodbus <= 3.7
+    except TypeError:
+        slave = DevCtx(hr=block)
+    # pymodbus 3.9.1/3.9.2 uebernehmen hr= nur, wenn auch di= gesetzt ist (Fehler dort).
+    # Direkt eintragen wirkt in allen Versionen gleich; Coils/Inputs bleiben beim Standardblock.
+    if isinstance(getattr(slave, "store", None), dict):
+        slave.store["h"] = block
+    block._probe = []
+    try:
+        res = slave.getValues(3, 1000, 1)
+        if hasattr(res, "__await__"):              # pymodbus 3.9: der Kontext liest asynchron
+            import asyncio
+            asyncio.run(res)
+        block.off = block._probe[0] - 1000
+    finally:
+        block._probe = None
+    try:
+        context = ModbusServerContext(slaves=slave, single=True)
+    except TypeError:
+        context = ModbusServerContext(devices=slave, single=True)   # pymodbus >= 3.10
+    log.info("pymodbus %s, Adressversatz des Kontexts %d (wird ausgeglichen)", pymodbus.__version__, block.off)
+    return context, block
 
 # ---- CAN-Handling -----------------------------------------------------------
 class Bridge:
@@ -262,10 +337,15 @@ class Bridge:
         self._cache_age = 0.0
         self._t0 = time.time()
         self._send_lock = threading.Lock()
+        self._stop = threading.Event()   # nur fuer Tests/sauberes Ende; im Betrieb nie gesetzt
+        self.bus_reopens = 0             # wie oft der CAN-Bus nach einem Fehler neu geoeffnet wurde
+        self._slow = {}                  # label -> Zahl der Ziele im Sparmodus (stumm)
 
     def open_can(self):
         import can
-        self.bus = can.Bus(channel=self.args.can, interface="socketcan")
+        bus = can.Bus(channel=self.args.can, interface="socketcan")
+        with self._send_lock:
+            self.bus = bus
         log.info("CAN offen: %s", self.args.can)
 
     def send_msg(self, msg):
@@ -486,6 +566,7 @@ class Bridge:
                   "frozen": len(frozen), "frozen_regs": frozen[:100],
                   "polled": len(self._poll_regs),
                   "never": len(never), "never_regs": never[:100],
+                  "slow_polled": dict(self._slow), "bus_reopens": self.bus_reopens,
                   "reg_age_s": ages}
             tmp = STATE_FILE + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
@@ -505,19 +586,56 @@ class Bridge:
             self.write_state()
 
     def rx_loop(self):
-        for msg in self.bus:
-            if msg is None:
-                continue
+        """Empfangsschleife. Faellt der Adapter weg (Link down, USB neu gebunden), wirft
+        python-can beim Lesen. Frueher endete damit dieser Thread still: die Bridge lief
+        weiter, hoerte aber nie wieder etwas und lieferte per Modbus alte Werte. Jetzt
+        wird der Fehler gemeldet und der Bus neu geoeffnet, bis er wieder da ist."""
+        while not self._stop.is_set():
             try:
-                self.handle_frame(msg)
+                for msg in self.bus:
+                    if msg is None:
+                        continue
+                    try:
+                        self.handle_frame(msg)
+                    except Exception as e:
+                        log.debug("frame-err: %s", e)
+                    if self._stop.is_set():
+                        return
             except Exception as e:
-                log.debug("frame-err: %s", e)
+                log.error("CAN-Empfang abgebrochen (%s) - oeffne %s neu", e, self.args.can)
+            if self._stop.is_set():
+                return
+            self._reopen_bus()
+
+    def _reopen_bus(self):
+        """Alten Bus schliessen und so lange neu oeffnen, bis es klappt."""
+        n = 0
+        while not self._stop.is_set():
+            self._stop.wait(RX_RETRY)
+            old = self.bus
+            try:
+                self.open_can()
+            except Exception as e:
+                n += 1
+                if n == 1 or n % 12 == 0:      # nicht jede 5 s dieselbe Zeile
+                    log.warning("CAN %s noch nicht wieder da (%s), Versuch %d", self.args.can, e, n)
+                continue
+            self.bus_reopens += 1
+            try:
+                if old is not None and old is not self.bus:
+                    old.shutdown()
+            except Exception:
+                pass
+            log.info("CAN %s wieder offen (Neuoeffnung Nr. %d)", self.args.can, self.bus_reopens)
+            return
 
     # ----- aktiv: GET-Requests fuer WEZ-Datenpunkte -----
     def build_targets(self):
         # WEZ (UnitId 1) ueber ARB_POLL, HomeVent/Lueftung (UnitId 520, fg=50) ueber ARB_HV_POLL.
         # 32-bit jetzt MIT pollen (Reassembly dekodiert Mehrfach-Frames). Doppelte (fg,fn,dp) nur einmal.
-        seen = set(); wez = []; hv = []
+        seen = set(); wez = []; hv = []; extra = []
+        extra_units = set(parse_units(getattr(self.args, "poll_units", ""))) - {1, 520} - set(WEZ_UNITS)
+        wez_arb = system_wez_arb if getattr(self.args, "wez_system_id", False) else poll_arb
         for r in self.regmap.rows:
             if r["fg"] is None:
                 continue
@@ -529,29 +647,58 @@ class Bridge:
                 wez.append((ARB_POLL, r))
             elif r["unit_id"] in WEZ_UNITS:
                 # weiterer Waermeerzeuger (WEZ 2..16) am selben Bus: nur LESEN, GET an seinen Knoten
-                wez.append((poll_arb(r["unit_id"]), r))
+                wez.append((wez_arb(r["unit_id"]), r))
             elif r["unit_id"] == 520:
                 # ALLE Lueftungs-Register pollen, nicht nur fg=50 (Betriebswerte).
                 # fg=0 enthaelt u.a. Wartungs-/Filterzaehler (28934-28946) und den
                 # Fehlerspeicher (24150-24194); die blieben sonst dauerhaft leer.
                 # Aufwand unkritisch: ~72 statt 13 Register = 7 s je 30-s-Zyklus.
                 hv.append((ARB_HV_POLL, r))
+            elif r["unit_id"] in extra_units:
+                # weiteres Modul (z. B. PS 143), nur wenn mit --poll-units verlangt: nur LESEN
+                extra.append((system_poll_arb(r["unit_id"]), r))
         # HP-1: Sollzustand festhalten -- welche Register FRAGEN wir ueberhaupt ab?
         # Ohne diese Menge faellt ein Register, das die Anlage ueberhaupt nicht
         # beantwortet, nach zwei Neustarts aus JEDEM Netz: es ist dann weder `stale`
         # (nicht mehr im Warm-Cache, weil save_cache nur Bestaetigtes sichert) noch
         # `frozen` (nie einen Zeitstempel bekommen) -- es verschwindet einfach.
         # Genau das passiert mit 25613/25614/27467.
-        for _arb, _r in (wez + hv):
+        for _arb, _r in (wez + hv + extra):
             for _r2 in self.regmap.by_dp.get((_r["fg"], _r["fn"], _r["dp"]), []):
-                self._poll_regs.add(_r2["reg"])
+                # nur die Register des GEFRAGTEN Geraets: frueher galten auch die gleichnamigen
+                # Datenpunkte nicht gepollter Module (z. B. PS 143) als "gepollt, nie beantwortet"
+                if _r2.get("unit_id") == _r.get("unit_id"):
+                    self._poll_regs.add(_r2["reg"])
+        self._extra_targets = extra
         return wez, hv
+
+    def _target_answered(self, r):
+        """Hat das Geraet dieses Ziels den Datenpunkt seit dem Start je beantwortet?"""
+        seen = self._seen_from_can
+        for x in self.regmap.by_dp.get((r["fg"], r["fn"], r["dp"]), []):
+            if x.get("unit_id") == r.get("unit_id") and x["reg"] in seen:
+                return True
+        return False
 
     def poll_targets(self, targets, interval, label="poll"):
         import can
-        while True:
+        skip_every = int(getattr(self.args, "dead_skip", 0) or 0)
+        n = 0
+        while not self._stop.is_set():
+            n += 1
             t0 = time.time()
+            slow = set()
+            if skip_every > 1 and n > DEAD_AFTER:
+                slow = {id(r) for _a, r in targets if not self._target_answered(r)}
+                if len(slow) == len(targets):
+                    slow = set()        # antwortet gar nichts (Anlage aus?): alles weiter fragen
+                if len(slow) != self._slow.get(label, 0):
+                    log.info("Poll %s: %d von %d Zielen ohne Antwort, die nur noch jeden %d. Durchlauf gefragt werden",
+                             label, len(slow), len(targets), skip_every)
+                self._slow[label] = len(slow)
             for arb, r in targets:
+                if slow and id(r) in slow and n % skip_every:
+                    continue
                 payload = bytes([0x01, OP_GET, r["fg"] & 0xFF, r["fn"] & 0xFF,
                                  (r["dp"] >> 8) & 0xFF, r["dp"] & 0xFF])
                 try:
@@ -564,7 +711,8 @@ class Bridge:
             # ECHTE Erwartungsintervall je Register -- NICHT --poll-interval, denn der
             # WEZ-Sweep allein dauert ~304 x poll_delay.
             self._sweep_s[label] = (time.time() - t0) + interval
-            time.sleep(interval)
+            if self._stop.wait(interval):
+                return
 
     # ----- Schreiben: Modbus FC6 -> CAN SET -----
     def on_write(self, address, values):
@@ -584,6 +732,12 @@ class Bridge:
             if r.get("unit_id") not in WRITE_UNITS:
                 log.warning("ABGELEHNT reg %d (%s): Schreiben auf UnitId %s nicht unterstuetzt (nur %s)",
                             reg, r.get("name"), r.get("unit_id"), sorted(WRITE_UNITS))
+                continue
+            # 0b) 32-Bit-Werte: das SET unten kennt nur 1 oder 2 Datenbytes. Ein U32/S32 ginge
+            #     gekuerzt auf den Bus (halber Wert). Kein solcher Datenpunkt ist geprueft -> ablehnen.
+            if (r.get("type") or "").upper() in ("U32", "S32"):
+                log.warning("ABGELEHNT reg %d (%s): 32-Bit-Register werden nicht geschrieben",
+                            reg, r.get("name"))
                 continue
             # 1) Whitelist
             if reg not in current_whitelist():
@@ -689,6 +843,12 @@ class Bridge:
             threading.Thread(target=self.poll_targets, args=(wez, self.args.poll_interval, "wez"), daemon=True).start()
             if hv:
                 threading.Thread(target=self.poll_targets, args=(hv, 5.0, "hv"), daemon=True).start()
+            extra = getattr(self, "_extra_targets", [])
+            if extra:
+                log.info("Poll: %d Ziele weiterer Module (--poll-units %s), nur lesend, alle %ss",
+                         len(extra), self.args.poll_units, self.args.poll_interval)
+                threading.Thread(target=self.poll_targets,
+                                 args=(extra, self.args.poll_interval, "extra"), daemon=True).start()
             if fast and self.args.fast_interval > 0:
                 threading.Thread(target=self.poll_targets,
                                  args=(fast, self.args.fast_interval, "fast"), daemon=True).start()
@@ -763,6 +923,14 @@ def main():
     ap.add_argument("--poll-delay", type=float, default=0.1)
     ap.add_argument("--fast-interval", type=float, default=5.0,
                     help="Pollintervall der Live-Register (FAST_REGS); 0 = aus")
+    ap.add_argument("--dead-skip", type=int, default=10,
+                    help="Datenpunkte, die nie antworten, nur jeden N-ten Durchlauf fragen (0 oder 1 = immer fragen)")
+    ap.add_argument("--poll-units", default="",
+                    help="weitere UnitIds nur lesend abfragen, kommagetrennt, z. B. 143 fuer das PS-Modul "
+                         "(GET wie die Anlage selbst: 0x1FE08800 | UnitId); die Register muessen in registers.json stehen")
+    ap.add_argument("--wez-system-id", action="store_true",
+                    help="weitere Waermeerzeuger (WEZ 2..16) mit der ID der Anlage fragen (0x1FE00802 fuer WEZ 2) "
+                         "statt mit HoxPis eigener msg_id 6")
     ap.add_argument("--no-poll", action="store_true")
     ap.add_argument("--enable-write", action="store_true",
                     help="erlaubt Modbus-FC6/16 -> CAN-SET (Schreiben auf die WP). Default AUS = nur lesen.")
