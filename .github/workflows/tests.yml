@@ -1,0 +1,33 @@
+name: tests
+
+on:
+  push:
+    paths-ignore: ["wissen/**", "docs/**", "*.md"]
+  pull_request:
+    paths-ignore: ["wissen/**", "docs/**", "*.md"]
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {python: "3.12", pymodbus: "3.6.9"}    # long-running reference installation
+          - {python: "3.13", pymodbus: "3.8.6"}    # Debian 13 (python3-pymodbus)
+          - {python: "3.13", pymodbus: "3.12.1"}   # newest supported
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install pytest pyflakes python-can "pymodbus==${{ matrix.pymodbus }}" "mcp>=1.12,<2"
+      - name: Syntax of every script
+        run: python -m compileall -q bridge mcp dashboard exporter mqtt panel tools watch keepalive
+      - name: Undefined names
+        run: python -m pyflakes bridge mcp dashboard exporter mqtt panel tools watch keepalive | (! grep -E "undefined name|invalid syntax")
+      - run: bash -n install.sh backup/hoxpi_backup.sh
+      - run: python -m pytest -q tests

@@ -37,3 +37,6 @@ esp32-gateway/test/out_*.json
 esp32-gateway/test/out_*.jsonl
 nvs_config.csv
 nvs.bin
+
+# Tests
+.pytest_cache/
