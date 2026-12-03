@@ -1597,6 +1597,10 @@ function stoggle(on){
         ("update_check","\U0001F514",("Update-Hinweis","Update notice"),
          ("Fragt einmal pro Woche bei GitHub, ob es eine neue HoxPi-Version gibt, und zeigt sie hier oben an. Dabei wird nichts über deine Anlage übertragen; GitHub zählt nur den Abruf (daraus entsteht die Zahl aktiver Installationen im README).",
            "Checks GitHub once a week for a new HoxPi version and shows it at the top of this page. Nothing about your system is sent; GitHub only counts the download (this gives the number of active installations in the README)."),False),
+        # Selbstupdate (tools/hoxpi_autoupdate.py, root-Cron taeglich) - nur mit ausdruecklichem true
+        ("auto_update","\U0001F504",("Automatische Updates","Automatic updates"),
+         ("Spielt neue HoxPi-Versionen von selbst ein, wenn sie vom Projekt unterschrieben und einige Tage alt sind (Vorgabe 3). Ersetzt nur Programmdateien, die es hier schon gibt; Einstellungen bleiben unberührt. Läuft danach ein Dienst nicht, wird alles zurückgespielt und die Version nicht noch einmal versucht. Prüfen ohne Ändern: sudo python3 /usr/local/lib/hoxpi/hoxpi_autoupdate.py --check",
+           "Installs new HoxPi versions by itself once they are signed by the project and a few days old (default 3). Only replaces program files that already exist here; settings stay untouched. If a service does not run afterwards, everything is rolled back and that version is not tried again. Check without changing: sudo python3 /usr/local/lib/hoxpi/hoxpi_autoupdate.py --check"),False),
         # Schwarmwissen (tools/hoxpi_schwarm.py, Cron taeglich) - nur mit ausdruecklicher Zustimmung, Vorgabe AUS
         ("schwarm","\U0001F41D",("Schwarmwissen (dem Projekt helfen)","Swarm knowledge (help the project)"),
          ("HoxPi-Installationen tauschen anonym Strukturwissen aus: welche Datenpunkte an deiner Anlage antworten und welche nie, dazu die Nummern der Störungen der letzten 90 Tage. Keine Messwerte, keine Zeitpunkte, keine Adresse, keine Seriennummer. Das Paket wird mit einem Zufallsschlüssel unterschrieben und auf öffentlichen Nostr-Relays abgelegt (dezentral, kein HoxPi-Server, kein offener Port; die Relay-Betreiber sehen dabei wie jeder Webserver deine IP-Adresse). Zurück bekommst du Hinweise aus mindestens 3 baugleichen Anlagen. An deiner Anlage wird dadurch nie etwas verstellt. Ausschalten zieht dein Paket zurück. Ansehen, was gesendet wird: python3 /home/admin/hoxpi_schwarm.py --show",
@@ -1782,6 +1786,18 @@ function stoggle(on){
                 if key == "mqtt_ha":
                     a = subprocess.run(["systemctl","is-active","hoval-mqtt"],capture_output=True,text=True,timeout=4).stdout.strip()=="active"
                     return (L("Dienst läuft","service running") if a else L("Dienst gestoppt","service stopped")), False
+                if key == "auto_update":
+                    try:
+                        with open("/home/admin/hoxpi-autoupdate.json", encoding="utf-8") as _f: au = json.load(_f)
+                    except (OSError, ValueError): au = {}
+                    if not isinstance(au, dict) or not au.get("checked"):
+                        return L("läuft beim nächsten täglichen Lauf","runs at the next daily run"), False
+                    t = datetime.datetime.fromtimestamp(au["checked"]).strftime("%d.%m. %H:%M")
+                    stt = str(au.get("state", ""))
+                    txt = {"aktuell": L("aktuell","up to date"), "aktualisiert": L("aktualisiert auf","updated to") + " " + str(au.get("installed", ""))[:12],
+                           "wartezeit": L("neue Version in Wartezeit","new version in waiting period"),
+                           "offline": L("GitHub nicht erreichbar","GitHub not reachable")}.get(stt) or str(au.get("text", stt))[:160]
+                    return f"{txt} · {L('geprüft','checked')} {t}", stt in ("zurueckgespielt", "paketfehler")
                 if key == "schwarm":
                     sw = schwarm_info()
                     if not sw.get("checked"):
@@ -1815,7 +1831,7 @@ function stoggle(on){
         for key,icon,title,desc,crit in self.FEAT_META:
             title = L(*title); desc = L(*desc)
             on = bool(feats.get(key, {}).get("enabled", True))
-            if key == "schwarm":      # Zustimmung noetig: nur ein ausdrueckliches true gilt
+            if key in ("schwarm", "auto_update"):      # nur ein ausdrueckliches true gilt
                 on = isinstance(feats.get(key), dict) and feats[key].get("enabled") is True
             sline, alarm = stat(key)
             pill_bg = "#fdeaea" if alarm else ("#eafaf1" if on else "#f0f1f4")

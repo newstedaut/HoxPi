@@ -1,0 +1,22 @@
+{
+ "v": 1,
+ "hinweis": "Welche Programmdateien das Selbstupdate (tools/hoxpi_autoupdate.py) ersetzen darf. Nur Dateien, die es am Ziel schon gibt. Keine Einstellungen.",
+ "files": [
+  {"src": "bridge/hoval_bridge.py", "dst": "/opt/hoxpi/hoval_bridge.py", "restart": "hoval-bridge"},
+  {"src": "dashboard/hoval_status.py", "dst": "/opt/hoxpi/hoval_status.py", "restart": "hoval-status"},
+  {"src": "dashboard/verlauf_module.py", "dst": "/opt/hoxpi/verlauf_module.py", "restart": "hoval-status"},
+  {"src": "dashboard/display_module.py", "dst": "/opt/hoxpi/display_module.py", "restart": "hoval-status"},
+  {"src": "exporter/hoval_exporter.py", "dst": "/opt/hoxpi/hoval_exporter.py", "restart": "hoval-exporter"},
+  {"src": "assistant/hoxpi_assistent.html", "dst": "/opt/hoxpi/hoxpi_assistent.html"},
+  {"src": "panel/hoxpi_panel.py", "dst": "/opt/hoxpi/hoxpi_panel.py", "restart": "hoxpi-panel"},
+  {"src": "mqtt/hoval_mqtt.py", "dst": "{HOME}/hoval-mqtt/hoval_mqtt.py", "restart": "hoval-mqtt"},
+  {"src": "mcp/hoxpi_mcp.py", "dst": "{HOME}/hoxpi-mcp/hoxpi_mcp.py", "restart": "hoxpi-mcp"},
+  {"src": "keepalive/hoval_keepalive.py", "dst": "{HOME}/hoval_keepalive.py"},
+  {"src": "watch/hoval_watch.py", "dst": "{HOME}/hoval_watch.py"},
+  {"src": "watch/hoval_sollzustand.py", "dst": "{HOME}/hoval_sollzustand.py"},
+  {"src": "backup/hoxpi_backup.sh", "dst": "{HOME}/hoxpi_backup.sh"},
+  {"src": "tools/hoxpi_update_check.py", "dst": "{HOME}/hoxpi_update_check.py"},
+  {"src": "tools/hoxpi_schwarm.py", "dst": "{HOME}/hoxpi_schwarm.py"},
+  {"src": "tools/hoxpi_autoupdate.py", "dst": "/usr/local/lib/hoxpi/hoxpi_autoupdate.py"}
+ ]
+}

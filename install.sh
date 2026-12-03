@@ -112,7 +112,7 @@ for f in tools/gen_registers.py tools/gen_reg_texts.py bridge/hoval_bridge.py br
          dashboard/hoval_status.py dashboard/verlauf_module.py dashboard/display_module.py \
          exporter/hoval_exporter.py hoxpi-features.example.json \
          keepalive/hoval_keepalive.py watch/hoval_watch.py backup/hoxpi_backup.sh \
-         tools/hoxpi_update_check.py tools/hoxpi_schwarm.py VERSION \
+         tools/hoxpi_update_check.py tools/hoxpi_schwarm.py tools/hoxpi_autoupdate.py update-manifest.json VERSION \
          systemd/hoval-bridge.service systemd/hoval-status.service systemd/hoval-exporter.service; do
   [ -f "$f" ] || MISSING="$MISSING $f"
 done
@@ -287,6 +287,34 @@ open(p, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
 PYEOF
   fi
 fi
+# Selbstupdate: spielt neue, vom Projektschluessel unterschriebene Versionen von selbst ein (root, taeglich).
+# Ersetzt nur vorhandene Programmdateien, prueft danach die Dienste und spielt bei einem Fehler alles zurueck.
+run install -d -m 755 /usr/local/lib/hoxpi
+run install -m 755 -o root -g root tools/hoxpi_autoupdate.py /usr/local/lib/hoxpi/hoxpi_autoupdate.py
+AU_EXPLICIT=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('ja' if isinstance(d.get('auto_update'),dict) and 'enabled' in d['auto_update'] else '')" "$HOME_ADM/hoxpi-features.json" 2>/dev/null || true)
+if [ -n "$AU_EXPLICIT" ]; then
+  echo "  Selbstupdate: bestehende Einstellung in hoxpi-features.json bleibt"
+else
+  echo ""
+  echo "  HoxPi kann sich selbst aktuell halten: Neue Versionen werden nur eingespielt, wenn sie vom"
+  echo "  Projekt unterschrieben und einige Tage alt sind. Einstellungen bleiben unberuehrt; laeuft nach"
+  echo "  dem Update ein Dienst nicht, wird alles zurueckgespielt. Abschaltbar im Dashboard."
+  if ask_ja "HoxPi automatisch aktuell halten?"; then AU=true; else AU=false; fi
+  if [ "$DRY" = "1" ]; then echo "  [dry-run] hoxpi-features.json: auto_update.enabled=$AU"
+  else python3 - "$HOME_ADM/hoxpi-features.json" "$AU" <<'PYEOF'
+import json, sys
+p, v = sys.argv[1], sys.argv[2] == "true"
+d = json.load(open(p))
+a = d.get("auto_update") if isinstance(d.get("auto_update"), dict) else {}
+a["enabled"] = v
+d["auto_update"] = a
+open(p, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
+PYEOF
+  fi
+fi
+AU_LINE="$(( RANDOM % 60 )) $(( RANDOM % 24 )) * * * root HOXPI_HOME=$HOME_ADM /usr/bin/python3 /usr/local/lib/hoxpi/hoxpi_autoupdate.py >/dev/null 2>&1"
+if [ "$DRY" = "1" ]; then echo "  [dry-run] /etc/cron.d/hoxpi-autoupdate: $AU_LINE"
+else printf '# HoxPi-Selbstupdate (tut nichts, solange auto_update in hoxpi-features.json nicht eingeschaltet ist)\n%s\n' "$AU_LINE" > /etc/cron.d/hoxpi-autoupdate; chmod 644 /etc/cron.d/hoxpi-autoupdate; fi
 SW_MIN=$(( RANDOM % 60 )); SW_STD=$(( RANDOM % 24 ))
 CRONLINES="$CRONLINES
 $SW_MIN $SW_STD * * * HOXPI_HOME=$HOME_ADM /usr/bin/python3 $HOME_ADM/hoxpi_schwarm.py >/dev/null 2>&1"

@@ -13,6 +13,8 @@ HoxPi is meant for a trusted home network; see *Security notes* in the README fo
 Outbound connections HoxPi makes on its own: the weekly update notice
 (`tools/hoxpi_update_check.py`, HTTPS GET of `github.com/newstedaut/HoxPi/releases/latest/download/latest.json`,
 max. 4 KB, nothing sent). Turn it off in the dashboard or with `"update_check": {"enabled": false}` in `hoxpi-features.json`.
+Automatic updates (`tools/hoxpi_autoupdate.py`, if enabled): downloads a release package from GitHub and installs it only
+if it matches a signature made with the project key, which is not stored on GitHub; see `docs/AUTOUPDATE.md`.
 Only if you opted in: swarm knowledge (`tools/hoxpi_schwarm.py`, once a day, outbound `wss://` to public Nostr relays,
 structure data only, display-only on the receiving side; see `docs/SCHWARM.md`).
 

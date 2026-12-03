@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Betreuer-Werkzeug: ein HoxPi-Release fuer das Selbstupdate unterschreiben.
+
+  python tools/hoxpi_release_sign.py PAKET.tar.gz VERSION SCHLUESSELDATEI [--von-hand]
+
+Schreibt hoxpi-<VERSION>.sig.json neben das Paket. Der Projektschluessel bleibt auf dem Rechner
+des Betreuers und kommt nie ins Repo. --von-hand: Version wird angezeigt, aber nicht von selbst
+eingespielt (wenn das Update neue Pakete, Dienste oder install.sh braucht).
+"""
+import hashlib
+import json
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hoxpi_autoupdate as A   # noqa: E402
+import hoxpi_schwarm as S      # noqa: E402
+
+
+def sign(tar_path, version, key, created=None, auto=True):
+    with open(tar_path, "rb") as f:
+        data = f.read()
+    if not A.VERSION_RE.match(version) or not 0 < len(data) <= A.MAX_TAR:
+        raise ValueError("Version oder Paketgroesse ungueltig")
+    created = int(created or time.time())
+    sha = hashlib.sha256(data).hexdigest()
+    sig = S.schnorr_sign(A.release_digest(version, sha, len(data), created, auto), key, os.urandom(32)).hex()
+    return {"version": version, "sha256": sha, "size": len(data), "created": created, "auto": auto, "sig": sig}
+
+
+def main(argv):
+    args = [a for a in argv if not a.startswith("--")]
+    if len(args) != 3:
+        print(__doc__)
+        return 1
+    key = S.load_key(args[2], create=False)
+    if not key:
+        print("Schluesseldatei nicht lesbar")
+        return 1
+    if S.pubkey_gen(key).hex() != A.PROJECT_PUB:
+        print("Das ist nicht der Projektschluessel")
+        return 1
+    doc = sign(args[0], args[1], key, auto="--von-hand" not in argv)
+    A.check_sig(doc, args[1], time.time())
+    out = os.path.join(os.path.dirname(os.path.abspath(args[0])), "hoxpi-%s.sig.json" % args[1])
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(doc, f)
+    print(out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
