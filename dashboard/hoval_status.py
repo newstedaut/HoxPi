@@ -430,6 +430,8 @@ FEATURE_JS_EN = [
      "'Turn off input '+dp+'?\\n\\nThis input keeps the bus-driven control. Turn off only for tests – otherwise heating/cooling may fail.'"),
     ("'Keepalive wirklich abschalten?\\n\\nOhne Keepalive driften die bus-getriebenen Einstellungen evtl. weg – die relais-freie Heiz-/Kühlsteuerung kann ausfallen. Nur für Tests!'",
      "'Really turn off keepalive?\\n\\nWithout keepalive the bus-driven settings may drift – relay-free heating/cooling control can fail. Tests only!'"),
+    ("'Dem Projekt helfen und Schwarmwissen einschalten?\\n\\nDein HoxPi sendet dann anonym, welche Datenpunkte antworten, und die Nummern der Störungen der letzten 90 Tage an öffentliche Nostr-Relays. Keine Messwerte, keine Adresse. Jederzeit hier abschaltbar.'",
+     "'Help the project and turn on swarm knowledge?\\n\\nYour HoxPi will then anonymously send which datapoints answer and the numbers of the faults of the last 90 days to public Nostr relays. No measured values, no address. Can be turned off here at any time.'"),
     ("'\u2713 gespeichert'", "'\u2713 saved'"),
     ("'Fehler: '", "'Error: '"),
 ]
@@ -970,6 +972,54 @@ def update_info():
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
+
+SCHWARM_F = "/home/admin/hoxpi-schwarm.json"
+
+def schwarm_info():
+    """Ergebnis von tools/hoxpi_schwarm.py (leer, wenn abgeschaltet oder nie gelaufen)."""
+    try:
+        with open(SCHWARM_F, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+def schwarm_panel():
+    """Hinweise aus dem Schwarm. Alles aus der Datei wird als fremder Text behandelt (escaped, Zahlen geprueft)."""
+    g = schwarm_info().get("swarm")
+    if not isinstance(g, dict):
+        return ""
+    def items(lst, text):
+        out = []
+        for it in (lst if isinstance(lst, list) else [])[:40]:
+            if not isinstance(it, dict): continue
+            reg = it.get("reg"); n = it.get("ok") if it.get("ok") else it.get("never")
+            if not isinstance(n, int): continue
+            label = (f"{reg} {rt_name(reg)}" if isinstance(reg, int) else str(it.get("dp", ""))[:24])
+            out.append("<li><code>" + html.escape(label) + "</code> – " + html.escape(text % n) + "</li>")
+        return out
+    a = items(g.get("only_me_dead"), L("antwortet bei %d baugleichen Anlagen, bei dir nicht (Fühler nicht verbaut oder nicht angeschlossen?)",
+                                       "answers on %d systems of the same build but not on yours (sensor not fitted or not connected?)"))
+    b = items(g.get("dead_everywhere"), L("antwortet bei keiner von %d Anlagen (bei dir also kein Fehler)",
+                                          "answers on none of %d systems (so not a fault on yours)"))
+    fl = []
+    mine = set(x for x in g.get("my_faults", []) if isinstance(x, int)) if isinstance(g.get("my_faults"), list) else set()
+    for c, n in list(g.get("faults", {}).items())[:15] if isinstance(g.get("faults"), dict) else []:
+        if not (str(c).isdigit() and isinstance(n, int)): continue
+        k = int(c) + 1
+        fl.append("<li><code>%s:%02d</code> (Code %d) – %s%s</li>" % ("IWBE"[(k >> 6) & 3], k & 63, int(c),
+                  html.escape(L("bei %d von %d Anlagen in den letzten 90 Tagen", "on %d of %d systems in the last 90 days") % (n, g.get("fault_peers", 0) if isinstance(g.get("fault_peers"), int) else 0)),
+                  (" · <b>" + L("auch bei dir","also on yours") + "</b>") if int(c) in mine else ""))
+    if not (a or b or fl):
+        return ('<div class="note" style="margin:.2rem 0 .8rem">' + L("Noch keine Hinweise. Eine Aussage braucht mindestens 3 baugleiche Anlagen im Schwarm.",
+                "No hints yet. A statement needs at least 3 systems of the same build in the swarm.") + '</div>')
+    def block(title, lst):
+        return ('<details style="margin:.3rem 0"><summary style="cursor:pointer;font-weight:600">' + html.escape(title) + f' ({len(lst)})</summary>'
+                '<ul style="line-height:1.7;font-size:.88rem">' + "".join(lst) + '</ul></details>') if lst else ""
+    return ('<div style="padding:.2rem 0 .8rem;border-bottom:1px solid #eceff3">'
+            + block(L("Nur bei dir ohne Antwort","Silent only on yours"), a)
+            + block(L("Überall ohne Antwort","Silent everywhere"), b)
+            + block(L("Häufige Störungen im Schwarm","Common faults in the swarm"), fl) + '</div>')
 
 def update_banner():
     u = update_info()
@@ -1547,6 +1597,10 @@ function stoggle(on){
         ("update_check","\U0001F514",("Update-Hinweis","Update notice"),
          ("Fragt einmal pro Woche bei GitHub, ob es eine neue HoxPi-Version gibt, und zeigt sie hier oben an. Dabei wird nichts über deine Anlage übertragen; GitHub zählt nur den Abruf (daraus entsteht die Zahl aktiver Installationen im README).",
            "Checks GitHub once a week for a new HoxPi version and shows it at the top of this page. Nothing about your system is sent; GitHub only counts the download (this gives the number of active installations in the README)."),False),
+        # Schwarmwissen (tools/hoxpi_schwarm.py, Cron taeglich) - nur mit ausdruecklicher Zustimmung, Vorgabe AUS
+        ("schwarm","\U0001F41D",("Schwarmwissen (dem Projekt helfen)","Swarm knowledge (help the project)"),
+         ("HoxPi-Installationen tauschen anonym Strukturwissen aus: welche Datenpunkte an deiner Anlage antworten und welche nie, dazu die Nummern der Störungen der letzten 90 Tage. Keine Messwerte, keine Zeitpunkte, keine Adresse, keine Seriennummer. Das Paket wird mit einem Zufallsschlüssel unterschrieben und auf öffentlichen Nostr-Relays abgelegt (dezentral, kein HoxPi-Server, kein offener Port; die Relay-Betreiber sehen dabei wie jeder Webserver deine IP-Adresse). Zurück bekommst du Hinweise aus mindestens 3 baugleichen Anlagen. An deiner Anlage wird dadurch nie etwas verstellt. Ausschalten zieht dein Paket zurück. Ansehen, was gesendet wird: python3 /home/admin/hoxpi_schwarm.py --show",
+           "HoxPi installations anonymously exchange structural knowledge: which datapoints answer on your system and which never do, plus the numbers of the faults of the last 90 days. No measured values, no timestamps, no address, no serial number. The packet is signed with a random key and stored on public Nostr relays (decentralised, no HoxPi server, no open port; like any web server, the relay operators see your IP address). In return you get hints from at least 3 systems of the same build. Nothing on your system is ever changed by this. Turning it off withdraws your packet. See what is sent: python3 /home/admin/hoxpi_schwarm.py --show"),False),
     ]
     WATCH_CONF_F = "/home/admin/hoval-watch/config.json"
     WATCH_DEFAULTS = {"mqtt": True, "webhook_url": None, "max_starts_per_h": 5, "ww_delta_k": 10, "ww_hours": 4}
@@ -1728,6 +1782,17 @@ function stoggle(on){
                 if key == "mqtt_ha":
                     a = subprocess.run(["systemctl","is-active","hoval-mqtt"],capture_output=True,text=True,timeout=4).stdout.strip()=="active"
                     return (L("Dienst läuft","service running") if a else L("Dienst gestoppt","service stopped")), False
+                if key == "schwarm":
+                    sw = schwarm_info()
+                    if not sw.get("checked"):
+                        return L("läuft beim nächsten täglichen Abgleich","runs at the next daily exchange"), False
+                    g = sw.get("swarm", {})
+                    t = datetime.datetime.fromtimestamp(sw["checked"]).strftime("%d.%m. %H:%M")
+                    nh = len(g.get("only_me_dead", [])) + len(g.get("dead_everywhere", []))
+                    sent = (L("gesendet an","sent to") + f" {len(sw.get('pub_relays', []))} Relays") if sw.get("pub_ts") else (
+                        L("noch nichts gesendet (Bridge muss 6 h laufen)","nothing sent yet (bridge must run 6 h)"))
+                    return (f"{g.get('peers', 0)} {L('andere Anlagen','other systems')} · {g.get('peers_similar', 0)} {L('baugleich','same build')} · "
+                            f"{nh} {L('Hinweise','hints')} · {sent} · {t}"), False
                 if key == "update_check":
                     u = update_info()
                     if u.get("checked"):
@@ -1750,6 +1815,8 @@ function stoggle(on){
         for key,icon,title,desc,crit in self.FEAT_META:
             title = L(*title); desc = L(*desc)
             on = bool(feats.get(key, {}).get("enabled", True))
+            if key == "schwarm":      # Zustimmung noetig: nur ein ausdrueckliches true gilt
+                on = isinstance(feats.get(key), dict) and feats[key].get("enabled") is True
             sline, alarm = stat(key)
             pill_bg = "#fdeaea" if alarm else ("#eafaf1" if on else "#f0f1f4")
             pill_co = "#d6202f" if alarm else ("#0a8f4f" if on else "#8893a2")
@@ -1773,6 +1840,8 @@ function stoggle(on){
                 + btn_tx + '</button></div>')
             if key == "watch" and on:
                 rows.append(self.watch_config_panel())
+            if key == "schwarm" and on:
+                rows.append(schwarm_panel())
             if key == "keepalive" and on:
                 kd = feats.get("keepalive_dps", {})
                 subs = []
@@ -1812,6 +1881,7 @@ function wsave(){
  }).catch(function(e){document.getElementById('wc_msg').textContent='Fehler: '+e;});
 }
 function ftoggle(key,on,crit){
+ if(key==='schwarm'&&on&&!confirm('Dem Projekt helfen und Schwarmwissen einschalten?\\n\\nDein HoxPi sendet dann anonym, welche Datenpunkte antworten, und die Nummern der Störungen der letzten 90 Tage an öffentliche Nostr-Relays. Keine Messwerte, keine Adresse. Jederzeit hier abschaltbar.'))return;
  if(crit&&!on&&!confirm('Keepalive wirklich abschalten?\\n\\nOhne Keepalive driften die bus-getriebenen Einstellungen evtl. weg – die relais-freie Heiz-/Kühlsteuerung kann ausfallen. Nur für Tests!'))return;
  fetch('/api/feature',{method:'POST',body:JSON.stringify({key:key,on:on,confirm:true})}).then(function(r){return r.json();}).then(function(j){
   if(j.ok){location.reload();}else{alert('Fehler: '+j.fehler);}

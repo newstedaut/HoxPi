@@ -4,18 +4,22 @@
 #                      sudo bash install.sh --yes      (alles automatisch, inkl. Grafana/MQTT)
 #                      bash install.sh --dry-run       (nur zeigen, was passieren wuerde - aendert NICHTS,
 #                                                       braucht kein root; mit --yes kombinierbar)
+#                      --schwarm / --kein-schwarm      (Schwarmwissen ohne Rueckfrage ein/aus; --yes allein
+#                                                       schaltet es NICHT ein, dafuer braucht es eine Zustimmung)
 # Getestet auf: Raspberry Pi 4 (2 GB), Debian 13, USB-CAN DSD-TECH SH-C30G
 set -e
 set -o pipefail
 
-YES=0; DRY=0
+YES=0; DRY=0; SCHWARM=""
 for arg in "$@"; do
   case "$arg" in
     --yes|-y)      YES=1 ;;
     --dry-run|-n)  DRY=1 ;;
+    --schwarm)     SCHWARM=ja ;;
+    --kein-schwarm) SCHWARM=nein ;;
     -h|--help)
-      sed -n '2,7p' "$0"; exit 0 ;;
-    *) echo "Unbekannte Option: $arg  (erlaubt: --yes, --dry-run, --help)"; exit 2 ;;
+      sed -n '2,9p' "$0"; exit 0 ;;
+    *) echo "Unbekannte Option: $arg  (erlaubt: --yes, --dry-run, --schwarm, --kein-schwarm, --help)"; exit 2 ;;
   esac
 done
 cd "$(dirname "$0")"
@@ -43,6 +47,15 @@ ask() {
 ask_ja() {
   if [ "$YES" = "1" ] || [ "$DRY" = "1" ]; then a=j; else read -r -p "$1 [J/n] " a; fi
   [ "$a" != "n" ] && [ "$a" != "N" ]
+}
+# ask_jn: Frage OHNE Vorgabe - es zaehlt nur ein getipptes j oder n (Zustimmung muss ausdruecklich sein).
+# Ohne Eingabemoeglichkeit (--yes, Trockenlauf, kein Terminal) gilt nein.
+ask_jn() {
+  if [ "$YES" = "1" ] || [ "$DRY" = "1" ]; then return 1; fi
+  while true; do
+    read -r -p "$1 [j/n] " a || return 1
+    case "$a" in j|J) return 0 ;; n|N) return 1 ;; *) echo "  Bitte j oder n tippen." ;; esac
+  done
 }
 warn() { echo "WARNUNG: $*"; WARN=$((WARN+1)); }
 die()  { echo "FEHLER: $*"; exit 1; }
@@ -99,7 +112,7 @@ for f in tools/gen_registers.py tools/gen_reg_texts.py bridge/hoval_bridge.py br
          dashboard/hoval_status.py dashboard/verlauf_module.py dashboard/display_module.py \
          exporter/hoval_exporter.py hoxpi-features.example.json \
          keepalive/hoval_keepalive.py watch/hoval_watch.py backup/hoxpi_backup.sh \
-         tools/hoxpi_update_check.py VERSION \
+         tools/hoxpi_update_check.py tools/hoxpi_schwarm.py VERSION \
          systemd/hoval-bridge.service systemd/hoval-status.service systemd/hoval-exporter.service; do
   [ -f "$f" ] || MISSING="$MISSING $f"
 done
@@ -239,6 +252,44 @@ open(p, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
 PYEOF
   fi
 fi
+# Schwarmwissen: taeglicher anonymer Austausch von Strukturwissen ueber oeffentliche Nostr-Relays.
+# Nur mit ausdruecklicher Zustimmung (keine Vorgabe). Das Skript wird immer installiert, tut ohne
+# "schwarm": {"enabled": true} aber nichts und baut keine Verbindung auf.
+run install -m 755 -o "$ADM" tools/hoxpi_schwarm.py "$HOME_ADM/hoxpi_schwarm.py"
+SW_EXPLICIT=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('ja' if isinstance(d.get('schwarm'),dict) and 'enabled' in d['schwarm'] else '')" "$HOME_ADM/hoxpi-features.json" 2>/dev/null || true)
+if [ -n "$SW_EXPLICIT" ] && [ -z "$SCHWARM" ]; then
+  echo "  Schwarmwissen: bestehende Einstellung in hoxpi-features.json bleibt"
+elif [ -z "$SCHWARM" ] && [ "$YES" = "1" ]; then
+  echo "  Schwarmwissen: bleibt aus (--yes fragt nicht; einschalten im Dashboard oder mit --schwarm)"
+else
+  if [ -z "$SCHWARM" ]; then
+    echo ""
+    echo "  Willst du dem Projekt helfen? (Schwarmwissen)"
+    echo "  Dein HoxPi teilt dann anonym mit anderen HoxPi, welche Datenpunkte an deiner Anlage antworten"
+    echo "  und welche nie, dazu die Nummern der Stoerungen der letzten 90 Tage. Keine Messwerte, keine"
+    echo "  Zeitpunkte, keine Adresse, keine Seriennummer. Abgelegt wird das auf oeffentlichen Nostr-Relays"
+    echo "  (dezentral, kein HoxPi-Server, kein offener Port); deren Betreiber sehen dabei wie jeder"
+    echo "  Webserver deine IP-Adresse. Zurueck bekommst du Hinweise aus baugleichen Anlagen. An deiner"
+    echo "  Anlage wird dadurch nie etwas verstellt. Jederzeit im Dashboard abschaltbar (zieht das Paket zurueck)."
+    echo "  Details: docs/SCHWARM.md"
+    if ask_jn "Schwarmwissen einschalten?"; then SCHWARM=ja; else SCHWARM=nein; fi
+  fi
+  if [ "$SCHWARM" = "ja" ]; then SW=true; else SW=false; fi
+  if [ "$DRY" = "1" ]; then echo "  [dry-run] hoxpi-features.json: schwarm.enabled=$SW"
+  else python3 - "$HOME_ADM/hoxpi-features.json" "$SW" <<'PYEOF'
+import json, sys
+p, v = sys.argv[1], sys.argv[2] == "true"
+d = json.load(open(p))
+s = d.get("schwarm") if isinstance(d.get("schwarm"), dict) else {}
+s["enabled"] = v
+d["schwarm"] = s
+open(p, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
+PYEOF
+  fi
+fi
+SW_MIN=$(( RANDOM % 60 )); SW_STD=$(( RANDOM % 24 ))
+CRONLINES="$CRONLINES
+$SW_MIN $SW_STD * * * HOXPI_HOME=$HOME_ADM /usr/bin/python3 $HOME_ADM/hoxpi_schwarm.py >/dev/null 2>&1"
 UPD_MIN=$(( RANDOM % 60 )); UPD_STD=$(( RANDOM % 24 )); UPD_TAG=$(( RANDOM % 7 ))
 CRONLINES="$CRONLINES
 $UPD_MIN $UPD_STD * * $UPD_TAG HOXPI_HOME=$HOME_ADM /usr/bin/python3 $HOME_ADM/hoxpi_update_check.py >/dev/null 2>&1"
@@ -247,7 +298,7 @@ if [ "$DRY" = "1" ]; then
   echo "$CRONLINES" | sed 's/^/             /'
 else
   TMPCRON=$(mktemp)
-  crontab -u "$ADM" -l 2>/dev/null | grep -vE "hoval_keepalive|hoval_watch|hoval_sollzustand|hoxpi_backup|hoxpi_update_check" > "$TMPCRON" || true
+  crontab -u "$ADM" -l 2>/dev/null | grep -vE "hoval_keepalive|hoval_watch|hoval_sollzustand|hoxpi_backup|hoxpi_update_check|hoxpi_schwarm" > "$TMPCRON" || true
   echo "$CRONLINES" >> "$TMPCRON"
   crontab -u "$ADM" "$TMPCRON"; rm -f "$TMPCRON"
   echo "Cronjobs fuer $ADM eingetragen (Keepalive */5, Waechter */2, Sollzustand */5, Backup 03:17, Update-Hinweis woechentlich)."
