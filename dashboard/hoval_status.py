@@ -960,6 +960,30 @@ FLAG_EN = ('<svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" aria-hid
 
 PIPHOST_JS = ('<script>/*piphost-rewrite*/(function(){var h=location.hostname;''if(!h||h==="192.0.2.50")return;''document.querySelectorAll("main code, main .v, main pre").forEach(function(el){''if(el.textContent.indexOf("192.0.2.50")>=0)''el.textContent=el.textContent.replace(/192\\.168\\.1\\.50/g,h);});})();</script>')
 
+UPDATE_F = "/home/admin/hoxpi-update.json"
+
+def update_info():
+    """Ergebnis von tools/hoxpi_update_check.py (leer, wenn abgeschaltet oder nie gelaufen)."""
+    try:
+        with open(UPDATE_F, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+def update_banner():
+    u = update_info()
+    if not u.get("update_available"):
+        return ""
+    v = html.escape(str(u.get("latest", "")))
+    url = str(u.get("url", ""))
+    if not url.startswith("https://github.com/newstedaut/HoxPi/"):
+        url = "https://github.com/newstedaut/HoxPi/releases/latest"
+    return ('<div class="note" style="margin:.6rem auto;max-width:1100px">\U0001F514 '
+            + L(f"HoxPi {v} ist verfügbar (installiert: {html.escape(str(u.get('installed') or '?'))}).",
+                f"HoxPi {v} is available (installed: {html.escape(str(u.get('installed') or '?'))}).")
+            + f' <a href="{html.escape(url)}" target="_blank" rel="noopener">' + L("Was ist neu?", "What's new?") + '</a></div>')
+
 def page(title, active, body, refresh=False, path="/"):
     rf = '<meta http-equiv=refresh content=10>' if refresh else ''
     lg = curlang()
@@ -977,7 +1001,7 @@ def page(title, active, body, refresh=False, path="/"):
     return f"""<!doctype html><html lang={lg}><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">{rf}
 <title>HoxPi · {title}</title><style>{CSS}</style></head><body>
-<header><span class="logo"><svg height="44" viewBox="0 0 150 54" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HoxPi"><polyline points="44,22 70,7 96,22" fill="none" stroke="#41bdf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text text-anchor="end" x="95" y="44" font-size="21" font-weight="700" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><tspan fill="#e2001a">H</tspan><tspan fill="#1c2531">o</tspan><tspan fill="#69b41e">x</tspan><tspan fill="#c2185b">P</tspan></text><rect x="97.2" y="33" width="2.5" height="10.5" rx="1.25" fill="#c2185b"/><path d="M98.7,25 C98.2,22 99.4,19.5 101.6,18.6 C100.2,20.6 99.8,22.8 98.7,25 z" fill="#4ea51f"/><line x1="98.8" y1="24.6" x2="101.4" y2="18.9" stroke="#2f6e12" stroke-width="0.4"/><circle cx="98.45" cy="25.7" r="1.2" fill="#e8463f"/><circle cx="100.45" cy="26.85" r="1.2" fill="#d8201c"/><circle cx="96.45" cy="26.85" r="1.2" fill="#d8201c"/><circle cx="98.45" cy="28.0" r="1.2" fill="#d8201c"/><circle cx="100.45" cy="29.15" r="1.2" fill="#b81818"/><circle cx="96.45" cy="29.15" r="1.2" fill="#b81818"/><circle cx="98.45" cy="30.3" r="1.1" fill="#a01414"/><circle cx="98.0" cy="25.4" r="0.4" fill="#ffd9d4"/><circle cx="98.0" cy="27.6" r="0.4" fill="#ffd9d4"/><rect x="44" y="48" width="18" height="3.5" rx="1.75" fill="#e2001a"/><rect x="64" y="48" width="18" height="3.5" rx="1.75" fill="#c2185b"/><rect x="84" y="48" width="18" height="3.5" rx="1.75" fill="#69b41e"/></svg></span><span class="brand">{L("für","for")} Hoval® TopTronic® E</span><nav>{nav}</nav>{sw}</header>
+<header><span class="logo"><svg height="44" viewBox="0 0 150 54" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HoxPi"><polyline points="44,22 70,7 96,22" fill="none" stroke="#41bdf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text text-anchor="end" x="95" y="44" font-size="21" font-weight="700" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><tspan fill="#e2001a">H</tspan><tspan fill="#1c2531">o</tspan><tspan fill="#69b41e">x</tspan><tspan fill="#c2185b">P</tspan></text><rect x="97.2" y="33" width="2.5" height="10.5" rx="1.25" fill="#c2185b"/><path d="M98.7,25 C98.2,22 99.4,19.5 101.6,18.6 C100.2,20.6 99.8,22.8 98.7,25 z" fill="#4ea51f"/><line x1="98.8" y1="24.6" x2="101.4" y2="18.9" stroke="#2f6e12" stroke-width="0.4"/><circle cx="98.45" cy="25.7" r="1.2" fill="#e8463f"/><circle cx="100.45" cy="26.85" r="1.2" fill="#d8201c"/><circle cx="96.45" cy="26.85" r="1.2" fill="#d8201c"/><circle cx="98.45" cy="28.0" r="1.2" fill="#d8201c"/><circle cx="100.45" cy="29.15" r="1.2" fill="#b81818"/><circle cx="96.45" cy="29.15" r="1.2" fill="#b81818"/><circle cx="98.45" cy="30.3" r="1.1" fill="#a01414"/><circle cx="98.0" cy="25.4" r="0.4" fill="#ffd9d4"/><circle cx="98.0" cy="27.6" r="0.4" fill="#ffd9d4"/><rect x="44" y="48" width="18" height="3.5" rx="1.75" fill="#e2001a"/><rect x="64" y="48" width="18" height="3.5" rx="1.75" fill="#c2185b"/><rect x="84" y="48" width="18" height="3.5" rx="1.75" fill="#69b41e"/></svg></span><span class="brand">{L("für","for")} Hoval® TopTronic® E</span><nav>{nav}</nav>{sw}</header>{update_banner()}
 <main>{body}</main>{PIPHOST_JS}
 <footer>{L("HoxPi · offenes Gateway für Hoval® TopTronic® E · unabhängiges Open-Source-Projekt, nicht mit der Hoval AG verbunden","HoxPi · open gateway for Hoval® TopTronic® E · independent open-source project, not affiliated with Hoval AG")} · <a href="https://buymeacoffee.com/quantumglitch" target="_blank" style="color:#8a94a5">☕ {L("Projekt unterstützen","Support the project")}</a> · <a href="https://www.paypal.com/donate/?hosted_button_id=HWBBHDSVD3MCC" target="_blank" style="color:#8a94a5">PayPal</a> · {datetime.datetime.now():%d.%m.%Y %H:%M}</footer>
 </body></html>"""
@@ -1520,6 +1544,9 @@ function stoggle(on){
         ("sollzustand","\U0001F6E1",("Sollzustands-Wächter","Setpoint-state guard"),
          ("Stellt nach Stromausfall oder Wartung die Grund-Betriebsart selbst wieder her (z. B. 1561 Automatik, 1478 Konstant, 27510 Strategie 3, 27546 Systembus) – Register in /home/admin/hoxpi-sollzustand.json, Schreiben nur über die Bridge-Whitelist. Pause: Datei /home/admin/WARTUNG anlegen.",
            "Restores the basic operating mode by itself after a power cut or service visit (e.g. 1561 automatic, 1478 constant, 27510 strategy 3, 27546 system bus) – registers in /home/admin/hoxpi-sollzustand.json, writes only via the bridge whitelist. Pause: create the file /home/admin/WARTUNG."),False),
+        ("update_check","\U0001F514",("Update-Hinweis","Update notice"),
+         ("Fragt einmal pro Woche bei GitHub, ob es eine neue HoxPi-Version gibt, und zeigt sie hier oben an. Dabei wird nichts über deine Anlage übertragen; GitHub zählt nur den Abruf (daraus entsteht die Zahl aktiver Installationen im README).",
+           "Checks GitHub once a week for a new HoxPi version and shows it at the top of this page. Nothing about your system is sent; GitHub only counts the download (this gives the number of active installations in the README)."),False),
     ]
     WATCH_CONF_F = "/home/admin/hoval-watch/config.json"
     WATCH_DEFAULTS = {"mqtt": True, "webhook_url": None, "max_starts_per_h": 5, "ww_delta_k": 10, "ww_hours": 4}
@@ -1601,7 +1628,7 @@ function stoggle(on){
             body = self._read_json()
             if not isinstance(body, dict) or not body:
                 self.json_out({"ok": False, "fehler": "leere/ungueltige Konfiguration"}); return
-            allowed = {"watch", "mqtt_ha", "cop_filter", "backup", "keepalive", "keepalive_dps", "assistent"}
+            allowed = {"watch", "mqtt_ha", "cop_filter", "backup", "keepalive", "keepalive_dps", "assistent", "update_check"}
             a = body.get("assistent")
             if a is not None:
                 ok_keys = {"hk", "mode", "persist", "c066", "c066l", "ha", "stand"}
@@ -1701,6 +1728,16 @@ function stoggle(on){
                 if key == "mqtt_ha":
                     a = subprocess.run(["systemctl","is-active","hoval-mqtt"],capture_output=True,text=True,timeout=4).stdout.strip()=="active"
                     return (L("Dienst läuft","service running") if a else L("Dienst gestoppt","service stopped")), False
+                if key == "update_check":
+                    u = update_info()
+                    if u.get("checked"):
+                        t = datetime.datetime.fromtimestamp(u["checked"]).strftime("%d.%m. %H:%M")
+                        if u.get("update_available"):
+                            return f"{L('neue Version','new version')} {u.get('latest')} · {L('geprüft','checked')} {t}", True
+                        if u.get("error"):
+                            return f"{L('GitHub nicht erreichbar','GitHub not reachable')} · {t}", False
+                        return f"{L('aktuell','up to date')} ({u.get('installed') or '?'}) · {L('geprüft','checked')} {t}", False
+                    return L("noch nicht geprüft","not checked yet"), False
                 if key == "backup":
                     d="/home/admin/hoxpi-backups"; fs=[x for x in _o.listdir(d) if x.endswith(".tar.gz")] if _o.path.isdir(d) else []
                     if fs:
@@ -2264,5 +2301,6 @@ class Server(socketserver.ThreadingTCPServer):
     daemon_threads = True
 
 # HOXPI_HTTP_BIND / HOXPI_HTTP_PORT: optional, e.g. 127.0.0.1 / 8080 behind a reverse proxy (default: all interfaces, port 80)
-with Server((os.environ.get("HOXPI_HTTP_BIND", ""), int(os.environ.get("HOXPI_HTTP_PORT", "80"))), H) as s:
-    s.serve_forever()
+if __name__ == "__main__":
+    with Server((os.environ.get("HOXPI_HTTP_BIND", ""), int(os.environ.get("HOXPI_HTTP_PORT", "80"))), H) as s:
+        s.serve_forever()

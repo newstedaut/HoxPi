@@ -1,0 +1,33 @@
+name: release latest.json
+
+# Haengt an jedes veroeffentlichte Release eine kleine latest.json an.
+# HoxPi-Installationen mit eingeschaltetem Update-Hinweis holen sie einmal pro Woche ab
+# (tools/hoxpi_update_check.py). Sie enthaelt nur Versionsnummer und Link.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release-Tag (z. B. v1.2.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  latest-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: latest.json bauen und hochladen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          VER="${TAG#v}"
+          echo "$VER" | grep -Eq '^[0-9]{1,3}\.[0-9]{1,3}(\.[0-9]{1,3})?$' || { echo "Tag $TAG ist keine Version"; exit 1; }
+          printf '{"version": "%s", "url": "https://github.com/%s/releases/tag/%s"}\n' "$VER" "$REPO" "$TAG" > latest.json
+          cat latest.json
+          gh release upload "$TAG" latest.json --clobber --repo "$REPO"

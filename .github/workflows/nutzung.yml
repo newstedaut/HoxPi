@@ -1,0 +1,45 @@
+name: nutzung
+
+# Zaehlt einmal pro Woche, wie oft latest.json abgerufen wurde (GitHub zaehlt Release-Downloads).
+# Jede HoxPi-Installation mit Update-Hinweis fragt einmal pro Woche -> Wochenzuwachs ~ aktive Installationen.
+# Ergebnis: Branch "nutzung" mit badge.json (shields.io) und verlauf.csv. Keine Daten von den Anlagen.
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  zaehlen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Abrufe zaehlen und Badge schreiben
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          SUMME=$(gh api "repos/$REPO/releases?per_page=100" --paginate \
+            --jq '[.[].assets[] | select(.name=="latest.json") | .download_count] | add // 0' | awk '{s+=$1} END {print s+0}')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin nutzung >/dev/null; then
+            git fetch origin nutzung && git checkout nutzung
+          else
+            git checkout --orphan nutzung && git rm -rf --quiet . && printf 'datum;summe;woche\n' > verlauf.csv
+          fi
+          VORHER=$(tail -n +2 verlauf.csv | tail -1 | cut -d';' -f2)
+          WOCHE=$(( SUMME - ${VORHER:-$SUMME} ))
+          [ -z "$VORHER" ] && WOCHE=0
+          echo "$(date -u +%F);$SUMME;$WOCHE" >> verlauf.csv
+          if [ -z "$VORHER" ]; then MSG="Zaehlung startet"; else MSG="~$WOCHE aktiv/Woche"; fi
+          printf '{"schemaVersion": 1, "label": "HoxPi", "message": "%s", "color": "2b7bb9"}\n' "$MSG" > badge.json
+          cat badge.json; tail -3 verlauf.csv
+          git add badge.json verlauf.csv
+          git commit -m "Nutzung $(date -u +%F): Summe $SUMME, Woche $WOCHE" || exit 0
+          git push origin nutzung

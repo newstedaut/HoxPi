@@ -2,7 +2,7 @@
 
 # HoxPi — open gateway for Hoval® TopTronic® E
 
-[![Buy Me a Coffee](https://img.shields.io/badge/☕-Buy%20me%20a%20coffee-ffdd00)](https://buymeacoffee.com/quantumglitch) [![PayPal](https://img.shields.io/badge/PayPal-Donate-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=HWBBHDSVD3MCC)
+[![HoxPi installations](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnewstedaut%2FHoxPi%2Fnutzung%2Fbadge.json)](https://github.com/newstedaut/HoxPi/issues/3) [![Buy Me a Coffee](https://img.shields.io/badge/☕-Buy%20me%20a%20coffee-ffdd00)](https://buymeacoffee.com/quantumglitch) [![PayPal](https://img.shields.io/badge/PayPal-Donate-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=HWBBHDSVD3MCC)
 
 **Raspberry Pi + USB-CAN adapter = a drop-in replacement for the Hoval Modbus gateway.**
 HoxPi passively reads the CAN bus of a Hoval® TopTronic® E system (heat pump, ventilation, buffer module) and exposes every datapoint as **Modbus-TCP (port 502)** — exactly like the original HovalConnect Modbus gateway. The official **Loxone Hoval templates work 1:1**, Home Assistant gets a ready-made config, and an optional **Grafana stack** provides long-term charts. Entirely local, no cloud.
@@ -95,7 +95,8 @@ The installer asks to download the **official Hoval datapoint list** (xlsx) from
 ## Security notes
 
 - **Two-factor authentication (TOTP)**: on the dashboard's *Security* page you can protect all write actions (register permissions, network/IP config, statistics toggle) with any authenticator app (Google/Microsoft Authenticator, Aegis, 1Password …) — scan the QR code, done. Sign-in lasts 30 days per browser; reading stays open. Strongly recommended before exposing the dashboard to a shared network
-- Run in a **trusted home network**; nothing leaves your network — no cloud, no telemetry
+- Run in a **trusted home network**; no cloud, no telemetry — your system's data never leaves your network
+- **Update notice** (installer asks, default *yes*, switchable in the dashboard under *Security → Functions*): once a week the Pi downloads `latest.json` (version number + link) from the GitHub release. Nothing about your system is sent, no ID. GitHub counts these downloads, which gives the installation badge above (roughly: active installations per week)
 - Writing starts disabled except for a small, curated whitelist; every write is additionally validated (range, rate limit, cold-cache)
 - The MCP server has no login of its own: if you enable `enable_write`, also set `write_clients` (and ideally `token`) — see *MCP access guard* above
 - **Modbus-TCP has no login of its own**: limit port 502 to your Loxone Miniserver / HA host with `--allow-ip 127.0.0.1,192.0.2.20` or a file `modbus_allow_ip` next to `hoval_bridge.py` (one address or network per line). Rejected or disabled writes no longer change the value other clients read
@@ -209,7 +210,8 @@ Der Installer fragt nach der **offiziellen Hoval-Datenpunktliste** (xlsx) von ho
 ## Sicherheit
 
 - **Zwei-Faktor-Authentifizierung (TOTP)**: Auf der Dashboard-Seite *Sicherheit* lassen sich alle Schreibaktionen (Register-Freigaben, Netzwerk/IP, Statistik-Schalter) mit jeder Authenticator-App schützen (Google/Microsoft Authenticator, Aegis, 1Password …) — QR-Code scannen, fertig. Anmeldung hält 30 Tage pro Browser; Lesen bleibt frei. Vor dem Betrieb in geteilten Netzen dringend empfohlen
-- Im **vertrauenswürdigen Heimnetz** betreiben; es verlässt nichts dein Netzwerk — keine Cloud, keine Telemetrie
+- Im **vertrauenswürdigen Heimnetz** betreiben; keine Cloud, keine Telemetrie — Daten deiner Anlage verlassen dein Netzwerk nie
+- **Update-Hinweis** (der Installer fragt, Vorgabe *ja*, im Dashboard unter *Sicherheit → Funktionen* abschaltbar): einmal pro Woche lädt der Pi `latest.json` (Versionsnummer + Link) vom GitHub-Release. Es wird nichts über deine Anlage gesendet, keine Kennung. GitHub zählt diese Abrufe; daraus entsteht das Badge oben (ungefähr: aktive Installationen pro Woche)
 - Schreiben ist ab Werk auf eine kleine, geprüfte Whitelist beschränkt; jeder Write wird zusätzlich validiert
 - Der MCP-Server hat keine eigene Anmeldung: wer `enable_write` einschaltet, setzt auch `write_clients` (und am besten `token`) — siehe *MCP-Zugangsschutz* oben
 - **Modbus-TCP hat keine eigene Anmeldung**: Port 502 auf den Loxone-Miniserver / HA-Rechner begrenzen, mit `--allow-ip 127.0.0.1,192.0.2.20` oder einer Datei `modbus_allow_ip` neben `hoval_bridge.py` (eine Adresse oder ein Netz pro Zeile). Abgelehnte oder gesperrte Schreibbefehle verändern den Wert, den andere Clients lesen, nicht mehr

@@ -39,6 +39,11 @@ ask() {
   if [ "$YES" = "1" ] || [ "$DRY" = "1" ]; then a=j; else read -r -p "$1 [j/N] " a; fi
   [ "$a" = "j" ] || [ "$a" = "J" ]
 }
+# ask_ja: J/n-Frage mit Vorgabe JA (leere Eingabe = ja); --yes und Trockenlauf = ja
+ask_ja() {
+  if [ "$YES" = "1" ] || [ "$DRY" = "1" ]; then a=j; else read -r -p "$1 [J/n] " a; fi
+  [ "$a" != "n" ] && [ "$a" != "N" ]
+}
 warn() { echo "WARNUNG: $*"; WARN=$((WARN+1)); }
 die()  { echo "FEHLER: $*"; exit 1; }
 # Bei einem unerwarteten Abbruch sagen, WO es geklemmt hat (statt stumm zu sterben)
@@ -94,6 +99,7 @@ for f in tools/gen_registers.py tools/gen_reg_texts.py bridge/hoval_bridge.py br
          dashboard/hoval_status.py dashboard/verlauf_module.py dashboard/display_module.py \
          exporter/hoval_exporter.py hoxpi-features.example.json \
          keepalive/hoval_keepalive.py watch/hoval_watch.py backup/hoxpi_backup.sh \
+         tools/hoxpi_update_check.py VERSION \
          systemd/hoval-bridge.service systemd/hoval-status.service systemd/hoval-exporter.service; do
   [ -f "$f" ] || MISSING="$MISSING $f"
 done
@@ -211,15 +217,40 @@ CRONLINES="*/5 * * * * /usr/bin/python3 $HOME_ADM/hoval_keepalive.py >> /tmp/kee
 */2 * * * * /usr/bin/python3 $HOME_ADM/hoval_watch.py >/dev/null 2>&1
 */5 * * * * /usr/bin/python3 $HOME_ADM/hoval_sollzustand.py >/dev/null 2>&1
 17 3 * * * /bin/bash $HOME_ADM/hoxpi_backup.sh >> $HOME_ADM/hoxpi-backups/backup.log 2>&1"
+# Update-Hinweis: einmal pro Woche latest.json vom GitHub-Release holen (nur Versionsnummer,
+# es wird NICHTS ueber die Anlage gesendet). Zufaellige Zeit, damit nicht alle Pis gleichzeitig fragen.
+run install -m 755 -o "$ADM" tools/hoxpi_update_check.py "$HOME_ADM/hoxpi_update_check.py"
+run install -m 644 -o "$ADM" VERSION "$HOME_ADM/hoxpi-version"
+UPD_EXPLICIT=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('ja' if 'update_check' in d else '')" "$HOME_ADM/hoxpi-features.json" 2>/dev/null || true)
+if [ -n "$UPD_EXPLICIT" ]; then
+  echo "  Update-Hinweis: bestehende Einstellung in hoxpi-features.json bleibt"
+else
+  echo "  HoxPi kann einmal pro Woche auf GitHub nachsehen, ob es eine neue Version gibt."
+  echo "  Dabei wird nur eine Datei mit der Versionsnummer geladen - keine Anlagedaten, keine Kennung."
+  echo "  GitHub zaehlt diese Abrufe; so sehen wir ungefaehr, wie viele HoxPi laufen. Abschaltbar im Dashboard."
+  if ask_ja "Ueber neue HoxPi-Versionen informieren?"; then UPD=true; else UPD=false; fi
+  if [ "$DRY" = "1" ]; then echo "  [dry-run] hoxpi-features.json: update_check.enabled=$UPD"
+  else python3 - "$HOME_ADM/hoxpi-features.json" "$UPD" <<'PYEOF'
+import json, sys
+p, v = sys.argv[1], sys.argv[2] == "true"
+d = json.load(open(p))
+d["update_check"] = {"enabled": v}
+open(p, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
+PYEOF
+  fi
+fi
+UPD_MIN=$(( RANDOM % 60 )); UPD_STD=$(( RANDOM % 24 )); UPD_TAG=$(( RANDOM % 7 ))
+CRONLINES="$CRONLINES
+$UPD_MIN $UPD_STD * * $UPD_TAG HOXPI_HOME=$HOME_ADM /usr/bin/python3 $HOME_ADM/hoxpi_update_check.py >/dev/null 2>&1"
 if [ "$DRY" = "1" ]; then
-  echo "  [dry-run] crontab -u $ADM: folgende Zeilen eintragen (alte hoval_keepalive/hoval_watch/hoval_sollzustand/hoxpi_backup-Zeilen ersetzen):"
+  echo "  [dry-run] crontab -u $ADM: folgende Zeilen eintragen (alte hoval_keepalive/hoval_watch/hoval_sollzustand/hoxpi_backup/hoxpi_update_check-Zeilen ersetzen):"
   echo "$CRONLINES" | sed 's/^/             /'
 else
   TMPCRON=$(mktemp)
-  crontab -u "$ADM" -l 2>/dev/null | grep -vE "hoval_keepalive|hoval_watch|hoval_sollzustand|hoxpi_backup" > "$TMPCRON" || true
+  crontab -u "$ADM" -l 2>/dev/null | grep -vE "hoval_keepalive|hoval_watch|hoval_sollzustand|hoxpi_backup|hoxpi_update_check" > "$TMPCRON" || true
   echo "$CRONLINES" >> "$TMPCRON"
   crontab -u "$ADM" "$TMPCRON"; rm -f "$TMPCRON"
-  echo "Cronjobs fuer $ADM eingetragen (Keepalive */5, Waechter */2, Sollzustand */5, Backup 03:17)."
+  echo "Cronjobs fuer $ADM eingetragen (Keepalive */5, Waechter */2, Sollzustand */5, Backup 03:17, Update-Hinweis woechentlich)."
 fi
 
 # ---------------------------------------------------------------------------
