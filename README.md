@@ -4,6 +4,9 @@
 
 [![HoxPi installations](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnewstedaut%2FHoxPi%2Fnutzung%2Fbadge.json)](https://github.com/newstedaut/HoxPi/issues/3) [![Buy Me a Coffee](https://img.shields.io/badge/☕-Buy%20me%20a%20coffee-ffdd00)](https://buymeacoffee.com/quantumglitch) [![PayPal](https://img.shields.io/badge/PayPal-Donate-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=HWBBHDSVD3MCC)
 
+> **Update to 1.3 — the last update you do by hand.** From 1.3 on HoxPi can keep itself up to date (signed releases only, with rollback):
+> `cd hoxpi && git pull && sudo bash install.sh` · Deutsch: **Auf 1.3 aktualisieren – das letzte Update von Hand.** Ab 1.3 hält sich HoxPi selbst aktuell (nur unterschriebene Versionen, mit Rückweg).
+
 **Raspberry Pi + USB-CAN adapter = a drop-in replacement for the Hoval Modbus gateway.**
 HoxPi passively reads the CAN bus of a Hoval® TopTronic® E system (heat pump, ventilation, buffer module) and exposes every datapoint as **Modbus-TCP (port 502)** — exactly like the original HovalConnect Modbus gateway. The official **Loxone Hoval templates work 1:1**, Home Assistant gets a ready-made config, and an optional **Grafana stack** provides long-term charts. Entirely local, no cloud.
 
@@ -81,6 +84,8 @@ sudo bash install.sh --yes   # fully automatic incl. Grafana; omit --yes for int
 ```
 
 Afterwards open `http://<pi-ip>/` — done. Recommended first step: set up 2FA on the *Security* page.
+
+**Update an existing installation:** `cd hoxpi && git pull && sudo bash install.sh` — your settings (`whitelist.json`, `hoxpi-features.json`, configs) are kept. From 1.3 on, answer *yes* to the automatic-update question and you will not need this again.
 
 The installer asks to download the **official Hoval datapoint list** (xlsx) from hoval.com — it is **not** included in this repository for copyright reasons. Two small generators (`tools/gen_registers.py`, `tools/gen_reg_texts.py`) build `registers.json` (register map) and `reg_texts.json` (names + descriptions DE/EN) from it locally.
 
@@ -198,6 +203,8 @@ git clone <dieses Repo> && cd hoxpi
 bash install.sh --dry-run    # optional: Trockenlauf, ändert nichts
 sudo bash install.sh
 ```
+
+**Bestehende Installation aktualisieren:** `cd hoxpi && git pull && sudo bash install.sh` – deine Einstellungen (`whitelist.json`, `hoxpi-features.json`, Configs) bleiben. Ab 1.3 bei der Frage nach automatischen Updates *ja* sagen, dann brauchst du das nicht mehr.
 
 Der Installer fragt nach der **offiziellen Hoval-Datenpunktliste** (xlsx) von hoval.com — sie ist aus Urheberrechtsgründen **nicht** im Repo enthalten. Zwei Generatoren (`tools/`) erzeugen daraus lokal `registers.json` und `reg_texts.json` (Namen + Beschreibungen DE/EN).
 
