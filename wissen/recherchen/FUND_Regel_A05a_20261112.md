@@ -7,7 +7,7 @@
 - **Ergebnisdatei:** `C:\Users\user\Claude\Projects\Heizung\IDM-Doku\Recherche_laufend\FUND_Regel_A05a_20261112.md` [sicher]
 
 ## Datenquelle
-1. **Regelwächter-Dateien auf dem HoxPi (`<LAN-IP>`, rein lesend):**
+1. **Regelwächter-Dateien auf dem HoxPi (`192.0.2.168`, rein lesend):**
    - `/home/<user>/regelwaechter/regeln.yaml` (Regel `A05a`, Zeilen `234–253`), `/home/<user>/regelwaechter/rw_pruefung.py` (Funktion `pruefe_ereignis` und `_verstoss`, Zeilen `173–290`) und `/home/<user>/regelwaechter/verstoesse.csv` [sicher]
 2. **HoxPi-Volllogger (`5-min`-Raster, `514` Register):**
    - `/home/<user>/hoxpi_fulllog/2026-10-13.csv.gz` bis `/home/<user>/hoxpi_fulllog/2026-11-13.csv` (`32` Tagesdateien, sämtliche `34` Flanken `vor('1539') != 8 and r('1539') == 8`, davon `29` bis `12.11.2026` und `5` am `13.11.2026`) [sicher]

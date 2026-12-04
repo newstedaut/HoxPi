@@ -6,7 +6,7 @@ F34: Gilt live M0 = Heiz-VL-Soll b*0,5, M1 = WW-Soll b*0,5, M10 = Aussen (b-1)*0
 Vorstand (`C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_X26_Sollwertframes_20261025.md`): M0 = floor0,5(1490 + 3 K), M1 = 1497 + 4,0 K nur bei WW-Anforderung, M10 = round(1477) auf 1 K, M12 immer 0, 1520 = M0-Echo.
 Neu: Seit 31.10. 22:01 ist 07-001 = 2,0 K (vorher 3,0). Erwartung: M0 = floor0,5(1490 + 2,0) - ohne Aenderung von 1490 muss M0 um 1 K fallen.
 
-## Datenquelle (Pi <LAN-IP>, nur gelesen)
+## Datenquelle (Pi 192.0.2.168, nur gelesen)
 - Sniffer: `/home/<user>/rs485_sniff/log/rs485_2026-11-01.log` (00:00-17:56, 4710 Master-Frames `82 10 20 17 20` per grep gefunden) und `/home/<user>/rs485_sniff/log/rs485_2026-10-31.log.gz` (21:40-22:30, 215 Frames).
 - Volllogger: `/home/<user>/hoxpi_fulllog/2026-11-01.csv`, `/home/<user>/hoxpi_fulllog/2026-10-31.csv` (5 min, Rohwert x10; Spalten 1477 Aussen, 1490 HK1-Soll von Loxone, 1497/1499 WW-Soll, 1520 WP-VL-Soll = M0-Echo, 19870 UKA).
 - Spaltenpositionen in der Kopfzeile 01.11.: 1477 = Spalte 2, 1490 = 15, 1497 = 22, 1499 = 24, 1520 = 45, 19870 = 294.

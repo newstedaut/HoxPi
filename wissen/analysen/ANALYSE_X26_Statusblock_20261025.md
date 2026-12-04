@@ -1,6 +1,6 @@
 # ANALYSE X26-Statusblock Obj 0x20: 100 oder 108 Byte? (Katalog F29, Orchestrator 25.10.2026 03:00)
 
-Quelle: passiver X26-Sniffer `~/rs485_sniff/log/rs485_2026-10-22/23/24.log.gz` (Pi <LAN-IP>, nur gelesen, Decoder `~/rs485_sniff/rs485_blk20.py` → `stream`).
+Quelle: passiver X26-Sniffer `~/rs485_sniff/log/rs485_2026-10-22/23/24.log.gz` (Pi 192.0.2.168, nur gelesen, Decoder `~/rs485_sniff/rs485_blk20.py` → `stream`).
 Skripte: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f29len_20261025_0300.py`, `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f29run_20261025_0300.sh` (auf dem Pi unter /tmp, Temp-Datei danach entfernt). Nichts gesendet, nichts an Bus/Anlage geschrieben.
 
 ## Ergebnis (sicher)

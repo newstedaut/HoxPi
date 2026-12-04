@@ -10,7 +10,7 @@ M0 = Heiz-VL-Soll b*0,5 / M1 = WW-Soll b*0,5 / M10 = Aussen (b-1)*0,5-40 / M12 =
 M1 = dp5051 + 4 K (nur bei Soll 52/57 belegt), M0 sicher Heiz-VL-Soll, M10 sicher (1-K-Stufen), M12 nicht pruefbar, M11 Bit6 = SG.
 Dieser Lauf schliesst die Luecken: (a) M1 bei Soll 50, (b) M0 quantitativ gegen 1490 + 3 K (07-001), (c) M0 waehrend WW-Ladung ohne SG, (d) M10 gegen Reg 1477 (0,1 K), (e) WW 45/50-Wechsel, (f) M12.
 
-## Quellen (Pi <LAN-IP>, nur gelesen)
+## Quellen (Pi 192.0.2.168, nur gelesen)
 - Sniffer: `/home/<user>/rs485_sniff/log/rs485_2026-10-24.log.gz` (9731 Frames `10 20 17 20`, alle CRC ok, alle len 23) und `/home/<user>/rs485_sniff/log/rs485_2026-10-25.log` (00:00-09:01, 4373 Frames, alle CRC ok).
 - Decoder: `/home/<user>/rs485_sniff/rs485_blk20.py` (`stream`), Auswerter `/tmp/or_x26soll_20261022_2300.py` (Kopie: `C:\Users\user\Claude\Projects\Heizung\Emulation\or_x26soll_20261022_2300.py`), gz per `zcat | ... /dev/stdin`.
 - Ausgaben: `/tmp/or_x26soll_24.out`, `/tmp/or_x26soll_25.out`.

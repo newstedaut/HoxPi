@@ -3,7 +3,7 @@
 Nur gelesen. Nichts an Anlage, Bus, Bridge, Cron oder Loxone verändert.
 
 ## Quellen
-- Volllogger `/home/<user>/hoxpi_fulllog/2026-10-24.csv.gz` … `2026-10-29.csv.gz`, `2026-10-30.csv`, `2026-10-31.csv` (Pi <LAN-IP>), 24.10. 00:00:02 – 31.10. 09:55:01, **2148 Zeilen** (Auftrag nannte 2136 = Stand eines früheren Abrufs; 947 Nullen identisch)
+- Volllogger `/home/<user>/hoxpi_fulllog/2026-10-24.csv.gz` … `2026-10-29.csv.gz`, `2026-10-30.csv`, `2026-10-31.csv` (Pi 192.0.2.168), 24.10. 00:00:02 – 31.10. 09:55:01, **2148 Zeilen** (Auftrag nannte 2136 = Stand eines früheren Abrufs; 947 Nullen identisch)
 - Logger-Code `/home/<user>/hoxpi_fulllog.py` (Cron `*/5`), Bridge-Code `/home/<user>/hoval-bridge/hoval_bridge.py` (Dienst `hoval-bridge.service`, `--enable-write`), Registerkatalog `/home/<user>/hoval-bridge/registers.json`
 - Bridge-Journal `journalctl -u hoval-bridge` (volatil, nur seit Boot 30.10.2026 13:28:01)
 - Live `mcp__remote-devices__hoxpi__read_register` 1490/1520/1501 am 31.10.2026 ~09:58

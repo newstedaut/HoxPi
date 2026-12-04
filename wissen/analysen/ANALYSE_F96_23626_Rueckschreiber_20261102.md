@@ -30,7 +30,7 @@ Volllogger `~/hoxpi_fulllog/2026-11-02.csv`:
 
 Vergleich: 5-min-Schritte von 23634 mit 23626 = 55, 23625 = 45, Aenderung 23627 hoechstens 1, Volllogger-Kopien im Ordner `C:\Users\user\Claude\data\vorhernachher_20261024\` bis 01.11.: n = 1.101, Schritte -2 (103), 0 (908), +2 (90), nichts anderes [sicher als Zaehlung]. Skript `or_f97_1755.py`.
 
-Projektdatei `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone` (01.11.2026 23:36): Z. 3414 AMQ181, ModbusAddress 23626, Cmd 6, RepeatRate 300; Z. 2139 VI72 (Standard 55, 40-65, [Virtueller Eingang](https://www.loxone.com/dede/kb/virtuelle-ein-ausgaenge/)); Z. 14876 Eingangsverweis, Z. 15368 Ausgangsverweis. Der einzige Fremdpartner an Port 502 des Pi ist <LAN-IP> [sicher]; dass das der Miniserver ist, ist hier nicht nachgesehen [wahrscheinlich].
+Projektdatei `C:\Users\user\Documents\Loxone\Loxone Config\Projects\Fam Betreiber UMBAU.Loxone` (01.11.2026 23:36): Z. 3414 AMQ181, ModbusAddress 23626, Cmd 6, RepeatRate 300; Z. 2139 VI72 (Standard 55, 40-65, [Virtueller Eingang](https://www.loxone.com/dede/kb/virtuelle-ein-ausgaenge/)); Z. 14876 Eingangsverweis, Z. 15368 Ausgangsverweis. Der einzige Fremdpartner an Port 502 des Pi ist 192.0.2.10 [sicher]; dass das der Miniserver ist, ist hier nicht nachgesehen [wahrscheinlich].
 
 ## Wer schreibt wiederholt? (Datei gegen Journal 02.11. ab 12:00)
 | Reg | Titel (Loxone) | Repeat s | Journal, ca. 6 h |

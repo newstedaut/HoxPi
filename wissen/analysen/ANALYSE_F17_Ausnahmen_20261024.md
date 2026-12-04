@@ -16,7 +16,7 @@ Vorlauf: `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_Sofortstart_H
 - Der Freigabe-Zeitpunkt ist im X26-Mitschnitt **direkt** sichtbar (Slave-Statusblock Byte 22/24 = wirksamer Soll im Kälteregler springt 0 → Soll). Damit braucht man für weitere Prüfungen keine 60-s-alten Modbus-Werte mehr.
 
 ## Datenquellen (alle nur gelesen)
-- **X26-Sniffer roh** am Pi (<LAN-IP>): `/home/<user>/rs485_sniff/log/rs485_2026-10-16.log.gz` … `rs485_2026-10-23.log.gz`. Dekodiert mit dem vorhandenen Parser `/home/<user>/rs485_sniff/rs485_9600parse.py` (`frames_from_log`), nur CRC-gültige Rahmen.
+- **X26-Sniffer roh** am Pi (192.0.2.168): `/home/<user>/rs485_sniff/log/rs485_2026-10-16.log.gz` … `rs485_2026-10-23.log.gz`. Dekodiert mit dem vorhandenen Parser `/home/<user>/rs485_sniff/rs485_9600parse.py` (`frames_from_log`), nur CRC-gültige Rahmen.
   - Master → Kälteregler, Obj 0x20 (23 B, Sollwertvektor): **M0** = Heiz-VL-Soll (b·0,5 °C, 0 = keine Heizanforderung), **M1** = WW-Ladesoll, **M11** Bit 6 = SG-Ready. Belegung laut `C:\Users\user\Claude\Projects\Heizung\HoxPi-Doku\ANALYSE_X26_Obj20_Sollwerte_Gegenprobe_20261022.md` und `SPEZ_X26_RS485.md`.
   - Kälteregler → Master, Obj 0x20 Selektor 0x64 (100 B Statusblock, ~1 s): **B22/B24** = Hauptregler-VL-Soll / wirksamer Soll (0 = nicht freigegeben), **B29** = WEZ-Rücklauf ((b−21)/2 °C, = FARL), **B17** = WEZ-Vorlauf, **B31** = Leistung %, **B33** = Status (= Modbus 1539: 0/51/1/4), **B88** = Mindestlaufzeit-Zähler (30-s-Schritte, 10 → 0 = 5 min).
 - **X26 ZUSTAND-Auszüge** (Modbus-Werte, bis 60 s alt): `C:\Users\user\Claude\Projects\Heizung\Emulation\or_f5_20261023_x26z_16.txt` … `_23.txt`.
