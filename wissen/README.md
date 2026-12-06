@@ -8,4 +8,4 @@ Erkenntnisse aus dem Betrieb einer Hoval UltraSource B comfort C 17 (Luft/Wasser
 - `EXPERIMENTE.md` – Eingriffsversuche mit Hypothese, Ergebnis und Rückweg
 - `analysen/`, `recherchen/`, `hoval/` – Einzelauswertungen, Quellenrecherchen, Notizen zur Hoval-Regelung
 
-Sicherheitsangaben: *sicher* (gemessen), *wahrscheinlich*, *Vermutung*. Stand: 2026-12-05. Fragen bitte als Issue.
+Sicherheitsangaben: *sicher* (gemessen), *wahrscheinlich*, *Vermutung*. Stand: 2026-12-06. Fragen bitte als Issue.
