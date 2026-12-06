@@ -40,3 +40,5 @@ nvs.bin
 
 # Tests
 .pytest_cache/
+exporter/cnt_max.json
+exporter/cnt_max.json.tmp

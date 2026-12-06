@@ -109,6 +109,17 @@ COUNTER32 = ("mwh", "zyklen", "betriebsstunden")
 # Abschaltbar mit {"counter_monoton": {"enabled": false}} in hoxpi-features.json
 # (noetig z. B. nach einem echten Zaehler-Reset, etwa bei Verdichtertausch).
 _CNT_MAX = {}
+# Keep counter maxima across restarts (otherwise e.g. operating hours fall back to 0 when the
+# controller answers 0 after a restart). Stored next to this script.
+import os as _os_cm, json as _json_cm, time as _time_cm
+_CNT_FILE = _os_cm.path.join(_os_cm.path.dirname(_os_cm.path.abspath(__file__)), "cnt_max.json")
+_CNT_SAVE = [0.0]
+_CNT_JUMP = {}
+try:
+    with open(_CNT_FILE) as _fcm:
+        _CNT_MAX.update({k: int(v) for k, v in _json_cm.load(_fcm).items()})
+except Exception:
+    pass
 HELP = {
  "hoval_hc1_status": "0=Aus 1..3=Heizen 9..11=Kuehlen 12=Stoerung 26=SmartGrid",
  "hoval_wp_detailstatus": "Register 18723 FA-Status = WEZ-Statuscode wie hoval_wez_status (0/1/2/4/16/17/51/98), seit 03.09.2026 Faktor 1",
@@ -281,12 +292,33 @@ def metrics():
         typ = "counter" if any(k in name for k in COUNTER32) else "gauge"
         if typ == "counter" and _mono:
             _prev = _CNT_MAX.get(name)
+            # Placeholder low word 0xFFFF or a jump > 1000 raw per poll is a read error, not a counter
+            # step; without this the monotonic clamp would keep a single bad read forever.
+            # A real jump (e.g. after the exporter was down for days) is accepted once it is read
+            # 3 times in a row.
+            _bad = (v & 0xFFFF) == 0xFFFF
+            if not _bad and _prev and v - _prev > 1000:
+                _CNT_JUMP[name] = _CNT_JUMP.get(name, 0) + 1
+                _bad = _CNT_JUMP[name] < 3
+            else:
+                _CNT_JUMP.pop(name, None)
+            if _bad:
+                if not _prev: continue
+                v = _prev
             if v <= 0 and _prev:            # 0 = kein Wert, nie als Zaehlerstand ausgeben
                 v = _prev
             elif _prev is not None and v < _prev:
                 v = _prev                   # Rueckfall (Bridge-Artefakt) unterdruecken
             else:
                 _CNT_MAX[name] = v
+                if _time_cm.time() - _CNT_SAVE[0] > 300:
+                    _CNT_SAVE[0] = _time_cm.time()
+                    try:
+                        with open(_CNT_FILE + ".tmp", "w") as _fcm2:
+                            _json_cm.dump(_CNT_MAX, _fcm2)
+                        _os_cm.replace(_CNT_FILE + ".tmp", _CNT_FILE)
+                    except Exception:
+                        pass
             _c32[name] = v * sc
         if name in HELP: out.append(f"# HELP {name} {HELP[name]}")
         out.append(f"# TYPE {name} {typ}")
