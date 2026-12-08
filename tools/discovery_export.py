@@ -27,8 +27,28 @@ Roh-Wert-Deutung (nur Hilfe fuer die Benennung, keine Interpretation):
 """
 import argparse, csv, io, json, os, sys
 
-DEF_FOUND = "/home/admin/discovery_data/discovery_found.json"
-DEF_REG = os.path.join(os.environ.get("HOXPI_BRIDGE_DIR", "/home/admin/hoval-bridge"), "registers.json")
+def _hoxpi_home():
+    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
+    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
+    import os as _o
+    h = _o.environ.get("HOXPI_HOME", "").strip()
+    if not h:
+        try:
+            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
+                for _l in _f:
+                    if _l.startswith("HOXPI_HOME="):
+                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+        except OSError:
+            pass
+    return (h or "/home/admin").rstrip("/")
+
+
+HOXPI_HOME = _hoxpi_home()
+
+
+DEF_FOUND = HOXPI_HOME + "/discovery_data/discovery_found.json"
+DEF_REG = os.path.join(os.environ.get("HOXPI_BRIDGE_DIR", HOXPI_HOME + "/hoval-bridge"), "registers.json")
 DEF_NAMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "discovery_names.json")
 COLS = ["fg", "fn", "dp", "name_de", "name_en", "type", "decimal", "unit", "note"]
 

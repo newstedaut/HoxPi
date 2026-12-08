@@ -15,6 +15,26 @@ bzw. Entwarnung), nicht in jeder Runde. Transiente WP-Detailstörungen
 """
 import json, os, socket, struct, time, urllib.request
 
+def _hoxpi_home():
+    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
+    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
+    import os as _o
+    h = _o.environ.get("HOXPI_HOME", "").strip()
+    if not h:
+        try:
+            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
+                for _l in _f:
+                    if _l.startswith("HOXPI_HOME="):
+                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+        except OSError:
+            pass
+    return (h or "/home/admin").rstrip("/")
+
+
+HOXPI_HOME = _hoxpi_home()
+
+
 BASE_DIR = os.path.expanduser("~/hoval-watch")
 STATE_F  = os.path.join(BASE_DIR, "state.json")
 CONF_F   = os.path.join(BASE_DIR, "config.json")
@@ -194,7 +214,7 @@ def webhook(url, changed, active):
 # ---------- Main ----------
 def main():
     os.makedirs(BASE_DIR, exist_ok=True)
-    _feat = load_json("/home/admin/hoxpi-features.json", {})
+    _feat = load_json(HOXPI_HOME + "/hoxpi-features.json", {})
     if not _feat.get("watch", {}).get("enabled", True):
         if _feat.get("mqtt_ha", {}).get("enabled", True):
             try: mqtt_publish({})

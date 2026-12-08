@@ -8,6 +8,12 @@ der **Inbetriebnahme-Assistent**.
 
 ## ⚡ Schnellstart (empfohlen)
 
+> **Anderer Benutzer als `admin`?** `sudo bash install.sh` installiert ins Home des aufrufenden Benutzers (`$SUDO_USER`) und schreibt
+> `HOXPI_HOME=<home>` nach `/etc/default/hoxpi`; alle Skripte, Dienste und das Backup lesen den Pfad von dort
+> (Vorrang hat die Umgebungsvariable `HOXPI_HOME`). Ohne diese Datei gilt wie bisher `/home/admin`.
+> Die Pfade `/home/admin/...` in dieser Anleitung stehen dann für dein Installationsverzeichnis.
+> *Other user than `admin`: the installer records the install directory in `/etc/default/hoxpi`; the environment variable `HOXPI_HOME` overrides it.*
+
 Wer nicht alles von Hand machen will: Abschnitte **1–3** (Hardware, OS, SSH) erledigen, dann übernimmt `install.sh` den Rest — Pakete, CAN-Dienst, Registerlisten, alle Dienste, Wächter, Backup, Cronjobs, optional Home Assistant/Grafana/MCP:
 
 ```bash

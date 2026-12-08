@@ -16,9 +16,29 @@ Ergebnis: /home/admin/hoxpi-update.json (liest das Dashboard)
 """
 import json, os, re, sys, time, urllib.request
 
+def _hoxpi_home():
+    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
+    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
+    import os as _o
+    h = _o.environ.get("HOXPI_HOME", "").strip()
+    if not h:
+        try:
+            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
+                for _l in _f:
+                    if _l.startswith("HOXPI_HOME="):
+                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+        except OSError:
+            pass
+    return (h or "/home/admin").rstrip("/")
+
+
+HOXPI_HOME = _hoxpi_home()
+
+
 URL = "https://github.com/newstedaut/HoxPi/releases/latest/download/latest.json"
 URL_PREFIX = "https://github.com/newstedaut/HoxPi/"
-HOME = os.environ.get("HOXPI_HOME", "/home/admin")
+HOME = HOXPI_HOME
 FEATURES = os.path.join(HOME, "hoxpi-features.json")
 VERSION_FILE = os.path.join(HOME, "hoxpi-version")
 OUT = os.path.join(HOME, "hoxpi-update.json")

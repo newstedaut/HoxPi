@@ -16,8 +16,28 @@ Not affiliated with Hoval AG. Own drawings and icons, free font stack (Inter if 
 """
 import csv, json, os, time
 
-PANEL_BASE = os.environ.get("HOXPI_PANEL_DIR", "/home/admin/hoxpi_panel")
-BRIDGE_BASE = os.environ.get("HOXPI_BRIDGE_DIR", "/home/admin/hoval-bridge")
+def _hoxpi_home():
+    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
+    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
+    import os as _o
+    h = _o.environ.get("HOXPI_HOME", "").strip()
+    if not h:
+        try:
+            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
+                for _l in _f:
+                    if _l.startswith("HOXPI_HOME="):
+                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+        except OSError:
+            pass
+    return (h or "/home/admin").rstrip("/")
+
+
+HOXPI_HOME = _hoxpi_home()
+
+
+PANEL_BASE = os.environ.get("HOXPI_PANEL_DIR", HOXPI_HOME + "/hoxpi_panel")
+BRIDGE_BASE = os.environ.get("HOXPI_BRIDGE_DIR", HOXPI_HOME + "/hoval-bridge")
 STAT_F = os.path.join(PANEL_BASE, "status.json")
 VAL_F = os.path.join(PANEL_BASE, "page_values.json")
 SEED_F = os.path.join(PANEL_BASE, "page_values_seed.json")

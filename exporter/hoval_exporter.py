@@ -2,6 +2,26 @@
 """HoxPi Prometheus-Exporter: liest kuratierte Register der Bridge (Modbus localhost:502)."""
 import http.server, socketserver, socket, struct, threading
 
+def _hoxpi_home():
+    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
+    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
+    import os as _o
+    h = _o.environ.get("HOXPI_HOME", "").strip()
+    if not h:
+        try:
+            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
+                for _l in _f:
+                    if _l.startswith("HOXPI_HOME="):
+                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+        except OSError:
+            pass
+    return (h or "/home/admin").rstrip("/")
+
+
+HOXPI_HOME = _hoxpi_home()
+
+
 # name -> (reg, scale, signed)
 R16 = {
  "hoval_aussentemp_c": (1477, 0.1, True),
@@ -197,9 +217,9 @@ def metrics():
     out = []
     import json as _j
     _c32 = {}
-    try: _mono = _j.load(open("/home/admin/hoxpi-features.json")).get("counter_monoton",{}).get("enabled",True)
+    try: _mono = _j.load(open(HOXPI_HOME + "/hoxpi-features.json")).get("counter_monoton",{}).get("enabled",True)
     except Exception: _mono = True
-    try: _copf = _j.load(open("/home/admin/hoxpi-features.json")).get("cop_filter",{}).get("enabled",True)
+    try: _copf = _j.load(open(HOXPI_HOME + "/hoxpi-features.json")).get("cop_filter",{}).get("enabled",True)
     except Exception: _copf = True
     # COP-Startfilter: dp 45 liefert in den ersten ~25 s eines Laufs Unsinn (Pel ~0) -> COP = 0, solange Pel < 0,5 kW
     _pel = rd(25611)
@@ -345,7 +365,7 @@ def metrics():
     # R8b (05.09.2026): Warm-Cache-Zustand der Bridge aus bridge_state.json (alle 15 s geschrieben)
     try:
         import os as _o, time as _t
-        _sf = "/home/admin/hoval-bridge/bridge_state.json"
+        _sf = HOXPI_HOME + "/hoval-bridge/bridge_state.json"
         if _o.path.exists(_sf) and _t.time() - _o.path.getmtime(_sf) < 180:
             _st = _j.load(open(_sf))
             _vals = {"hoxpi_cache_stale": _st.get("stale"), "hoxpi_cache_loaded": _st.get("cache_loaded"),

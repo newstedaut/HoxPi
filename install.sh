@@ -30,6 +30,13 @@ WARN=0
 # ---------------------------------------------------------------------------
 # Hilfsfunktionen
 # ---------------------------------------------------------------------------
+# install_unit: systemd-Unit mit dem echten Installationsverzeichnis/Benutzer einspielen (Issue #4)
+install_unit() {
+  local dst="/etc/systemd/system/$(basename "$1")"
+  if [ "$DRY" = "1" ]; then printf '  [dry-run] %s -> %s (HOME=%s, User=%s)\n' "$1" "$dst" "$HOME_ADM" "$ADM"; return; fi
+  sed -e "s#/home/admin#$HOME_ADM#g" -e "s#^User=admin\$#User=$ADM#" "$1" > "$dst"
+  chmod 644 "$dst"
+}
 # run: fuehrt einen aendernden Befehl aus - im Trockenlauf wird er nur angezeigt.
 run() {
   if [ "$DRY" = "1" ]; then
@@ -204,7 +211,10 @@ run install -m 755 dashboard/hoval_status.py /opt/hoxpi/
 run install -m 644 dashboard/verlauf_module.py dashboard/display_module.py /opt/hoxpi/
 run install -m 755 exporter/hoval_exporter.py /opt/hoxpi/
 [ -f assistant/hoxpi_assistent.html ] && run install -m 644 assistant/hoxpi_assistent.html /opt/hoxpi/
-# Die Skripte erwarten die Dateien unter /home/admin/hoval-bridge/ - Symlink setzen:
+# Installationsverzeichnis fuer alle Skripte festhalten (Issue #4); die Skripte lesen HOXPI_HOME aus /etc/default/hoxpi
+if [ "$DRY" = "1" ]; then echo "  [dry-run] /etc/default/hoxpi: HOXPI_HOME=$HOME_ADM"
+else echo "HOXPI_HOME=$HOME_ADM" > /etc/default/hoxpi; chmod 644 /etc/default/hoxpi; fi
+# Die Skripte erwarten die Dateien unter $HOME_ADM/hoval-bridge/ - Symlink setzen:
 [ -d "$HOME_ADM" ] || run install -d "$HOME_ADM"
 [ -e "$HOME_ADM/hoval-bridge" ] || run ln -s /opt/hoxpi "$HOME_ADM/hoval-bridge"
 
@@ -359,7 +369,7 @@ if ask "Home-Assistant-Anbindung per MQTT installieren (empfohlen, wenn HA genut
   run apt-get install -y mosquitto mosquitto-clients
   run install -d -o "$ADM" "$HOME_ADM/hoval-mqtt"
   run install -m 755 -o "$ADM" mqtt/hoval_mqtt.py "$HOME_ADM/hoval-mqtt/hoval_mqtt.py"
-  run install -m 644 systemd/hoval-mqtt.service /etc/systemd/system/
+  install_unit systemd/hoval-mqtt.service
   run systemctl daemon-reload
   run systemctl enable --now mosquitto hoval-mqtt
   echo "In Home Assistant nur die MQTT-Integration auf diesen Broker zeigen lassen -"
@@ -443,7 +453,7 @@ if ask "MCP-Server installieren (KI-Assistenten wie Claude koennen die Anlage in
   printf '{"enable_write": false, "port": 8808, "token": "%s"}\n' "$MCPTOK" > "$HOME_ADM/hoxpi-mcp/config.json"
   chmod 600 "$HOME_ADM/hoxpi-mcp/config.json"; chown "$ADM" "$HOME_ADM/hoxpi-mcp/config.json"
   echo "  MCP-Token (im KI-Client als 'Authorization: Bearer <token>' eintragen): $MCPTOK"; fi
-  run install -m 644 systemd/hoxpi-mcp.service /etc/systemd/system/
+  install_unit systemd/hoxpi-mcp.service
   run systemctl daemon-reload
   run systemctl enable --now hoxpi-mcp
 fi

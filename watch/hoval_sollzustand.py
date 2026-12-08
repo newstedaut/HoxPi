@@ -22,7 +22,27 @@ Log: /home/admin/sollzustand.log (deviations, corrections and errors only).
 """
 import socket, struct, json, os, time, sys
 
-HOME = "/home/admin"
+def _hoxpi_home():
+    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
+    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
+    import os as _o
+    h = _o.environ.get("HOXPI_HOME", "").strip()
+    if not h:
+        try:
+            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
+                for _l in _f:
+                    if _l.startswith("HOXPI_HOME="):
+                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+        except OSError:
+            pass
+    return (h or "/home/admin").rstrip("/")
+
+
+HOXPI_HOME = _hoxpi_home()
+
+
+HOME = HOXPI_HOME
 CFG = HOME + "/hoxpi-sollzustand.json"
 FEAT = HOME + "/hoxpi-features.json"
 STATE = HOME + "/.sollzustand_state.json"

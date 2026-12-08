@@ -19,7 +19,27 @@ kann i.d.R. aus.
 """
 import can, time, sys, json
 
-FEAT = "/home/admin/hoxpi-features.json"
+def _hoxpi_home():
+    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
+    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
+    import os as _o
+    h = _o.environ.get("HOXPI_HOME", "").strip()
+    if not h:
+        try:
+            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
+                for _l in _f:
+                    if _l.startswith("HOXPI_HOME="):
+                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+        except OSError:
+            pass
+    return (h or "/home/admin").rstrip("/")
+
+
+HOXPI_HOME = _hoxpi_home()
+
+
+FEAT = HOXPI_HOME + "/hoxpi-features.json"
 DEFAULT_DPS = {
     "30046": {"enabled": True, "value": 0},
     "30057": {"enabled": True, "value": 0},

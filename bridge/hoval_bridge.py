@@ -16,6 +16,26 @@ Stand: Skelett, gegen Live-Bus noch zu verifizieren (HV-Adressierung, 32-bit-Lay
 Modbus-Adress-Offset 0/1-basiert je nach Loxone-Vorlage).
 """
 import argparse, json, logging, os, struct, threading, time
+
+def _hoxpi_home():
+    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
+    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
+    import os as _o
+    h = _o.environ.get("HOXPI_HOME", "").strip()
+    if not h:
+        try:
+            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
+                for _l in _f:
+                    if _l.startswith("HOXPI_HOME="):
+                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+        except OSError:
+            pass
+    return (h or "/home/admin").rstrip("/")
+
+
+HOXPI_HOME = _hoxpi_home()
+
 import re
 
 # 01.09.2026: Hovals Datenpunktliste benennt die 2. Haelfte eines 32-Bit-Wertes
@@ -160,7 +180,7 @@ EXCL_MIN_INTERVAL = 2.0   # s, Throttle fuer den Partner-Null-Write
 # whitelist.json wird vom Dashboard (Seite "Register") verwaltet; Aenderungen
 # wirken OHNE Neustart (mtime-Check). Fehlt/kaputt -> eingebaute WRITE_WHITELIST.
 ZERO_OK_REGS = {1490, 1491, 19482, 23755}   # Vorlauf-Soll Konstantanforderung: 0 = keine Anforderung
-WHITELIST_FILE = "/home/admin/hoval-bridge/whitelist.json"
+WHITELIST_FILE = HOXPI_HOME + "/hoval-bridge/whitelist.json"
 # R8 (04.09.2026): Warm-Cache - zuletzt vom CAN gesehene Registerwoerter ueberleben
 # einen Bridge-Neustart, damit Loxone nach einem Kaltstart keine 0-Werte sieht
 # (1477 = 0,0 C -> Frostschutz-Latch am 03.09.2026). Geladene Werte zaehlen NICHT

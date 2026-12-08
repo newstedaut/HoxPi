@@ -1,6 +1,26 @@
 #!/usr/bin/env python3
 # Hoval-Pi Dashboard v4 - Hoval-Branding (hell, rot), Bereiche klar getrennt
 import http.server, socketserver, html, json, datetime, time as _time, threading, os
+
+def _hoxpi_home():
+    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
+    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
+    import os as _o
+    h = _o.environ.get("HOXPI_HOME", "").strip()
+    if not h:
+        try:
+            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
+                for _l in _f:
+                    if _l.startswith("HOXPI_HOME="):
+                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+        except OSError:
+            pass
+    return (h or "/home/admin").rstrip("/")
+
+
+HOXPI_HOME = _hoxpi_home()
+
 try:
     from verlauf_module import verlauf_page, verlauf_api_handler as _vah
 except ImportError:
@@ -14,7 +34,7 @@ except ImportError:
     display_api = lambda *a: {"ok": False, "fehler": "display_module.py fehlt"}
     display_set_api = lambda *a: {"ok": False, "fehler": "display_module.py fehlt"}
 
-REG_PATH = "/home/admin/hoval-bridge/registers.json"
+REG_PATH = HOXPI_HOME + "/hoval-bridge/registers.json"
 MODBUS_HOST, MODBUS_PORT = "127.0.0.1", 502
 HOVAL_RED = "#e2001a"
 
@@ -482,7 +502,7 @@ def regmap():
     try: return {r["reg"]: r for r in json.load(open(REG_PATH, encoding="utf-8"))}
     except Exception: return {}
 
-WHITELIST_PATH = "/home/admin/hoval-bridge/whitelist.json"
+WHITELIST_PATH = HOXPI_HOME + "/hoval-bridge/whitelist.json"
 def load_whitelist():
     try:
         return set(int(x) for x in json.load(open(WHITELIST_PATH, encoding="utf-8")).get("allowed", []))
@@ -499,7 +519,7 @@ def save_whitelist(s):
     _os.chmod(tmp, 0o644)  # welt-lesbar: MQTT-Dienst (User admin) muss die Liste lesen koennen
     _os.replace(tmp, WHITELIST_PATH)
 
-REG_TEXTS_PATH = "/home/admin/hoval-bridge/reg_texts.json"
+REG_TEXTS_PATH = HOXPI_HOME + "/hoval-bridge/reg_texts.json"
 _rtc = {"v": None}
 def reg_texts():
     if _rtc["v"] is None:
@@ -540,7 +560,7 @@ def _tmpfile(target):
     return tmp
 
 # ---------- 2FA (TOTP) für Schreibaktionen ----------
-AUTH_PATH = "/home/admin/hoval-bridge/auth.json"
+AUTH_PATH = HOXPI_HOME + "/hoval-bridge/auth.json"
 SESSIONS = {}          # token -> ablauf (unix)
 _auth_pending = {}     # setup-cookie -> secret (je Browser eigenes Setup-Geheimnis, 22.11.2026)
 _auth_tries = {}       # client-ip -> [timestamps fehlgeschlagener Versuche] (Rate-Limit je Client)
@@ -732,7 +752,7 @@ echo "FERTIG! In Claude einfach fragen: Wie geht es meiner Heizung?"
 """.replace("HOSTIP", host)
 
 # Eigene Zuordnung pro Anlage: labels.json = {"19659":"Untergeschoss", ...}
-BRIDGE_STATE_PATH = "/home/admin/hoval-bridge/bridge_state.json"
+BRIDGE_STATE_PATH = HOXPI_HOME + "/hoval-bridge/bridge_state.json"
 def bridge_state():
     """R8b: Zustandsbericht der Bridge (alle 15 s); {} wenn fehlt/aelter als 3 min."""
     try:
@@ -750,7 +770,7 @@ def cache_stale_note():
     up = int(_time.time() - float(st.get("start") or _time.time())) // 60
     return L(f"Warm-Cache: {n} von {st.get('cache_loaded', '?')} Werten stammen noch vom Stand vor dem Brücken-Neustart (Sicherung {age} min alt, Brücke läuft seit {up} min) – der Regler hat sie noch nicht neu geliefert. Diese Register bleiben bis dahin schreibgesperrt.",
              f"Warm cache: {n} of {st.get('cache_loaded', '?')} values still come from before the bridge restart (snapshot {age} min old, bridge up for {up} min) – the controller has not re-sent them yet. Those registers stay write-protected until then.")
-LABELS_PATH = "/home/admin/hoval-bridge/labels.json"
+LABELS_PATH = HOXPI_HOME + "/hoval-bridge/labels.json"
 _lblc = {"t": 0, "v": {}}
 def get_labels():
     now = _time.time()
@@ -962,7 +982,7 @@ FLAG_EN = ('<svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" aria-hid
 
 PIPHOST_JS = ('<script>/*piphost-rewrite*/(function(){var h=location.hostname;''if(!h||h==="192.0.2.50")return;''document.querySelectorAll("main code, main .v, main pre").forEach(function(el){''if(el.textContent.indexOf("192.0.2.50")>=0)''el.textContent=el.textContent.replace(/192\\.168\\.1\\.50/g,h);});})();</script>')
 
-UPDATE_F = "/home/admin/hoxpi-update.json"
+UPDATE_F = HOXPI_HOME + "/hoxpi-update.json"
 
 def update_info():
     """Ergebnis von tools/hoxpi_update_check.py (leer, wenn abgeschaltet oder nie gelaufen)."""
@@ -973,7 +993,7 @@ def update_info():
     except (OSError, ValueError):
         return {}
 
-SCHWARM_F = "/home/admin/hoxpi-schwarm.json"
+SCHWARM_F = HOXPI_HOME + "/hoxpi-schwarm.json"
 
 def schwarm_info():
     """Ergebnis von tools/hoxpi_schwarm.py (leer, wenn abgeschaltet oder nie gelaufen)."""
@@ -1085,7 +1105,7 @@ def schema():
 
 
 # ---------- Discovery: neu entdeckte Datenpunkte ----------
-DISCOVERY_FOUND = "/home/admin/discovery_data/discovery_found.json"
+DISCOVERY_FOUND = HOXPI_HOME + "/discovery_data/discovery_found.json"
 
 def _katalog_index():
     """(fg,fn,dp) -> Registerzeile aus registers.json (nur unit_id 1, wie der Scanner)."""
@@ -1262,7 +1282,7 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
         if p == "/assistent":
             import os as _os
-            for _ap in ("/home/admin/hoval-bridge/hoxpi_assistent.html", "/opt/hoxpi/hoxpi_assistent.html"):
+            for _ap in (HOXPI_HOME + "/hoval-bridge/hoxpi_assistent.html", "/opt/hoxpi/hoxpi_assistent.html"):
                 if _os.path.exists(_ap):
                     data = open(_ap, encoding="utf-8").read().encode("utf-8")
                     self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8")
@@ -1573,7 +1593,7 @@ function stoggle(on){
           + '</div></div>')
 
     # ---------- Feature-Schalter ----------
-    FEATURES_F = "/home/admin/hoxpi-features.json"
+    FEATURES_F = HOXPI_HOME + "/hoxpi-features.json"
     FEAT_META = [
         ("watch","🚨",("Störungs-Wächter & Takt-Alarm","Fault watch & cycle alarm"),
          ("Meldet Störungen (Fehlercode, Hoch-/Niederdruck, Inverter), Warmwasser-Ausfall und Verdichter-Kurztakten sofort an Home Assistant, Logdatei und optional Webhook.",
@@ -1606,7 +1626,7 @@ function stoggle(on){
          ("HoxPi-Installationen tauschen anonym Strukturwissen aus: welche Datenpunkte an deiner Anlage antworten und welche nie, dazu die Nummern der Störungen der letzten 90 Tage. Keine Messwerte, keine Zeitpunkte, keine Adresse, keine Seriennummer. Das Paket wird mit einem Zufallsschlüssel unterschrieben und auf öffentlichen Nostr-Relays abgelegt (dezentral, kein HoxPi-Server, kein offener Port; die Relay-Betreiber sehen dabei wie jeder Webserver deine IP-Adresse). Zurück bekommst du Hinweise aus mindestens 3 baugleichen Anlagen. An deiner Anlage wird dadurch nie etwas verstellt. Ausschalten zieht dein Paket zurück. Ansehen, was gesendet wird: python3 /home/admin/hoxpi_schwarm.py --show",
            "HoxPi installations anonymously exchange structural knowledge: which datapoints answer on your system and which never do, plus the numbers of the faults of the last 90 days. No measured values, no timestamps, no address, no serial number. The packet is signed with a random key and stored on public Nostr relays (decentralised, no HoxPi server, no open port; like any web server, the relay operators see your IP address). In return you get hints from at least 3 systems of the same build. Nothing on your system is ever changed by this. Turning it off withdraws your packet. See what is sent: python3 /home/admin/hoxpi_schwarm.py --show"),False),
     ]
-    WATCH_CONF_F = "/home/admin/hoval-watch/config.json"
+    WATCH_CONF_F = HOXPI_HOME + "/hoval-watch/config.json"
     WATCH_DEFAULTS = {"mqtt": True, "webhook_url": None, "max_starts_per_h": 5, "ww_delta_k": 10, "ww_hours": 4}
     WATCH_LIMITS = {"max_starts_per_h": (1, 30), "ww_delta_k": (2, 30), "ww_hours": (1, 48)}
     def watch_conf(self):
@@ -1764,15 +1784,15 @@ function stoggle(on){
         def stat(key):
             try:
                 if key == "watch":
-                    try: st = json.load(open("/home/admin/hoval-watch/state.json"))
+                    try: st = json.load(open(HOXPI_HOME + "/hoval-watch/state.json"))
                     except Exception: st = {}
                     n = len(st.get("active", []))
                     return (L("aktiver Alarm!","active alarm!") if n else L("keine Alarme","no alarms")), (n>0)
                 if key == "sollzustand":
-                    if _o.path.exists("/home/admin/WARTUNG"):
+                    if _o.path.exists(HOXPI_HOME + "/WARTUNG"):
                         return L("WARTUNG-Flag gesetzt – Wächter pausiert","maintenance flag set – guard paused"), True
                     try:
-                        with open("/home/admin/sollzustand.log", encoding="utf-8", errors="replace") as f:
+                        with open(HOXPI_HOME + "/sollzustand.log", encoding="utf-8", errors="replace") as f:
                             kor = [l for l in f.read().splitlines() if "KORRIGIERT" in l]
                     except Exception: kor = []
                     if not kor:
@@ -1788,7 +1808,7 @@ function stoggle(on){
                     return (L("Dienst läuft","service running") if a else L("Dienst gestoppt","service stopped")), False
                 if key == "auto_update":
                     try:
-                        with open("/home/admin/hoxpi-autoupdate.json", encoding="utf-8") as _f: au = json.load(_f)
+                        with open(HOXPI_HOME + "/hoxpi-autoupdate.json", encoding="utf-8") as _f: au = json.load(_f)
                     except (OSError, ValueError): au = {}
                     if not isinstance(au, dict) or not au.get("checked"):
                         return L("läuft beim nächsten täglichen Lauf","runs at the next daily run"), False
@@ -1820,7 +1840,7 @@ function stoggle(on){
                         return f"{L('aktuell','up to date')} ({u.get('installed') or '?'}) · {L('geprüft','checked')} {t}", False
                     return L("noch nicht geprüft","not checked yet"), False
                 if key == "backup":
-                    d="/home/admin/hoxpi-backups"; fs=[x for x in _o.listdir(d) if x.endswith(".tar.gz")] if _o.path.isdir(d) else []
+                    d=HOXPI_HOME + "/hoxpi-backups"; fs=[x for x in _o.listdir(d) if x.endswith(".tar.gz")] if _o.path.isdir(d) else []
                     if fs:
                         t=datetime.datetime.fromtimestamp(max(_o.path.getmtime(_o.path.join(d,x)) for x in fs))
                         return f"{L('letztes','last')}: {t:%d.%m. %H:%M} · {len(fs)}", False

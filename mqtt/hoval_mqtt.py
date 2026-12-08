@@ -9,14 +9,34 @@
   weiterhin Whitelist + Wertebereich + Rate-Limit.
 """
 import json, socket, struct, time, threading
+
+def _hoxpi_home():
+    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
+    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
+    import os as _o
+    h = _o.environ.get("HOXPI_HOME", "").strip()
+    if not h:
+        try:
+            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
+                for _l in _f:
+                    if _l.startswith("HOXPI_HOME="):
+                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+        except OSError:
+            pass
+    return (h or "/home/admin").rstrip("/")
+
+
+HOXPI_HOME = _hoxpi_home()
+
 import paho.mqtt.client as mqtt
 
 MB_HOST, MB_PORT = "127.0.0.1", 502
 INTERVAL = 30
 BASE = "hoval"
 AVAIL = BASE + "/bridge/status"
-WHITELIST_PATH = "/home/admin/hoval-bridge/whitelist.json"
-REGMAP = {r["reg"]: r for r in json.load(open("/home/admin/hoval-bridge/registers.json", encoding="utf-8"))}
+WHITELIST_PATH = HOXPI_HOME + "/hoval-bridge/whitelist.json"
+REGMAP = {r["reg"]: r for r in json.load(open(HOXPI_HOME + "/hoval-bridge/registers.json", encoding="utf-8"))}
 
 # ---------- Enum-Texte ----------
 HK_STATUS = {0:"Abgeschaltet",1:"Heizen Normal",2:"Heizen Komfort",3:"Heizen Spar",4:"Frostschutz",
@@ -354,7 +374,7 @@ def main():
     c = client_new()
     last_wl = whitelist()
     while True:
-        try: _f = json.load(open("/home/admin/hoxpi-features.json"))
+        try: _f = json.load(open(HOXPI_HOME + "/hoxpi-features.json"))
         except Exception: _f = {}
         if not _f.get("mqtt_ha", {}).get("enabled", True):
             c.publish(AVAIL, "offline", retain=True)
@@ -416,7 +436,7 @@ def main():
                 hl = [0, _fa[0]] if (_fa and _fa[0] not in (0x8000, 0xFFFF) and _fa[0] <= 200) else None
             if hl:
                 _cop = ((hl[0] << 16) | hl[1]) / 10
-                try: _copf = json.load(open("/home/admin/hoxpi-features.json")).get("cop_filter",{}).get("enabled",True)
+                try: _copf = json.load(open(HOXPI_HOME + "/hoxpi-features.json")).get("cop_filter",{}).get("enabled",True)
                 except Exception: _copf = True
                 if _copf:  # COP-Startfilter: Pel < 0,5 kW (Anlauf) -> COP 0
                     _pel = mb_read(25611, 1)

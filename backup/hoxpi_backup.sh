@@ -9,11 +9,14 @@
 #   Bridge-tools/, sowie eine MANIFEST.txt (Ziel ← Quelle, md5) für die Wiederherstellung.
 # KEINE venvs, Logs, Massendaten (fulllog-CSV, .NAL, rs485-Logs) — nur das, was HoxPi ausmacht.
 # Behält die letzten 14 Stände. Off-Device-Kopie per scp (z. B. aus einem Cowork-/Cron-Lauf) empfohlen.
-python3 -c "import json,sys; sys.exit(0 if json.load(open('/home/admin/hoxpi-features.json')).get('backup',{}).get('enabled',True) else 1)" 2>/dev/null || { echo "$(date) Backup deaktiviert (features.json)"; exit 0; }
+# Installationsverzeichnis (Issue #4): $HOXPI_HOME, sonst /etc/default/hoxpi (install.sh), sonst /home/admin
+[ -z "${HOXPI_HOME:-}" ] && [ -r /etc/default/hoxpi ] && . /etc/default/hoxpi
+HOXPI_HOME="${HOXPI_HOME:-/home/admin}"
+python3 -c "import json,sys; sys.exit(0 if json.load(open('${HOXPI_HOME}/hoxpi-features.json')).get('backup',{}).get('enabled',True) else 1)" 2>/dev/null || { echo "$(date) Backup deaktiviert (features.json)"; exit 0; }
 set -u
 # Die Archive enthalten Zugangsdaten (2FA-auth.json, MCP-Token): nur für den Besitzer lesbar.
 umask 077
-BDIR="/home/admin/hoxpi-backups"
+BDIR="${HOXPI_HOME}/hoxpi-backups"
 mkdir -p "$BDIR"
 chmod 700 "$BDIR" 2>/dev/null
 chmod 600 "$BDIR"/hoxpi_*.tar.gz 2>/dev/null   # ältere Archive nachziehen
@@ -35,31 +38,31 @@ put() {
 # 1) Bridge (CAN<->Modbus, Dienst hoval-bridge, läuft als root)
 for f in hoval_bridge.py whitelist.json registers.json reg_texts.json labels.json datapoints_version.json \
          auth.json hoxpi_assistent.html hoval-bridge.service; do
-  put "/home/admin/hoval-bridge/$f" bridge
+  put "${HOXPI_HOME}/hoval-bridge/$f" bridge
 done
-for f in /home/admin/hoval-bridge/tools/*.py; do put "$f" bridge/tools; done
+for f in ${HOXPI_HOME}/hoval-bridge/tools/*.py; do put "$f" bridge/tools; done
 
 # 2) Dienste — LIVE-Pfade laut systemd ExecStart
 put /usr/local/bin/hoval_status.py            dashboard      # hoval-status (Port 80, 2FA)
-put /home/admin/hoval-mqtt/hoval_mqtt.py      mqtt           # hoval-mqtt
-put /home/admin/hoval-exporter/hoval_exporter.py exporter    # hoval-exporter (:9101)
-put /home/admin/hoval-exporter/config.yml     exporter
-put /home/admin/hoxpi-mcp/hoxpi_mcp.py        mcp/hoxpi-mcp  # hoxpi-mcp (:8808)
-put /home/admin/hoxpi-mcp/config.json         mcp/hoxpi-mcp
-put /home/admin/lohates-mcp/lohates_mcp.py    mcp/lohates-mcp
-put /home/admin/lohates-mcp/config.json       mcp/lohates-mcp
+put ${HOXPI_HOME}/hoval-mqtt/hoval_mqtt.py      mqtt           # hoval-mqtt
+put ${HOXPI_HOME}/hoval-exporter/hoval_exporter.py exporter    # hoval-exporter (:9101)
+put ${HOXPI_HOME}/hoval-exporter/config.yml     exporter
+put ${HOXPI_HOME}/hoxpi-mcp/hoxpi_mcp.py        mcp/hoxpi-mcp  # hoxpi-mcp (:8808)
+put ${HOXPI_HOME}/hoxpi-mcp/config.json         mcp/hoxpi-mcp
+put ${HOXPI_HOME}/lohates-mcp/lohates_mcp.py    mcp/lohates-mcp
+put ${HOXPI_HOME}/lohates-mcp/config.json       mcp/lohates-mcp
 
 # 3) Cron-Skripte + Feature-/Wächter-Konfiguration (Home)
 for f in hoval_keepalive.py hoval_watch.py discovery.py hoxpi_fulllog.py wp_takte_log.py kuehl_langzeit.py \
          wez_status_evidenz.py kwl_logger.py hoval_dp.py hoval_dp_map.json hoxpi-features.json hoxpi_backup.sh; do
-  put "/home/admin/$f" cron-skripte
+  put "${HOXPI_HOME}/$f" cron-skripte
 done
-put /home/admin/hoval-watch/config.json watch
+put ${HOXPI_HOME}/hoval-watch/config.json watch
 
 # 4) Mess-Aufbau (Skripte, keine Logs)
 for d in rs485_sniff verdichter_catch; do
-  [ -d "/home/admin/$d" ] || continue
-  for f in /home/admin/$d/*.py /home/admin/$d/*.sh; do [ -f "$f" ] && put "$f" "$d"; done
+  [ -d "${HOXPI_HOME}/$d" ] || continue
+  for f in ${HOXPI_HOME}/$d/*.py ${HOXPI_HOME}/$d/*.sh; do [ -f "$f" ] && put "$f" "$d"; done
 done
 
 # 5) Crontab + Systemd-Units/Timer + Prometheus/Grafana/Mosquitto
