@@ -301,6 +301,24 @@ def test_state_file_reports_never_and_frozen(make_bridge, tmp_path, monkeypatch)
     assert st["bus_reopens"] == 0 and st["slow_polled"] == {}
 
 
+def test_state_file_marks_display_gated(make_bridge, tmp_path, monkeypatch):
+    # Issue #1: JAZ/el. Energie WEZ 1 kommen erst nach Display-Abfrage -> eigene Kennzeichnung
+    monkeypatch.setattr(hb, "STATE_FILE", str(tmp_path / "state.json"))
+    b = make_bridge()
+    b.build_targets()
+    b.write_state()
+    st = json.load(open(hb.STATE_FILE))
+    gated = set(st["display_gated_regs"])
+    assert gated <= set(st["never_regs"])
+    assert 17326 not in gated
+    for a in gated:
+        r = b.regmap.by_reg[a]
+        assert (r["fg"], r["fn"], r["dp"]) in hb.DISPLAY_GATED_DP
+    jaz = [a for a in b._poll_regs if (b.regmap.by_reg[a].get("fg"), b.regmap.by_reg[a].get("fn"),
+                                        b.regmap.by_reg[a].get("dp")) == (10, 1, 23008)]
+    assert all(a in gated for a in jaz)
+
+
 def test_cache_roundtrip_does_not_count_as_seen(make_bridge, tmp_path, monkeypatch):
     monkeypatch.setattr(hb, "CACHE_FILE", str(tmp_path / "cache.json"))
     b = make_bridge()

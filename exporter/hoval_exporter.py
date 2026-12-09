@@ -391,6 +391,11 @@ def metrics():
             out.append("# TYPE hoxpi_reg_never gauge")
             for _r in sorted(_nv, key=int):
                 out.append('hoxpi_reg_never{reg="%s"} 1' % _r)
+            _dg = _st.get("display_gated_regs") or []
+            out.append("# HELP hoxpi_reg_display_gated 1 = nie beantwortet, Datenpunkt liefert der Regler erst nach Display-Abfrage (Issue #1), kein Polling-Fehler")
+            out.append("# TYPE hoxpi_reg_display_gated gauge")
+            for _r in sorted(_dg, key=int):
+                out.append('hoxpi_reg_display_gated{reg="%s"} 1' % _r)
             _fz = _st.get("frozen_regs") or []
             out.append("# HELP hoxpi_reg_frozen R86: 1 = hat geantwortet und ist dann verstummt (Alter > 4x Sweep)")
             out.append("# TYPE hoxpi_reg_frozen gauge")

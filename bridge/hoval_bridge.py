@@ -64,6 +64,20 @@ ARB_HV_POLL = 0x1FE08A08   # GET an HomeVent/Lueftung (UnitId 520), wie die Anla
 WEZ_UNITS = range(1, 17)            # offizielle Liste: WEZ UnitId 1..16
 WRITE_UNITS = {1, 520}              # nur dorthin gibt es einen geprueften SET-Weg
 
+# Datenpunkte, die der Regler (WEZ 1 / Kaskaden-Master) auf normale GETs erst beantwortet,
+# nachdem ein Display sie abgefragt hat (Mitschnitte in Issue #1). "Nie beantwortet" ist bei
+# diesen kein Polling-Fehler. Sie bleiben in `never_regs` (ehrlich fuer Schwarm/MCP), werden
+# aber zusaetzlich als `display_gated_regs` ausgewiesen, damit Dashboards sie nicht als Fehler zeigen.
+DISPLAY_GATED_DP = {
+    (10, 1, 23008),   # JAZ WEZ
+    (10, 1, 23009),   # el. Gesamtenergie WEZ
+    (0, 0, 1099),     # Sammelstoerung Stoermeldeausgang
+    (0, 0, 20064),    # Sonneneinstrahlung
+    (0, 0, 20068),    # verfuegbare el. Leistung
+    (0, 0, 20069),    # verfuegbare el. Leistung (gedaempft)
+    (0, 0, 21091),    # Status Sollwert Erhoehung/Reduktion
+}
+
 def src_node(arb):
     return (arb >> 11) & 0x1F
 
@@ -577,6 +591,11 @@ class Bridge:
             # HP-1, dritter Fall: gepollt, aber seit dem Start NIE beantwortet.
             # Faengt die Register, die aus stale und frozen herausfallen.
             never = sorted(a for a in self._poll_regs if str(a) not in ages)
+            gated = []
+            for a in never:
+                _r = self.regmap.by_reg.get(a) or {}
+                if (_r.get("fg"), _r.get("fn"), _r.get("dp")) in DISPLAY_GATED_DP:
+                    gated.append(a)
             st = {"ts": now, "start": self._t0, "cache_loaded": self._cache_loaded,
                   "cache_age_s": int(self._cache_age), "stale": len(stale), "stale_regs": stale[:50],
                   "seen_can": len(seen), "rx": self.rx_count, "dec": self.dec_count, "err": self.err_count,
@@ -586,6 +605,7 @@ class Bridge:
                   "frozen": len(frozen), "frozen_regs": frozen[:100],
                   "polled": len(self._poll_regs),
                   "never": len(never), "never_regs": never[:100],
+                  "display_gated_regs": gated[:100],
                   "slow_polled": dict(self._slow), "bus_reopens": self.bus_reopens,
                   "reg_age_s": ages}
             tmp = STATE_FILE + ".tmp"
