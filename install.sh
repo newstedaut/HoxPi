@@ -185,7 +185,9 @@ run apt-get install -y python3 python3-can python3-pymodbus python3-openpyxl pyt
 # ---------------------------------------------------------------------------
 STEP="2) Hoval-Datenpunktliste"
 echo "--- 2) Hoval-Datenpunktliste ---"
-XLSX_URL="https://www.hoval.com/misc/TTE/TTE-GW-Modbus-datapoints.xlsx"
+XLSX_URL="https://cdn.hoval.com/toptronice-gateway-modbus-datapoints_hybris_original.xlsx"
+# zweite Quelle, falls Hoval die erste umzieht (die alte Adresse leitete im Dezember 2026 auf einen nicht mehr vorhandenen Host um)
+XLSX_URL2="https://www.hoval.com/misc/TTE/TTE-GW-Modbus-datapoints.xlsx"
 XLSX=$(ls ./*.xlsx 2>/dev/null | head -1 || true)
 if [ -z "$XLSX" ]; then
   echo "Keine xlsx gefunden. Bitte die offizielle Hoval-Datenpunktliste herunterladen"
@@ -196,9 +198,15 @@ if [ -z "$XLSX" ]; then
       run curl -fL -o TTE-GW-Modbus-datapoints.xlsx "$XLSX_URL"
       XLSX=./TTE-GW-Modbus-datapoints.xlsx
     else
-      if ! curl -fL --retry 3 -o TTE-GW-Modbus-datapoints.xlsx "$XLSX_URL"; then
+      if ! curl -fL --retry 2 -o TTE-GW-Modbus-datapoints.xlsx "$XLSX_URL" \
+         && ! curl -fL --retry 2 -o TTE-GW-Modbus-datapoints.xlsx "$XLSX_URL2"; then
         rm -f TTE-GW-Modbus-datapoints.xlsx
-        die "Download fehlgeschlagen (Netz? URL geaendert?). Datei manuell besorgen und neben install.sh legen."
+        die "Download fehlgeschlagen (Netz? Adresse geaendert?). Datei von Hand besorgen ($XLSX_URL) und neben install.sh legen."
+      fi
+      # eine Fehlerseite statt der Tabelle erkennen (xlsx ist ein ZIP-Archiv)
+      if [ "$(head -c 2 TTE-GW-Modbus-datapoints.xlsx)" != "PK" ]; then
+        rm -f TTE-GW-Modbus-datapoints.xlsx
+        die "Die geladene Datei ist keine xlsx-Tabelle. Datei von Hand besorgen ($XLSX_URL) und neben install.sh legen."
       fi
       XLSX=./TTE-GW-Modbus-datapoints.xlsx
     fi
