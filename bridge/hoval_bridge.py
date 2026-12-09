@@ -17,24 +17,12 @@ Modbus-Adress-Offset 0/1-basiert je nach Loxone-Vorlage).
 """
 import argparse, json, logging, os, struct, threading, time
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
-
-
-HOXPI_HOME = _hoxpi_home()
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 import re
 
@@ -194,17 +182,17 @@ EXCL_MIN_INTERVAL = 2.0   # s, Throttle fuer den Partner-Null-Write
 # whitelist.json wird vom Dashboard (Seite "Register") verwaltet; Aenderungen
 # wirken OHNE Neustart (mtime-Check). Fehlt/kaputt -> eingebaute WRITE_WHITELIST.
 ZERO_OK_REGS = {1490, 1491, 19482, 23755}   # Vorlauf-Soll Konstantanforderung: 0 = keine Anforderung
-WHITELIST_FILE = HOXPI_HOME + "/hoval-bridge/whitelist.json"
+WHITELIST_FILE = P.WHITELIST
 # R8 (04.09.2026): Warm-Cache - zuletzt vom CAN gesehene Registerwoerter ueberleben
 # einen Bridge-Neustart, damit Loxone nach einem Kaltstart keine 0-Werte sieht
 # (1477 = 0,0 C -> Frostschutz-Latch am 03.09.2026). Geladene Werte zaehlen NICHT
 # als "vom CAN gelesen" (Schreibsperre 1b bleibt aktiv, bis der CAN antwortet).
-CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache_last.json")
+CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache_last.json") if P.LEGACY else P.BRIDGE_CACHE
 CACHE_INTERVAL = 60.0        # s zwischen zwei Sicherungen
 CACHE_MAX_AGE = 48 * 3600    # s; aeltere Caches werden ignoriert (nur Log)
 CACHE_EXCLUDE = {1534}       # Fehlercode: 0 = "kein Wert" muss nach Neustart sichtbar bleiben
 # R8b (05.09.2026): Zustandsdatei fuer Dashboard/Exporter (stale = geladen, vom CAN noch nicht bestaetigt)
-STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bridge_state.json")
+STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bridge_state.json") if P.LEGACY else P.BRIDGE_STATE
 STATE_INTERVAL = 15.0        # s zwischen zwei Zustandsberichten
 _wl_cache = {"mtime": None, "set": None}
 def current_whitelist():
@@ -897,7 +885,7 @@ class Bridge:
         if not allow:
             # Alternative ohne systemd-Aenderung: Datei "modbus_allow_ip" neben diesem Skript,
             # eine Adresse/ein Netz pro Zeile oder kommagetrennt, # = Kommentar.
-            f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modbus_allow_ip")
+            f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modbus_allow_ip") if P.LEGACY else P.MODBUS_ALLOW
             try:
                 with open(f, encoding="utf-8") as fh:
                     allow = ",".join(l.split("#", 1)[0].strip() for l in fh if l.split("#", 1)[0].strip())

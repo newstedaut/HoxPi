@@ -23,19 +23,33 @@ for arg in "$@"; do
   esac
 done
 cd "$(dirname "$0")"
-HOME_ADM=/home/${SUDO_USER:-admin}
-ADM=${SUDO_USER:-admin}
+ADM=${SUDO_USER:-root}
+# Standard-Verzeichnisse (Filesystem Hierarchy Standard, Issue #6) - dieselben wie in common/hoxpi_paths.py
+CODE=/opt/hoxpi; ETC=/etc/hoxpi; STATE=/var/lib/hoxpi; LOGD=/var/log/hoxpi; BAK=/var/backups/hoxpi
+SVC=hoxpi                                    # Systembenutzer fuer Cronjobs, MQTT und Panel
+# Installation von vor 1.4 (alles im Home-Verzeichnis)? Dann wird sie in Schritt 3 umgezogen.
+OLD_HOME=""
+if [ -r /etc/default/hoxpi ] && ! grep -q '^HOXPI_LAYOUT=fhs' /etc/default/hoxpi; then
+  OLD_HOME=$(sed -n 's/^HOXPI_HOME=//p' /etc/default/hoxpi | head -1 | tr -d '"')
+fi
+if [ -z "$OLD_HOME" ] && [ ! -e "$ETC/features.json" ]; then
+  for h in "/home/${SUDO_USER:-admin}" /home/admin; do
+    if [ -f "$h/hoxpi-features.json" ]; then OLD_HOME=$h; break; fi
+  done
+fi
 WARN=0
 
 # ---------------------------------------------------------------------------
 # Hilfsfunktionen
 # ---------------------------------------------------------------------------
-# install_unit: systemd-Unit mit dem echten Installationsverzeichnis/Benutzer einspielen (Issue #4)
-install_unit() {
-  local dst="/etc/systemd/system/$(basename "$1")"
-  if [ "$DRY" = "1" ]; then printf '  [dry-run] %s -> %s (HOME=%s, User=%s)\n' "$1" "$dst" "$HOME_ADM" "$ADM"; return; fi
-  sed -e "s#/home/admin#$HOME_ADM#g" -e "s#^User=admin\$#User=$ADM#" "$1" > "$dst"
-  chmod 644 "$dst"
+# install_unit: systemd-Unit einspielen
+install_unit() { run install -m 644 "$1" "/etc/systemd/system/$(basename "$1")"; }
+# mv_old: eine Datei der alten Installation an den neuen Platz verschieben (nur wenn dort noch nichts liegt)
+mv_old() {
+  [ -e "$1" ] || return 0
+  if [ -e "$2" ]; then echo "  $2 vorhanden - $1 bleibt liegen"; return 0; fi
+  if [ "$DRY" = "1" ]; then echo "  [dry-run] mv $1 -> $2"; return 0; fi
+  mkdir -p "$(dirname "$2")"; mv "$1" "$2"; echo "  $1 -> $2"
 }
 # run: fuehrt einen aendernden Befehl aus - im Trockenlauf wird er nur angezeigt.
 run() {
@@ -153,8 +167,8 @@ if ! getent hosts deb.debian.org >/dev/null 2>&1; then
 fi
 
 # 0f) Bestehende Installation erkennen (idempotent, aber gut zu wissen)
-if [ -d /opt/hoxpi ] || systemctl list-unit-files 2>/dev/null | grep '^hoval-bridge' >/dev/null; then
-  echo "Hinweis: bestehende HoxPi-Installation gefunden - Dateien werden aktualisiert, Configs (whitelist.json, hoxpi-features.json) bleiben erhalten."
+if [ -d "$CODE" ] || systemctl list-unit-files 2>/dev/null | grep '^hoval-bridge' >/dev/null; then
+  echo "Hinweis: bestehende HoxPi-Installation gefunden - Dateien werden aktualisiert, Einstellungen in /etc/hoxpi bleiben erhalten."
 fi
 [ "$WARN" = "0" ] && echo "Vorpruefungen: alles OK" || echo "Vorpruefungen: $WARN Warnung(en), siehe oben"
 
@@ -199,61 +213,108 @@ echo "Nutze: $XLSX"
 # ---------------------------------------------------------------------------
 STEP="3) Dateien installieren"
 echo "--- 3) Dateien installieren ---"
-run install -d -o "$ADM" /opt/hoxpi
-run python3 tools/gen_registers.py "$XLSX" "1,520,143" /opt/hoxpi/registers.json
-run python3 tools/gen_reg_texts.py "$XLSX" /opt/hoxpi/registers.json /opt/hoxpi/reg_texts.json
-run install -m 755 bridge/hoval_bridge.py /opt/hoxpi/
+# Systembenutzer und Verzeichnisse
+if ! id "$SVC" >/dev/null 2>&1; then run useradd --system --home-dir "$STATE" --no-create-home --shell /usr/sbin/nologin "$SVC"; fi
+run install -d -m 755 -o root -g root "$CODE"
+run install -d -m 2775 -o root -g "$SVC" "$ETC"
+run install -d -m 2775 -o "$SVC" -g "$SVC" "$STATE" "$STATE/watch" "$STATE/discovery" "$LOGD"
+run install -d -m 700 -o root -g root "$BAK"
+
+# Umzug einer Installation von vor 1.4: Einstellungen und Zustand wandern an die Standardplaetze.
+# Es wird nur verschoben, nie ueberschrieben; alte Programmkopien werden entfernt.
+if [ -n "$OLD_HOME" ] && [ -d "$OLD_HOME" ]; then
+  echo "  Installation im alten Layout gefunden ($OLD_HOME) - ziehe auf die Standard-Verzeichnisse um"
+  [ "$DRY" = "1" ] || systemctl stop hoval-bridge hoval-status hoval-exporter hoval-mqtt hoxpi-mcp hoxpi-panel 2>/dev/null || true
+  mv_old "$OLD_HOME/hoxpi-features.json"       "$ETC/features.json"
+  mv_old "$OLD_HOME/hoxpi-sollzustand.json"    "$ETC/sollzustand.json"
+  mv_old "$CODE/whitelist.json"                "$ETC/whitelist.json"
+  mv_old "$CODE/auth.json"                     "$ETC/auth.json"
+  mv_old "$CODE/labels.json"                   "$ETC/labels.json"
+  mv_old "$CODE/modbus_allow_ip"               "$ETC/modbus_allow_ip"
+  mv_old "$OLD_HOME/hoval-watch/config.json"   "$ETC/watch.json"
+  mv_old "$OLD_HOME/hoxpi-mcp/config.json"     "$ETC/mcp.json"
+  mv_old "$OLD_HOME/hoxpi_panel/config.json"   "$ETC/panel.json"
+  mv_old "$OLD_HOME/WARTUNG"                   "$ETC/WARTUNG"
+  for n in bridge_state.json cache_last.json registers.json reg_texts.json datapoints_version.json; do mv_old "$CODE/$n" "$STATE/$n"; done
+  mv_old "$OLD_HOME/hoval-watch/state.json"    "$STATE/watch/state.json"
+  mv_old "$OLD_HOME/hoval-watch/alerts.log"    "$LOGD/alerts.log"
+  mv_old "$OLD_HOME/.sollzustand_state.json"   "$STATE/sollzustand_state.json"
+  mv_old "$OLD_HOME/sollzustand.log"           "$LOGD/sollzustand.log"
+  mv_old "$OLD_HOME/hoxpi-update.json"         "$STATE/update.json"
+  mv_old "$OLD_HOME/hoxpi-autoupdate.json"     "$STATE/autoupdate.json"
+  mv_old "$OLD_HOME/hoxpi-schwarm.json"        "$STATE/schwarm.json"
+  mv_old "$OLD_HOME/hoxpi-schwarm.key"         "$STATE/schwarm.key"
+  mv_old "$OLD_HOME/discovery_data/discovery_found.json" "$STATE/discovery/discovery_found.json"
+  mv_old "$OLD_HOME/hoxpi_panel/panel.log"     "$LOGD/panel.log"
+  mv_old "$OLD_HOME/hoxpi_panel/audit_writes.log" "$LOGD/panel_audit_writes.log"
+  if [ -d "$OLD_HOME/hoxpi_panel" ]; then for x in "$OLD_HOME"/hoxpi_panel/*; do [ -e "$x" ] && mv_old "$x" "$STATE/panel/$(basename "$x")"; done; fi
+  if [ -d "$OLD_HOME/hoxpi-backups" ]; then for x in "$OLD_HOME"/hoxpi-backups/*; do [ -e "$x" ] && mv_old "$x" "$BAK/$(basename "$x")"; done; fi
+  if [ "$DRY" = "1" ]; then echo "  [dry-run] alte Programmkopien, Cronzeilen und den Link $OLD_HOME/hoval-bridge entfernen"
+  else
+    rm -f "$OLD_HOME/hoval_keepalive.py" "$OLD_HOME/hoval_watch.py" "$OLD_HOME/hoval_sollzustand.py" "$OLD_HOME/hoxpi_backup.sh" \
+          "$OLD_HOME/hoxpi_update_check.py" "$OLD_HOME/hoxpi_schwarm.py" "$OLD_HOME/hoxpi-version" "$OLD_HOME/.hoxpi-schwarm.lock" \
+          "$OLD_HOME/hoval-mqtt/hoval_mqtt.py" "$OLD_HOME/hoxpi-mcp/hoxpi_mcp.py" /usr/local/lib/hoxpi/hoxpi_autoupdate.py /etc/cron.d/hoxpi-autoupdate
+    [ -L "$OLD_HOME/hoval-bridge" ] && rm -f "$OLD_HOME/hoval-bridge"
+    rm -rf "$OLD_HOME/hoxpi-mcp-venv"
+    rmdir "$OLD_HOME/hoval-watch" "$OLD_HOME/hoxpi-mcp" "$OLD_HOME/hoxpi_panel" "$OLD_HOME/hoval-mqtt" "$OLD_HOME/hoxpi-backups" \
+          "$OLD_HOME/discovery_data" /usr/local/lib/hoxpi 2>/dev/null || true
+    OLD_USER=$(stat -c %U "$OLD_HOME" 2>/dev/null || echo "")
+    if [ -n "$OLD_USER" ] && crontab -u "$OLD_USER" -l >/dev/null 2>&1; then
+      TMPCRON=$(mktemp)
+      crontab -u "$OLD_USER" -l | grep -vE "hoval_keepalive|hoval_watch\.py|hoval_sollzustand|hoxpi_backup|hoxpi_update_check|hoxpi_schwarm" > "$TMPCRON" || true
+      crontab -u "$OLD_USER" "$TMPCRON"; rm -f "$TMPCRON"
+    fi
+  fi
+fi
+if [ "$DRY" = "1" ]; then echo "  [dry-run] /etc/default/hoxpi: HOXPI_LAYOUT=fhs"
+else echo "HOXPI_LAYOUT=fhs" > /etc/default/hoxpi; chmod 644 /etc/default/hoxpi; fi
+run install -m 644 common/hoxpi_paths.py VERSION "$CODE/"
+run python3 tools/gen_registers.py "$XLSX" "1,520,143" "$STATE/registers.json"
+run python3 tools/gen_reg_texts.py "$XLSX" "$STATE/registers.json" "$STATE/reg_texts.json"
+run install -m 755 bridge/hoval_bridge.py "$CODE/"
 # whitelist nur beim ersten Mal (anlagenspezifisch, nie ueberschreiben)
-if [ -f /opt/hoxpi/whitelist.json ]; then echo "  whitelist.json vorhanden - bleibt unveraendert"
-else run install -m 644 bridge/whitelist.example.json /opt/hoxpi/whitelist.json; fi
-run install -m 755 dashboard/hoval_status.py /opt/hoxpi/
+if [ -f "$ETC/whitelist.json" ]; then echo "  whitelist.json vorhanden - bleibt unveraendert"
+else run install -m 664 -g "$SVC" bridge/whitelist.example.json "$ETC/whitelist.json"; fi
+run install -m 755 dashboard/hoval_status.py "$CODE/"
 # Module der Seiten /verlauf und /display muessen neben hoval_status.py liegen
-run install -m 644 dashboard/verlauf_module.py dashboard/display_module.py /opt/hoxpi/
-run install -m 755 exporter/hoval_exporter.py /opt/hoxpi/
-[ -f assistant/hoxpi_assistent.html ] && run install -m 644 assistant/hoxpi_assistent.html /opt/hoxpi/
-# Installationsverzeichnis fuer alle Skripte festhalten (Issue #4); die Skripte lesen HOXPI_HOME aus /etc/default/hoxpi
-if [ "$DRY" = "1" ]; then echo "  [dry-run] /etc/default/hoxpi: HOXPI_HOME=$HOME_ADM"
-else echo "HOXPI_HOME=$HOME_ADM" > /etc/default/hoxpi; chmod 644 /etc/default/hoxpi; fi
-# Die Skripte erwarten die Dateien unter $HOME_ADM/hoval-bridge/ - Symlink setzen:
-[ -d "$HOME_ADM" ] || run install -d "$HOME_ADM"
-[ -e "$HOME_ADM/hoval-bridge" ] || run ln -s /opt/hoxpi "$HOME_ADM/hoval-bridge"
+run install -m 644 dashboard/verlauf_module.py dashboard/display_module.py "$CODE/"
+run install -m 755 exporter/hoval_exporter.py "$CODE/"
+[ -f assistant/hoxpi_assistent.html ] && run install -m 644 assistant/hoxpi_assistent.html "$CODE/"
+run install -m 755 tools/update_datapoints.py tools/gen_registers.py tools/gen_reg_texts.py "$CODE/"
 
 STEP="3b) Zusatzfunktionen"
 echo "--- 3b) Zusatzfunktionen: Feature-Schalter, Keepalive, Waechter, Sollzustand, Backup ---"
 # Zentrale Feature-Schalter (auch im Dashboard: Sicherheit -> Funktionen)
-if [ -f "$HOME_ADM/hoxpi-features.json" ]; then echo "  hoxpi-features.json vorhanden - bleibt unveraendert"
-else run install -m 644 -o "$ADM" hoxpi-features.example.json "$HOME_ADM/hoxpi-features.json"; fi
+if [ -f "$ETC/features.json" ]; then echo "  $ETC/features.json vorhanden - bleibt unveraendert"
+else run install -m 664 -g "$SVC" hoxpi-features.example.json "$ETC/features.json"; fi
 # Keepalive: haelt bei relais-freiem Betrieb die Eingaenge 30-046/057/066 = AUS (Bus statt Kontakt)
-run install -m 755 -o "$ADM" keepalive/hoval_keepalive.py "$HOME_ADM/hoval_keepalive.py"
+run install -m 755 keepalive/hoval_keepalive.py "$CODE/"
 # Stoerungs-Waechter + Verdichter-Kurzzyklus-Alarm (meldet an Home Assistant / Logdatei / Webhook)
-run install -m 755 -o "$ADM" watch/hoval_watch.py "$HOME_ADM/hoval_watch.py"
-run install -d -o "$ADM" "$HOME_ADM/hoval-watch"
-# Sollzustands-Waechter: stellt nach Stromausfall/Wartung die Grund-Betriebsart selbst wieder her (Pause: touch $HOME_ADM/WARTUNG)
-run install -m 755 -o "$ADM" watch/hoval_sollzustand.py "$HOME_ADM/hoval_sollzustand.py"
-if [ -f "$HOME_ADM/hoxpi-sollzustand.json" ]; then echo "  hoxpi-sollzustand.json vorhanden - bleibt unveraendert"
-else run install -m 644 -o "$ADM" watch/hoxpi-sollzustand.example.json "$HOME_ADM/hoxpi-sollzustand.json"; fi
+run install -m 755 watch/hoval_watch.py "$CODE/"
+# Sollzustands-Waechter: stellt nach Stromausfall/Wartung die Grund-Betriebsart selbst wieder her (Pause: sudo touch /etc/hoxpi/WARTUNG)
+run install -m 755 watch/hoval_sollzustand.py "$CODE/"
+if [ -f "$ETC/sollzustand.json" ]; then echo "  $ETC/sollzustand.json vorhanden - bleibt unveraendert"
+else run install -m 664 -g "$SVC" watch/hoxpi-sollzustand.example.json "$ETC/sollzustand.json"; fi
 # Naechtliches versioniertes Backup aller Skripte + Configs
-run install -m 755 -o "$ADM" backup/hoxpi_backup.sh "$HOME_ADM/hoxpi_backup.sh"
-run install -d -o "$ADM" "$HOME_ADM/hoxpi-backups"
+run install -m 755 backup/hoxpi_backup.sh "$CODE/"
 # Cronjobs (User admin) idempotent eintragen:
-CRONLINES="*/5 * * * * /usr/bin/python3 $HOME_ADM/hoval_keepalive.py >> /tmp/keepalive.log 2>&1
-*/2 * * * * /usr/bin/python3 $HOME_ADM/hoval_watch.py >/dev/null 2>&1
-*/5 * * * * /usr/bin/python3 $HOME_ADM/hoval_sollzustand.py >/dev/null 2>&1
-17 3 * * * /bin/bash $HOME_ADM/hoxpi_backup.sh >> $HOME_ADM/hoxpi-backups/backup.log 2>&1"
+CRONLINES="*/5 * * * * $SVC /usr/bin/python3 $CODE/hoval_keepalive.py >> $LOGD/keepalive.log 2>&1
+*/2 * * * * $SVC /usr/bin/python3 $CODE/hoval_watch.py >/dev/null 2>&1
+*/5 * * * * $SVC /usr/bin/python3 $CODE/hoval_sollzustand.py >/dev/null 2>&1
+17 3 * * * root /bin/bash $CODE/hoxpi_backup.sh >> $LOGD/backup.log 2>&1"
 # Update-Hinweis: einmal pro Woche latest.json vom GitHub-Release holen (nur Versionsnummer,
 # es wird NICHTS ueber die Anlage gesendet). Zufaellige Zeit, damit nicht alle Pis gleichzeitig fragen.
-run install -m 755 -o "$ADM" tools/hoxpi_update_check.py "$HOME_ADM/hoxpi_update_check.py"
-run install -m 644 -o "$ADM" VERSION "$HOME_ADM/hoxpi-version"
-UPD_EXPLICIT=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('ja' if 'update_check' in d else '')" "$HOME_ADM/hoxpi-features.json" 2>/dev/null || true)
+run install -m 755 tools/hoxpi_update_check.py "$CODE/"
+UPD_EXPLICIT=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('ja' if 'update_check' in d else '')" "$ETC/features.json" 2>/dev/null || true)
 if [ -n "$UPD_EXPLICIT" ]; then
-  echo "  Update-Hinweis: bestehende Einstellung in hoxpi-features.json bleibt"
+  echo "  Update-Hinweis: bestehende Einstellung in $ETC/features.json bleibt"
 else
   echo "  HoxPi kann einmal pro Woche auf GitHub nachsehen, ob es eine neue Version gibt."
   echo "  Dabei wird nur eine Datei mit der Versionsnummer geladen - keine Anlagedaten, keine Kennung."
   echo "  GitHub zaehlt diese Abrufe; so sehen wir ungefaehr, wie viele HoxPi laufen. Abschaltbar im Dashboard."
   if ask_ja "Ueber neue HoxPi-Versionen informieren?"; then UPD=true; else UPD=false; fi
-  if [ "$DRY" = "1" ]; then echo "  [dry-run] hoxpi-features.json: update_check.enabled=$UPD"
-  else python3 - "$HOME_ADM/hoxpi-features.json" "$UPD" <<'PYEOF'
+  if [ "$DRY" = "1" ]; then echo "  [dry-run] $ETC/features.json: update_check.enabled=$UPD"
+  else python3 - "$ETC/features.json" "$UPD" <<'PYEOF'
 import json, sys
 p, v = sys.argv[1], sys.argv[2] == "true"
 d = json.load(open(p))
@@ -265,10 +326,10 @@ fi
 # Schwarmwissen: taeglicher anonymer Austausch von Strukturwissen ueber oeffentliche Nostr-Relays.
 # Nur mit ausdruecklicher Zustimmung (keine Vorgabe). Das Skript wird immer installiert, tut ohne
 # "schwarm": {"enabled": true} aber nichts und baut keine Verbindung auf.
-run install -m 755 -o "$ADM" tools/hoxpi_schwarm.py "$HOME_ADM/hoxpi_schwarm.py"
-SW_EXPLICIT=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('ja' if isinstance(d.get('schwarm'),dict) and 'enabled' in d['schwarm'] else '')" "$HOME_ADM/hoxpi-features.json" 2>/dev/null || true)
+run install -m 755 tools/hoxpi_schwarm.py "$CODE/"
+SW_EXPLICIT=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('ja' if isinstance(d.get('schwarm'),dict) and 'enabled' in d['schwarm'] else '')" "$ETC/features.json" 2>/dev/null || true)
 if [ -n "$SW_EXPLICIT" ] && [ -z "$SCHWARM" ]; then
-  echo "  Schwarmwissen: bestehende Einstellung in hoxpi-features.json bleibt"
+  echo "  Schwarmwissen: bestehende Einstellung in $ETC/features.json bleibt"
 elif [ -z "$SCHWARM" ] && [ "$YES" = "1" ]; then
   echo "  Schwarmwissen: bleibt aus (--yes fragt nicht; einschalten im Dashboard oder mit --schwarm)"
 else
@@ -285,8 +346,8 @@ else
     if ask_jn "Schwarmwissen einschalten?"; then SCHWARM=ja; else SCHWARM=nein; fi
   fi
   if [ "$SCHWARM" = "ja" ]; then SW=true; else SW=false; fi
-  if [ "$DRY" = "1" ]; then echo "  [dry-run] hoxpi-features.json: schwarm.enabled=$SW"
-  else python3 - "$HOME_ADM/hoxpi-features.json" "$SW" <<'PYEOF'
+  if [ "$DRY" = "1" ]; then echo "  [dry-run] $ETC/features.json: schwarm.enabled=$SW"
+  else python3 - "$ETC/features.json" "$SW" <<'PYEOF'
 import json, sys
 p, v = sys.argv[1], sys.argv[2] == "true"
 d = json.load(open(p))
@@ -299,19 +360,18 @@ PYEOF
 fi
 # Selbstupdate: spielt neue, vom Projektschluessel unterschriebene Versionen von selbst ein (root, taeglich).
 # Ersetzt nur vorhandene Programmdateien, prueft danach die Dienste und spielt bei einem Fehler alles zurueck.
-run install -d -m 755 /usr/local/lib/hoxpi
-run install -m 755 -o root -g root tools/hoxpi_autoupdate.py /usr/local/lib/hoxpi/hoxpi_autoupdate.py
-AU_EXPLICIT=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('ja' if isinstance(d.get('auto_update'),dict) and 'enabled' in d['auto_update'] else '')" "$HOME_ADM/hoxpi-features.json" 2>/dev/null || true)
+run install -m 755 -o root -g root tools/hoxpi_autoupdate.py "$CODE/"
+AU_EXPLICIT=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('ja' if isinstance(d.get('auto_update'),dict) and 'enabled' in d['auto_update'] else '')" "$ETC/features.json" 2>/dev/null || true)
 if [ -n "$AU_EXPLICIT" ]; then
-  echo "  Selbstupdate: bestehende Einstellung in hoxpi-features.json bleibt"
+  echo "  Selbstupdate: bestehende Einstellung in $ETC/features.json bleibt"
 else
   echo ""
   echo "  HoxPi kann sich selbst aktuell halten: Neue Versionen werden nur eingespielt, wenn sie vom"
   echo "  Projekt unterschrieben und einige Tage alt sind. Einstellungen bleiben unberuehrt; laeuft nach"
   echo "  dem Update ein Dienst nicht, wird alles zurueckgespielt. Abschaltbar im Dashboard."
   if ask_ja "HoxPi automatisch aktuell halten?"; then AU=true; else AU=false; fi
-  if [ "$DRY" = "1" ]; then echo "  [dry-run] hoxpi-features.json: auto_update.enabled=$AU"
-  else python3 - "$HOME_ADM/hoxpi-features.json" "$AU" <<'PYEOF'
+  if [ "$DRY" = "1" ]; then echo "  [dry-run] $ETC/features.json: auto_update.enabled=$AU"
+  else python3 - "$ETC/features.json" "$AU" <<'PYEOF'
 import json, sys
 p, v = sys.argv[1], sys.argv[2] == "true"
 d = json.load(open(p))
@@ -322,26 +382,39 @@ open(p, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
 PYEOF
   fi
 fi
-AU_LINE="$(( RANDOM % 60 )) $(( RANDOM % 24 )) * * * root HOXPI_HOME=$HOME_ADM /usr/bin/python3 /usr/local/lib/hoxpi/hoxpi_autoupdate.py >/dev/null 2>&1"
-if [ "$DRY" = "1" ]; then echo "  [dry-run] /etc/cron.d/hoxpi-autoupdate: $AU_LINE"
-else printf '# HoxPi-Selbstupdate (tut nichts, solange auto_update in hoxpi-features.json nicht eingeschaltet ist)\n%s\n' "$AU_LINE" > /etc/cron.d/hoxpi-autoupdate; chmod 644 /etc/cron.d/hoxpi-autoupdate; fi
+CRONLINES="$CRONLINES
+$(( RANDOM % 60 )) $(( RANDOM % 24 )) * * * root /usr/bin/python3 $CODE/hoxpi_autoupdate.py >/dev/null 2>&1"
 SW_MIN=$(( RANDOM % 60 )); SW_STD=$(( RANDOM % 24 ))
 CRONLINES="$CRONLINES
-$SW_MIN $SW_STD * * * HOXPI_HOME=$HOME_ADM /usr/bin/python3 $HOME_ADM/hoxpi_schwarm.py >/dev/null 2>&1"
+$SW_MIN $SW_STD * * * $SVC /usr/bin/python3 $CODE/hoxpi_schwarm.py >/dev/null 2>&1"
 UPD_MIN=$(( RANDOM % 60 )); UPD_STD=$(( RANDOM % 24 )); UPD_TAG=$(( RANDOM % 7 ))
 CRONLINES="$CRONLINES
-$UPD_MIN $UPD_STD * * $UPD_TAG HOXPI_HOME=$HOME_ADM /usr/bin/python3 $HOME_ADM/hoxpi_update_check.py >/dev/null 2>&1"
+$UPD_MIN $UPD_STD * * $UPD_TAG $SVC /usr/bin/python3 $CODE/hoxpi_update_check.py >/dev/null 2>&1"
 if [ "$DRY" = "1" ]; then
-  echo "  [dry-run] crontab -u $ADM: folgende Zeilen eintragen (alte hoval_keepalive/hoval_watch/hoval_sollzustand/hoxpi_backup/hoxpi_update_check-Zeilen ersetzen):"
+  echo "  [dry-run] /etc/cron.d/hoxpi schreiben:"
   echo "$CRONLINES" | sed 's/^/             /'
 else
-  TMPCRON=$(mktemp)
-  crontab -u "$ADM" -l 2>/dev/null | grep -vE "hoval_keepalive|hoval_watch|hoval_sollzustand|hoxpi_backup|hoxpi_update_check|hoxpi_schwarm" > "$TMPCRON" || true
-  echo "$CRONLINES" >> "$TMPCRON"
-  crontab -u "$ADM" "$TMPCRON"; rm -f "$TMPCRON"
-  echo "Cronjobs fuer $ADM eingetragen (Keepalive */5, Waechter */2, Sollzustand */5, Backup 03:17, Update-Hinweis woechentlich)."
+  { echo "# HoxPi - geschrieben von install.sh. Keepalive, Sollzustand, Schwarm und Selbstupdate tun nichts,"
+    echo "# solange sie in $ETC/features.json nicht ausdruecklich eingeschaltet sind."
+    echo "SHELL=/bin/sh"; echo "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    echo "$CRONLINES"; } > /etc/cron.d/hoxpi
+  chmod 644 /etc/cron.d/hoxpi
+  : > "$LOGD/keepalive.log"; chown "$SVC:$SVC" "$LOGD/keepalive.log"
+  echo "Cronjobs in /etc/cron.d/hoxpi eingetragen (Keepalive */5, Waechter */2, Sollzustand */5, Backup 03:17, Update-Hinweis woechentlich)."
   echo "Hinweis: Keepalive und Sollzustands-Waechter schreiben an die Anlage und sind bei einer Neuinstallation AUS."
-  echo "         Einschalten: Dashboard -> Sicherheit -> Funktionen (Sollzustand: Register vorher in $HOME_ADM/hoxpi-sollzustand.json eintragen)."
+  echo "         Einschalten: Dashboard -> Sicherheit -> Funktionen (Sollzustand: Register vorher in $ETC/sollzustand.json eintragen)."
+fi
+
+# Rechte: Einstellungen fuer den Dienstbenutzer lesbar, Geheimnisse nur fuer root
+if [ "$DRY" != "1" ]; then
+  for n in features.json sollzustand.json whitelist.json labels.json watch.json; do
+    [ -f "$ETC/$n" ] && { chown "root:$SVC" "$ETC/$n"; chmod 664 "$ETC/$n"; }
+  done
+  for n in auth.json mcp.json; do [ -f "$ETC/$n" ] && { chown root:root "$ETC/$n"; chmod 600 "$ETC/$n"; }; done
+  [ -f "$ETC/panel.json" ] && { chown "root:$SVC" "$ETC/panel.json"; chmod 660 "$ETC/panel.json"; }
+  chown -R "$SVC:$SVC" "$STATE" "$LOGD"
+  chown -R root:root "$CODE"
+  [ -f "$STATE/schwarm.key" ] && chmod 600 "$STATE/schwarm.key"
 fi
 
 # ---------------------------------------------------------------------------
@@ -360,7 +433,8 @@ if [ "$DRY" = "1" ]; then
 else
   systemctl enable --now can0 2>/dev/null || warn "can0.service konnte nicht starten (USB-CAN angesteckt?) - startet automatisch nach Neustart mit Adapter."
 fi
-run systemctl enable --now hoval-bridge hoval-status hoval-exporter
+run systemctl enable hoval-bridge hoval-status hoval-exporter
+run systemctl restart hoval-bridge hoval-status hoval-exporter
 
 # ---------------------------------------------------------------------------
 # 4b) Optional: Home Assistant
@@ -369,11 +443,12 @@ STEP="4b) Home Assistant / MQTT"
 echo "--- 4b) Optional: Home Assistant (MQTT-Auto-Discovery) ---"
 if ask "Home-Assistant-Anbindung per MQTT installieren (empfohlen, wenn HA genutzt wird)?"; then
   run apt-get install -y mosquitto mosquitto-clients
-  run install -d -o "$ADM" "$HOME_ADM/hoval-mqtt"
-  run install -m 755 -o "$ADM" mqtt/hoval_mqtt.py "$HOME_ADM/hoval-mqtt/hoval_mqtt.py"
+  run install -m 755 mqtt/hoval_mqtt.py "$CODE/"
   install_unit systemd/hoval-mqtt.service
   run systemctl daemon-reload
-  run systemctl enable --now mosquitto hoval-mqtt
+  run systemctl enable --now mosquitto
+  run systemctl enable hoval-mqtt
+  run systemctl restart hoval-mqtt
   echo "In Home Assistant nur die MQTT-Integration auf diesen Broker zeigen lassen -"
   echo "alle Werte + Steuerung erscheinen automatisch (Geraet 'HoxPi Waermepumpe')."
 else
@@ -417,19 +492,16 @@ fi
 STEP="5b) Panel-Dienst"
 echo "--- 5b) Optional: Panel-Dienst (Seite /display mit eigenen Bus-Abfragen) ---"
 echo "Die Seite /display funktioniert auch ohne ihn (Werte aus der Bridge). Der Dienst startet im"
-echo "Modus 'trocken' (sendet nichts). Live-Betrieb und Schreiben erst bewusst in config.json einschalten."
+echo "Modus 'trocken' (sendet nichts). Live-Betrieb und Schreiben erst bewusst in /etc/hoxpi/panel.json einschalten."
 if ask "Panel-Dienst installieren (startet trocken)?"; then
-  run install -m 755 panel/hoxpi_panel.py /opt/hoxpi/
-  run install -d -o "$ADM" "$HOME_ADM/hoxpi_panel"
-  if [ -f "$HOME_ADM/hoxpi_panel/config.json" ]; then echo "  hoxpi_panel/config.json vorhanden - bleibt unveraendert"
-  else run install -m 600 -o "$ADM" panel/config.example.json "$HOME_ADM/hoxpi_panel/config.json"; fi
-  if [ "$DRY" = "1" ]; then
-    echo "  [dry-run] systemd/hoxpi-panel.service mit User=$ADM nach /etc/systemd/system/"
-  else
-    sed -e "s#__ADM__#$ADM#g" -e "s#__HOME__#$HOME_ADM#g" systemd/hoxpi-panel.service > /etc/systemd/system/hoxpi-panel.service
-  fi
+  run install -m 755 panel/hoxpi_panel.py "$CODE/"
+  run install -d -m 2775 -o "$SVC" -g "$SVC" "$STATE/panel"
+  if [ -f "$ETC/panel.json" ]; then echo "  $ETC/panel.json vorhanden - bleibt unveraendert"
+  else run install -m 660 -o root -g "$SVC" panel/config.example.json "$ETC/panel.json"; fi
+  install_unit systemd/hoxpi-panel.service
   run systemctl daemon-reload
-  run systemctl enable --now hoxpi-panel
+  run systemctl enable hoxpi-panel
+  run systemctl restart hoxpi-panel
 fi
 
 # ---------------------------------------------------------------------------
@@ -438,26 +510,26 @@ fi
 STEP="6) MCP-Server"
 echo "--- 6) Optional: KI-Schnittstelle (MCP-Server) ---"
 if ask "MCP-Server installieren (KI-Assistenten wie Claude koennen die Anlage inspizieren)?"; then
-  VENV=$HOME_ADM/hoxpi-mcp-venv
+  VENV=$CODE/mcp-venv
   if [ "$DRY" = "1" ]; then
     run python3 -m venv "$VENV"
     run "$VENV/bin/pip" install --quiet "mcp>=1.12,<2"
   else
-    python3 -m venv "$VENV" 2>/dev/null || { VENV=/opt/hoxpi/mcp-venv; python3 -m venv "$VENV"; }
+    python3 -m venv "$VENV" || die "python3 -m venv fehlgeschlagen (python3-venv installiert?)."
     # mcp 2.x hat FastMCP umbenannt (MCPServer); hoxpi_mcp.py ist fuer die 1.x-Reihe geschrieben
     "$VENV/bin/pip" install --quiet "mcp>=1.12,<2" || die "pip install mcp fehlgeschlagen (Netz? python3-venv installiert?)."
   fi
-  run mkdir -p "$HOME_ADM/hoxpi-mcp"
-  run install -m 755 mcp/hoxpi_mcp.py "$HOME_ADM/hoxpi-mcp/"
-  if [ -f "$HOME_ADM/hoxpi-mcp/config.json" ]; then :
-  elif [ "$DRY" = "1" ]; then echo "  [dry-run] $HOME_ADM/hoxpi-mcp/config.json anlegen: {\"enable_write\": false, \"port\": 8808, \"token\": \"<zufall>\"}"
+  run install -m 755 mcp/hoxpi_mcp.py "$CODE/"
+  if [ -f "$ETC/mcp.json" ]; then :
+  elif [ "$DRY" = "1" ]; then echo "  [dry-run] $ETC/mcp.json anlegen: {\"enable_write\": false, \"port\": 8808, \"token\": \"<zufall>\"}"
   else MCPTOK=$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40)
-  printf '{"enable_write": false, "port": 8808, "token": "%s"}\n' "$MCPTOK" > "$HOME_ADM/hoxpi-mcp/config.json"
-  chmod 600 "$HOME_ADM/hoxpi-mcp/config.json"; chown "$ADM" "$HOME_ADM/hoxpi-mcp/config.json"
+  printf '{"enable_write": false, "port": 8808, "token": "%s"}\n' "$MCPTOK" > "$ETC/mcp.json"
+  chmod 600 "$ETC/mcp.json"; chown root:root "$ETC/mcp.json"
   echo "  MCP-Token (im KI-Client als 'Authorization: Bearer <token>' eintragen): $MCPTOK"; fi
   install_unit systemd/hoxpi-mcp.service
   run systemctl daemon-reload
-  run systemctl enable --now hoxpi-mcp
+  run systemctl enable hoxpi-mcp
+  run systemctl restart hoxpi-mcp
 fi
 
 # ---------------------------------------------------------------------------
@@ -492,7 +564,7 @@ echo ""
 echo "Naechste Schritte:"
 echo " 1. Dashboard oeffnen -> Seite Sicherheit -> 2FA einrichten (empfohlen):"
 echo "    danach sind Schreibfreigaben + Feature-Schalter per Authenticator-Code geschuetzt."
-echo " 2. Inbetriebnahme-Assistent durchlaufen -> passt hoxpi-features.json an die Anlage an"
+echo " 2. Inbetriebnahme-Assistent durchlaufen -> passt /etc/hoxpi/features.json an die Anlage an"
 echo "    (Heizkreise, relais-frei/klassisch, Home Assistant ja/nein)."
 echo " 3. Seite Register: nur die Sollwert-Register freigeben, die Loxone/HA schreiben soll."
 echo ""

@@ -1,0 +1,56 @@
+name: install
+
+# Runs install.sh for real in a Debian 13 container with systemd and a virtual CAN bus:
+#   fresh    - new installation, then every service, job and page is checked
+#   upgrade  - installs release 1.3.0 (old layout below /home/admin), changes settings,
+#              then runs the current install.sh and checks that everything moved to
+#              /opt, /etc, /var and that the settings survived
+
+on:
+  push:
+    paths-ignore: ["wissen/**", "docs/**", "*.md"]
+  pull_request:
+    paths-ignore: ["wissen/**", "docs/**", "*.md"]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [fresh, upgrade]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Virtual CAN module on the host
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)"
+          sudo modprobe vcan
+      - name: Start Debian 13 with systemd
+        run: |
+          docker build -q -t hoxpi-ci tests/ci
+          docker run -d --name hx --privileged --cgroupns=host --tmpfs /run --tmpfs /run/lock \
+            -v /sys/fs/cgroup:/sys/fs/cgroup:rw -v "$PWD:/src" hoxpi-ci
+          for i in $(seq 1 30); do docker exec hx systemctl is-system-running 2>/dev/null | grep -Eq "running|degraded" && break; sleep 2; done
+          docker exec hx systemctl is-system-running || true
+          docker exec hx bash -c "ip link add dev can0 type vcan && ip link set up can0 && ip -br link show can0"
+          docker exec hx git config --system --add safe.directory '*'
+      - name: Install release 1.3.0 in the old layout and change settings
+        if: matrix.mode == 'upgrade'
+        run: |
+          docker exec hx bash -c "git -C /src worktree add /old v1.3.0 && cd /old && sudo -u admin sudo bash install.sh --yes --kein-schwarm"
+          docker exec hx bash /src/tests/ci/prepare_upgrade.sh
+      - name: Run install.sh
+        run: docker exec hx bash -c "cd /src && sudo -u admin sudo bash install.sh --yes --kein-schwarm"
+      - name: Check the installation
+        run: docker exec hx bash /src/tests/ci/check_install.sh ${{ matrix.mode == 'upgrade' && 'upgrade' || '' }}
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker exec hx bash -c "systemctl --no-pager --failed; ls -la /opt/hoxpi /etc/hoxpi /var/lib/hoxpi /var/log/hoxpi; cat /etc/cron.d/hoxpi; cat /tmp/second.log 2>/dev/null | tail -40" || true

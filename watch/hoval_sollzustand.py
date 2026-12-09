@@ -9,47 +9,34 @@ TWICE in a row (= 10 min) — protects against a cold bridge cache right after b
 against short transients. Writing = FC6 through the bridge, so whitelist / value range /
 rate limit of the bridge still apply (the register must be on the whitelist!).
 
-Configuration: <HOXPI_HOME>/hoxpi-sollzustand.json  (see watch/hoxpi-sollzustand.example.json)
+Configuration: /etc/hoxpi/sollzustand.json  (see watch/hoxpi-sollzustand.example.json)
   {"register": {"<reg>": <value>, ...}, "bestaetigungen": 2}
   The shipped config has an EMPTY register list. The example file contains the values of the
   reference system under "_beispiel_referenzanlage" — copy only what fits YOUR system.
 
 OFF BY DEFAULT (Issue #4): the guard only runs with an explicit
-  hoxpi-features.json -> "sollzustand": {"enabled": true}  (dashboard: Security -> Features)
+  /etc/hoxpi/features.json -> "sollzustand": {"enabled": true}  (dashboard: Security -> Features)
 and only writes registers that are listed in the config. A missing, unreadable or empty config
 means: do nothing. There are no built-in default values any more.
-Maintenance: create the file <HOXPI_HOME>/WARTUNG -> the guard does nothing (only a log line).
+Maintenance: create the file /etc/hoxpi/WARTUNG -> the guard does nothing (only a log line).
 Delete the file afterwards -> the guard restores the target state again.
-Log: <HOXPI_HOME>/sollzustand.log (deviations, corrections and errors only).
+Log: /var/log/hoxpi/sollzustand.log (deviations, corrections and errors only).
 """
 import socket, struct, json, os, time, sys
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 
-HOXPI_HOME = _hoxpi_home()
-
-
-HOME = HOXPI_HOME
-CFG = HOME + "/hoxpi-sollzustand.json"
-FEAT = HOME + "/hoxpi-features.json"
-STATE = HOME + "/.sollzustand_state.json"
-LOG = HOME + "/sollzustand.log"
-FLAG = HOME + "/WARTUNG"
+CFG = P.SOLL_CFG
+FEAT = P.FEATURES
+STATE = P.SOLL_STATE
+LOG = P.SOLL_LOG
+FLAG = P.WARTUNG
 HOST, PORT, UNIT = "127.0.0.1", 502, 1
 
 def log(msg):

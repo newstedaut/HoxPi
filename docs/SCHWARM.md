@@ -10,7 +10,7 @@ Später: Dashboard → *Sicherheit → Funktionen → Schwarmwissen*.
 
 ## Was gesendet wird
 
-Ansehen, bevor oder nachdem du zustimmst: `python3 /home/admin/hoxpi_schwarm.py --show`
+Ansehen, bevor oder nachdem du zustimmst: `python3 /opt/hoxpi/hoxpi_schwarm.py --show`
 
 ```json
 {"v": 1, "hoxpi": "1.2.0",
@@ -33,7 +33,7 @@ Seriennummern, Adressen, Standort, Netzwerkdaten.
 - Der Pi baut **nur ausgehende** verschlüsselte Verbindungen auf (`wss://`). Kein offener Port,
   keine Portfreigabe.
 - Jedes Paket ist mit einem zufälligen Schlüssel unterschrieben, der auf dem Pi erzeugt wird
-  (`/home/admin/hoxpi-schwarm.key`) und nichts über dich aussagt.
+  (`/var/lib/hoxpi/schwarm.key`) und nichts über dich aussagt.
 - Einmal am Tag wird gelesen. Gesendet wird nur, wenn sich das Paket ändert, sonst einmal pro Woche.
 - Die Relay-Betreiber sehen die IP-Adresse der Verbindung, wie jeder Webserver. Im Paket steht sie nicht.
   Was auf den Relays liegt, ist öffentlich lesbar.
@@ -70,7 +70,7 @@ Anlagen mitmachen, gibt es keine Hinweise.
 
 ## Abschalten
 
-Im Dashboard ausschalten oder `"schwarm": {"enabled": false}` in `/home/admin/hoxpi-features.json`.
+Im Dashboard ausschalten oder `"schwarm": {"enabled": false}` in `/etc/hoxpi/features.json`.
 Beim nächsten Lauf bittet der Pi die Relays, sein Paket zu löschen, und entfernt Schlüssel und
 Ergebnisdatei. Pakete laufen außerdem nach 90 Tagen ab. Ob ein Relay die Löschbitte befolgt,
 entscheidet sein Betreiber.
@@ -84,7 +84,7 @@ installer asks without a default; later use the dashboard (*Security → Functio
 
 - **Sent:** per bus unit the datapoints (`fg-fn-dp`) that answer and those that never answered, the
   numbers of the heat generator's faults of the last 90 days, the HoxPi version. Check it with
-  `python3 /home/admin/hoxpi_schwarm.py --show`.
+  `python3 /opt/hoxpi/hoxpi_schwarm.py --show`.
 - **Never sent:** measured values, setpoints, time series, fault timestamps, names, serial numbers,
   addresses, location.
 - **Transport:** public Nostr relays, outbound `wss://` only, no HoxPi server, no open port. Packets

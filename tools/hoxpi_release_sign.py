@@ -3,7 +3,8 @@
 
   python tools/hoxpi_release_sign.py PAKET.tar.gz VERSION SCHLUESSELDATEI [--von-hand]
 
-Schreibt hoxpi-<VERSION>.sig.json neben das Paket. Der Projektschluessel bleibt auf dem Rechner
+Schreibt hoxpi-<VERSION>.sig2.json (Installationen ab 1.4) und hoxpi-<VERSION>.sig.json
+(Installationen vor 1.4, immer "von Hand") neben das Paket. Der Projektschluessel bleibt auf dem Rechner
 des Betreuers und kommt nie ins Repo. --von-hand: Version wird angezeigt, aber nicht von selbst
 eingespielt (wenn das Update neue Pakete, Dienste oder install.sh braucht).
 """
@@ -41,12 +42,17 @@ def main(argv):
     if S.pubkey_gen(key).hex() != A.PROJECT_PUB:
         print("Das ist nicht der Projektschluessel")
         return 1
-    doc = sign(args[0], args[1], key, auto="--von-hand" not in argv)
-    A.check_sig(doc, args[1], time.time())
-    out = os.path.join(os.path.dirname(os.path.abspath(args[0])), "hoxpi-%s.sig.json" % args[1])
-    with open(out, "w", encoding="utf-8") as f:
-        json.dump(doc, f)
-    print(out)
+    # two signature sheets over the same package:
+    #   .sig2.json  read by installations in the standard layout (1.4+), auto as requested
+    #   .sig.json   read by installations from before 1.4, always "by hand" - they need install.sh
+    base = os.path.dirname(os.path.abspath(args[0]))
+    for suffix, auto in ((A.SIG_SUFFIX, "--von-hand" not in argv), (".sig.json", False)):
+        doc = sign(args[0], args[1], key, auto=auto)
+        A.check_sig(doc, args[1], time.time())
+        out = os.path.join(base, "hoxpi-%s%s" % (args[1], suffix))
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(doc, f)
+        print(out)
     return 0
 
 

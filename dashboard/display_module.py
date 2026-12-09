@@ -16,38 +16,27 @@ Not affiliated with Hoval AG. Own drawings and icons, free font stack (Inter if 
 """
 import csv, json, os, time
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 
-HOXPI_HOME = _hoxpi_home()
-
-
-PANEL_BASE = os.environ.get("HOXPI_PANEL_DIR", HOXPI_HOME + "/hoxpi_panel")
-BRIDGE_BASE = os.environ.get("HOXPI_BRIDGE_DIR", HOXPI_HOME + "/hoval-bridge")
+PANEL_BASE = os.environ.get("HOXPI_PANEL_DIR", P.PANEL_DIR)
+_PENV = "HOXPI_PANEL_DIR" in os.environ
+_BENV = os.environ.get("HOXPI_BRIDGE_DIR")
 STAT_F = os.path.join(PANEL_BASE, "status.json")
 VAL_F = os.path.join(PANEL_BASE, "page_values.json")
 SEED_F = os.path.join(PANEL_BASE, "page_values_seed.json")
 CMD_F = os.path.join(PANEL_BASE, "cmd.json")
 CMD_RES_F = os.path.join(PANEL_BASE, "cmd_result.json")
-CFG_F = os.path.join(PANEL_BASE, "config.json")
+CFG_F = os.path.join(PANEL_BASE, "config.json") if _PENV else P.PANEL_CFG
 KAT_F = os.path.join(PANEL_BASE, "bedienteil_katalog.csv")
-REG_F = os.path.join(BRIDGE_BASE, "registers.json")
-CACHE_F = os.path.join(BRIDGE_BASE, "cache_last.json")
-BSTATE_F = os.path.join(BRIDGE_BASE, "bridge_state.json")
+REG_F = os.path.join(_BENV, "registers.json") if _BENV else P.REGISTERS
+CACHE_F = os.path.join(_BENV, "cache_last.json") if _BENV else P.BRIDGE_CACHE
+BSTATE_F = os.path.join(_BENV, "bridge_state.json") if _BENV else P.BRIDGE_STATE
 MAX_LIVE_AGE_S = 600      # older = "stale", shown greyed out
 STATUS_HK1_REG = 1501
 ST_HC = {0: "Aus", 1: "Heizen normal", 2: "Heizen Komfort", 3: "Heizen Eco", 4: "Frostschutz", 5: "Zwangsabnahme",

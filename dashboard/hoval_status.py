@@ -2,24 +2,12 @@
 # Hoval-Pi Dashboard v4 - Hoval-Branding (hell, rot), Bereiche klar getrennt
 import http.server, socketserver, html, json, datetime, time as _time, threading, os
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
-
-
-HOXPI_HOME = _hoxpi_home()
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 try:
     from verlauf_module import verlauf_page, verlauf_api_handler as _vah
@@ -34,7 +22,7 @@ except ImportError:
     display_api = lambda *a: {"ok": False, "fehler": "display_module.py fehlt"}
     display_set_api = lambda *a: {"ok": False, "fehler": "display_module.py fehlt"}
 
-REG_PATH = HOXPI_HOME + "/hoval-bridge/registers.json"
+REG_PATH = P.REGISTERS
 MODBUS_HOST, MODBUS_PORT = "127.0.0.1", 502
 HOVAL_RED = "#e2001a"
 
@@ -502,7 +490,7 @@ def regmap():
     try: return {r["reg"]: r for r in json.load(open(REG_PATH, encoding="utf-8"))}
     except Exception: return {}
 
-WHITELIST_PATH = HOXPI_HOME + "/hoval-bridge/whitelist.json"
+WHITELIST_PATH = P.WHITELIST
 def load_whitelist():
     try:
         return set(int(x) for x in json.load(open(WHITELIST_PATH, encoding="utf-8")).get("allowed", []))
@@ -519,7 +507,7 @@ def save_whitelist(s):
     _os.chmod(tmp, 0o644)  # welt-lesbar: MQTT-Dienst (User admin) muss die Liste lesen koennen
     _os.replace(tmp, WHITELIST_PATH)
 
-REG_TEXTS_PATH = HOXPI_HOME + "/hoval-bridge/reg_texts.json"
+REG_TEXTS_PATH = P.REG_TEXTS
 _rtc = {"v": None}
 def reg_texts():
     if _rtc["v"] is None:
@@ -560,7 +548,7 @@ def _tmpfile(target):
     return tmp
 
 # ---------- 2FA (TOTP) für Schreibaktionen ----------
-AUTH_PATH = HOXPI_HOME + "/hoval-bridge/auth.json"
+AUTH_PATH = P.AUTH
 SESSIONS = {}          # token -> ablauf (unix)
 _auth_pending = {}     # setup-cookie -> secret (je Browser eigenes Setup-Geheimnis, 22.11.2026)
 _auth_tries = {}       # client-ip -> [timestamps fehlgeschlagener Versuche] (Rate-Limit je Client)
@@ -752,7 +740,7 @@ echo "FERTIG! In Claude einfach fragen: Wie geht es meiner Heizung?"
 """.replace("HOSTIP", host)
 
 # Eigene Zuordnung pro Anlage: labels.json = {"19659":"Untergeschoss", ...}
-BRIDGE_STATE_PATH = HOXPI_HOME + "/hoval-bridge/bridge_state.json"
+BRIDGE_STATE_PATH = P.BRIDGE_STATE
 def bridge_state():
     """R8b: Zustandsbericht der Bridge (alle 15 s); {} wenn fehlt/aelter als 3 min."""
     try:
@@ -770,7 +758,7 @@ def cache_stale_note():
     up = int(_time.time() - float(st.get("start") or _time.time())) // 60
     return L(f"Warm-Cache: {n} von {st.get('cache_loaded', '?')} Werten stammen noch vom Stand vor dem Brücken-Neustart (Sicherung {age} min alt, Brücke läuft seit {up} min) – der Regler hat sie noch nicht neu geliefert. Diese Register bleiben bis dahin schreibgesperrt.",
              f"Warm cache: {n} of {st.get('cache_loaded', '?')} values still come from before the bridge restart (snapshot {age} min old, bridge up for {up} min) – the controller has not re-sent them yet. Those registers stay write-protected until then.")
-LABELS_PATH = HOXPI_HOME + "/hoval-bridge/labels.json"
+LABELS_PATH = P.LABELS
 _lblc = {"t": 0, "v": {}}
 def get_labels():
     now = _time.time()
@@ -980,9 +968,9 @@ FLAG_EN = ('<svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" aria-hid
  '<circle cx="21.5" cy="5" r="0.7" fill="#fff"/><circle cx="24.3" cy="5" r="0.7" fill="#fff"/>'
  '<circle cx="20" cy="7.7" r="0.7" fill="#fff"/><circle cx="23" cy="7.7" r="0.7" fill="#fff"/><circle cx="25.8" cy="7.7" r="0.7" fill="#fff"/></svg>')
 
-PIPHOST_JS = ('<script>/*piphost-rewrite*/(function(){var h=location.hostname;''if(!h||h==="192.0.2.50")return;''document.querySelectorAll("main code, main .v, main pre").forEach(function(el){''if(el.textContent.indexOf("192.0.2.50")>=0)''el.textContent=el.textContent.replace(/192\\.168\\.1\\.50/g,h);});})();</script>')
+PIPHOST_JS = ('<script>/*piphost-rewrite*/(function(){var h=location.hostname;''if(!h||h==="192.0.2.50")return;''document.querySelectorAll("main code, main .v, main pre").forEach(function(el){''if(el.textContent.indexOf("192.0.2.50")>=0)''el.textContent=el.textContent.replace(/192\\.0\\.2\\.50/g,h);});})();</script>')
 
-UPDATE_F = HOXPI_HOME + "/hoxpi-update.json"
+UPDATE_F = P.UPDATE_F
 
 def update_info():
     """Ergebnis von tools/hoxpi_update_check.py (leer, wenn abgeschaltet oder nie gelaufen)."""
@@ -993,7 +981,7 @@ def update_info():
     except (OSError, ValueError):
         return {}
 
-SCHWARM_F = HOXPI_HOME + "/hoxpi-schwarm.json"
+SCHWARM_F = P.SCHWARM_F
 
 def schwarm_info():
     """Ergebnis von tools/hoxpi_schwarm.py (leer, wenn abgeschaltet oder nie gelaufen)."""
@@ -1054,7 +1042,24 @@ def update_banner():
                 f"HoxPi {v} is available (installed: {html.escape(str(u.get('installed') or '?'))}).")
             + f' <a href="{html.escape(url)}" target="_blank" rel="noopener">' + L("Was ist neu?", "What's new?") + '</a></div>')
 
+def bridge_live():
+    """True while the bridge has written its state file within the last 3 minutes."""
+    return bool(bridge_state())
+
+def installed_version():
+    try:
+        with open(P.VERSION_F, encoding="utf-8") as f: return f.read(32).strip()
+    except OSError:
+        return ""
+
+AUTOUPDATE_PY = "/usr/local/lib/hoxpi/hoxpi_autoupdate.py" if P.LEGACY else os.path.join(P.CODE, "hoxpi_autoupdate.py")
+SCHWARM_PY = os.path.join(P.HOME if P.LEGACY else P.CODE, "hoxpi_schwarm.py")
+
 def page(title, active, body, refresh=False, path="/"):
+    if "@@" in body:
+        body = (body.replace("@@BRIDGE_STATUS@@", L("läuft &amp; liest live", "running &amp; reading live") if bridge_live()
+                             else L("<b>liefert gerade keine Daten</b> (Dienst hoval-bridge prüfen)", "<b>no data at the moment</b> (check the hoval-bridge service)"))
+                    .replace("@@NREG@@", str(len(regmap()) or "")))
     rf = '<meta http-equiv=refresh content=10>' if refresh else ''
     lg = curlang()
     nav = "".join(f'<a class="{ "act" if active==k else "" }" href="{u}">{t}</a>'
@@ -1073,7 +1078,7 @@ def page(title, active, body, refresh=False, path="/"):
 <title>HoxPi · {title}</title><style>{CSS}</style></head><body>
 <header><span class="logo"><svg height="44" viewBox="0 0 150 54" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HoxPi"><polyline points="44,22 70,7 96,22" fill="none" stroke="#41bdf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text text-anchor="end" x="95" y="44" font-size="21" font-weight="700" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><tspan fill="#e2001a">H</tspan><tspan fill="#1c2531">o</tspan><tspan fill="#69b41e">x</tspan><tspan fill="#c2185b">P</tspan></text><rect x="97.2" y="33" width="2.5" height="10.5" rx="1.25" fill="#c2185b"/><path d="M98.7,25 C98.2,22 99.4,19.5 101.6,18.6 C100.2,20.6 99.8,22.8 98.7,25 z" fill="#4ea51f"/><line x1="98.8" y1="24.6" x2="101.4" y2="18.9" stroke="#2f6e12" stroke-width="0.4"/><circle cx="98.45" cy="25.7" r="1.2" fill="#e8463f"/><circle cx="100.45" cy="26.85" r="1.2" fill="#d8201c"/><circle cx="96.45" cy="26.85" r="1.2" fill="#d8201c"/><circle cx="98.45" cy="28.0" r="1.2" fill="#d8201c"/><circle cx="100.45" cy="29.15" r="1.2" fill="#b81818"/><circle cx="96.45" cy="29.15" r="1.2" fill="#b81818"/><circle cx="98.45" cy="30.3" r="1.1" fill="#a01414"/><circle cx="98.0" cy="25.4" r="0.4" fill="#ffd9d4"/><circle cx="98.0" cy="27.6" r="0.4" fill="#ffd9d4"/><rect x="44" y="48" width="18" height="3.5" rx="1.75" fill="#e2001a"/><rect x="64" y="48" width="18" height="3.5" rx="1.75" fill="#c2185b"/><rect x="84" y="48" width="18" height="3.5" rx="1.75" fill="#69b41e"/></svg></span><span class="brand">{L("für","for")} Hoval® TopTronic® E</span><nav>{nav}</nav>{sw}</header>{update_banner()}
 <main>{body}</main>{PIPHOST_JS}
-<footer>{L("HoxPi · offenes Gateway für Hoval® TopTronic® E · unabhängiges Open-Source-Projekt, nicht mit der Hoval AG verbunden","HoxPi · open gateway for Hoval® TopTronic® E · independent open-source project, not affiliated with Hoval AG")} · <a href="https://buymeacoffee.com/quantumglitch" target="_blank" style="color:#8a94a5">☕ {L("Projekt unterstützen","Support the project")}</a> · <a href="https://www.paypal.com/donate/?hosted_button_id=HWBBHDSVD3MCC" target="_blank" style="color:#8a94a5">PayPal</a> · {datetime.datetime.now():%d.%m.%Y %H:%M}</footer>
+<footer>{("HoxPi " + installed_version() + " · ") if installed_version() else ""}{L("offenes Gateway für Hoval® TopTronic® E · unabhängiges Open-Source-Projekt, nicht mit der Hoval AG verbunden","open gateway for Hoval® TopTronic® E · independent open-source project, not affiliated with Hoval AG")} · <a href="https://buymeacoffee.com/quantumglitch" target="_blank" style="color:#8a94a5">☕ {L("Projekt unterstützen","Support the project")}</a> · <a href="https://www.paypal.com/donate/?hosted_button_id=HWBBHDSVD3MCC" target="_blank" style="color:#8a94a5">PayPal</a> · {datetime.datetime.now():%d.%m.%Y %H:%M}</footer>
 </body></html>"""
 
 def schema():
@@ -1105,7 +1110,7 @@ def schema():
 
 
 # ---------- Discovery: neu entdeckte Datenpunkte ----------
-DISCOVERY_FOUND = HOXPI_HOME + "/discovery_data/discovery_found.json"
+DISCOVERY_FOUND = P.DISCOVERY_FOUND
 
 def _katalog_index():
     """(fg,fn,dp) -> Registerzeile aus registers.json (nur unit_id 1, wie der Scanner)."""
@@ -1282,13 +1287,13 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
         if p == "/assistent":
             import os as _os
-            for _ap in (HOXPI_HOME + "/hoval-bridge/hoxpi_assistent.html", "/opt/hoxpi/hoxpi_assistent.html"):
+            for _ap in (P.ASSISTENT_HTML, "/opt/hoxpi/hoxpi_assistent.html", os.path.join(_here, "..", "assistant", "hoxpi_assistent.html")):
                 if _os.path.exists(_ap):
                     data = open(_ap, encoding="utf-8").read().encode("utf-8")
                     self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8")
                     self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
             self.send_response(404); self.send_header("Content-Type","text/plain; charset=utf-8"); self.end_headers()
-            self.wfile.write("hoxpi_assistent.html nicht gefunden (gehoert nach /home/admin/hoval-bridge/)".encode()); return
+            self.wfile.write("hoxpi_assistent.html nicht gefunden (gehört nach /opt/hoxpi/)".encode()); return
         if p == "/api/display":
             data = json.dumps(display_api(q), ensure_ascii=False).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type","application/json; charset=utf-8")
@@ -1476,7 +1481,7 @@ function tgl(cb,reg){
 <div class="note warn">{L("Andere Pi-IP? Dann in der Datei den <code>host:</code> anpassen.","Different Pi IP? Adjust <code>host:</code> in the file.")}</div>
 </div></div>
 
-<div class="note ok" style="margin-top:1rem">{L("Alle 555 Register mit deutscher Bezeichnung, Beschreibung und Live-Wert findest du auf der Seite <b>Register</b>.","All 555 registers with name, description and live value are on the <b>Registers</b> page.")}</div>"""
+<div class="note ok" style="margin-top:1rem">{L("Alle @@NREG@@ Register mit deutscher Bezeichnung, Beschreibung und Live-Wert findest du auf der Seite <b>Register</b>.","All 555 registers with name, description and live value are on the <b>Registers</b> page.")}</div>"""
 
     def api_network(self):
         import subprocess, re as _re, threading as _th
@@ -1491,7 +1496,7 @@ function tgl(cb,reg){
             else:
                 ip, pfx, gw, dns = body.get("ip",""), str(body.get("prefix","24")), body.get("gw",""), body.get("dns","")
                 if not _re.match(ip4, ip): raise ValueError("IP-Adresse ungueltig")
-                if not pfx.isdigit() or not 8 <= int(pfx) <= 30: raise ValueError("Praefix ungueltig (8-30)")
+                if not pfx.isdigit() or not 8 <= int(pfx) <= 30: raise ValueError("Praefix ungültig (8-30)")
                 if gw and not _re.match(ip4, gw): raise ValueError("Gateway ungueltig")
                 if dns and not all(_re.match(ip4, d.strip()) for d in dns.split(",")): raise ValueError("DNS ungueltig")
                 cmd = ["nmcli","con","mod",name,"ipv4.method","manual","ipv4.addresses",f"{ip}/{pfx}"]
@@ -1517,7 +1522,7 @@ function tgl(cb,reg){
         return ('<div class="domain"><div class="dh" style="background:#1c2531;background-image:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,0))"><span class="ic">\U0001F310</span><h2>'
           + L("Netzwerk / IP-Adresse","Network / IP address") + '</h2></div><div class="dbody">'
           + '<p>' + L("Aktuell: <b>","Currently: <b>") + html.escape(live) + '</b> (' + (L("automatisch per DHCP","automatic via DHCP") if auto else L("statisch","static")) + ', ' + html.escape(ni["con"]) + ')</p>'
-          + '<div class="note warn"><b>' + L("Vorsicht:","Caution:") + '</b> ' + L("Nach dem Speichern wird die Einstellung sofort angewendet. Bei einer neuen IP ist das Dashboard danach nur unter der neuen Adresse erreichbar - und Loxone/Home Assistant muessen angepasst werden! Eine falsche IP kann den Pi unerreichbar machen (dann hilft nur Monitor/Tastatur oder SD-Karte).","The setting is applied immediately after saving. With a new IP the dashboard is only reachable at the new address - and Loxone/Home Assistant must be updated! A wrong IP can make the Pi unreachable.") + '</div>'
+          + '<div class="note warn"><b>' + L("Vorsicht:","Caution:") + '</b> ' + L("Nach dem Speichern wird die Einstellung sofort angewendet. Bei einer neuen IP ist das Dashboard danach nur unter der neuen Adresse erreichbar - und Loxone/Home Assistant müssen angepasst werden! Eine falsche IP kann den Pi unerreichbar machen (dann hilft nur Monitor/Tastatur oder SD-Karte).","The setting is applied immediately after saving. With a new IP the dashboard is only reachable at the new address - and Loxone/Home Assistant must be updated! A wrong IP can make the Pi unreachable.") + '</div>'
           + '<p><label><input type="radio" name="nm" value="auto"' + (' checked' if auto else '') + ' onchange="nmode()"> ' + L("Automatisch (DHCP) - IP kommt vom Router","Automatic (DHCP) - IP from router") + '</label><br>'
           + '<label><input type="radio" name="nm" value="manual"' + ('' if auto else ' checked') + ' onchange="nmode()"> ' + L("Statische IP:","Static IP:") + '</label></p>'
           + '<div id="nstat" style="' + ('display:none' if auto else '') + ';margin:.5rem 0 .8rem 1.4rem">'
@@ -1593,7 +1598,7 @@ function stoggle(on){
           + '</div></div>')
 
     # ---------- Feature-Schalter ----------
-    FEATURES_F = HOXPI_HOME + "/hoxpi-features.json"
+    FEATURES_F = P.FEATURES
     FEAT_META = [
         ("watch","🚨",("Störungs-Wächter & Takt-Alarm","Fault watch & cycle alarm"),
          ("Meldet Störungen (Fehlercode, Hoch-/Niederdruck, Inverter), Warmwasser-Ausfall und Verdichter-Kurztakten sofort an Home Assistant, Logdatei und optional Webhook.",
@@ -1612,21 +1617,21 @@ function stoggle(on){
            "Off by default. Keeps control strategy 3 and the bus-driven constant demand (inputs 30-046/057/066 = OFF). Required for relay-free heating/cooling control via Loxone."),True),
         # Backlog R5: Sollzustands-Waechter (hoval_sollzustand.py, Cron */5) - stellt die Grund-Betriebsart selbst wieder her
         ("sollzustand","\U0001F6E1",("Sollzustands-Wächter","Setpoint-state guard"),
-         ("Vorgabe AUS. Stellt nach Stromausfall oder Wartung die Grund-Betriebsart selbst wieder her – nur die Register, die du selbst in hoxpi-sollzustand.json einträgst (Beispielwerte der Referenzanlage stehen dort getrennt), Schreiben nur über die Bridge-Whitelist. Pause: Datei /home/admin/WARTUNG anlegen.",
-           "Off by default. Restores the basic operating mode by itself after a power cut or service visit – only the registers you enter yourself in hoxpi-sollzustand.json (reference-system example values are kept separately there), writes only via the bridge whitelist. Pause: create the file /home/admin/WARTUNG."),False),
+         ("Vorgabe AUS. Stellt nach Stromausfall oder Wartung die Grund-Betriebsart selbst wieder her – nur die Register, die du selbst in " + P.SOLL_CFG + " einträgst (Beispielwerte der Referenzanlage stehen dort getrennt), Schreiben nur über die Bridge-Whitelist. Pause: Datei " + P.WARTUNG + " anlegen.",
+           "Off by default. Restores the basic operating mode by itself after a power cut or service visit – only the registers you enter yourself in " + P.SOLL_CFG + " (reference-system example values are kept separately there), writes only via the bridge whitelist. Pause: create the file " + P.WARTUNG + "."),False),
         ("update_check","\U0001F514",("Update-Hinweis","Update notice"),
          ("Fragt einmal pro Woche bei GitHub, ob es eine neue HoxPi-Version gibt, und zeigt sie hier oben an. Dabei wird nichts über deine Anlage übertragen; GitHub zählt nur den Abruf (daraus entsteht die Zahl aktiver Installationen im README).",
            "Checks GitHub once a week for a new HoxPi version and shows it at the top of this page. Nothing about your system is sent; GitHub only counts the download (this gives the number of active installations in the README)."),False),
         # Selbstupdate (tools/hoxpi_autoupdate.py, root-Cron taeglich) - nur mit ausdruecklichem true
         ("auto_update","\U0001F504",("Automatische Updates","Automatic updates"),
-         ("Spielt neue HoxPi-Versionen von selbst ein, wenn sie vom Projekt unterschrieben und einige Tage alt sind (Vorgabe 3). Ersetzt nur Programmdateien, die es hier schon gibt; Einstellungen bleiben unberührt. Läuft danach ein Dienst nicht, wird alles zurückgespielt und die Version nicht noch einmal versucht. Prüfen ohne Ändern: sudo python3 /usr/local/lib/hoxpi/hoxpi_autoupdate.py --check",
-           "Installs new HoxPi versions by itself once they are signed by the project and a few days old (default 3). Only replaces program files that already exist here; settings stay untouched. If a service does not run afterwards, everything is rolled back and that version is not tried again. Check without changing: sudo python3 /usr/local/lib/hoxpi/hoxpi_autoupdate.py --check"),False),
+         ("Spielt neue HoxPi-Versionen von selbst ein, wenn sie vom Projekt unterschrieben und einige Tage alt sind (Vorgabe 3). Ersetzt nur Programmdateien, die es hier schon gibt; Einstellungen bleiben unberührt. Läuft danach ein Dienst nicht, wird alles zurückgespielt und die Version nicht noch einmal versucht. Prüfen ohne Ändern: sudo python3 " + AUTOUPDATE_PY + " --check",
+           "Installs new HoxPi versions by itself once they are signed by the project and a few days old (default 3). Only replaces program files that already exist here; settings stay untouched. If a service does not run afterwards, everything is rolled back and that version is not tried again. Check without changing: sudo python3 " + AUTOUPDATE_PY + " --check"),False),
         # Schwarmwissen (tools/hoxpi_schwarm.py, Cron taeglich) - nur mit ausdruecklicher Zustimmung, Vorgabe AUS
         ("schwarm","\U0001F41D",("Schwarmwissen (dem Projekt helfen)","Swarm knowledge (help the project)"),
-         ("HoxPi-Installationen tauschen anonym Strukturwissen aus: welche Datenpunkte an deiner Anlage antworten und welche nie, dazu die Nummern der Störungen der letzten 90 Tage. Keine Messwerte, keine Zeitpunkte, keine Adresse, keine Seriennummer. Das Paket wird mit einem Zufallsschlüssel unterschrieben und auf öffentlichen Nostr-Relays abgelegt (dezentral, kein HoxPi-Server, kein offener Port; die Relay-Betreiber sehen dabei wie jeder Webserver deine IP-Adresse). Zurück bekommst du Hinweise aus mindestens 3 baugleichen Anlagen. An deiner Anlage wird dadurch nie etwas verstellt. Ausschalten zieht dein Paket zurück. Ansehen, was gesendet wird: python3 /home/admin/hoxpi_schwarm.py --show",
-           "HoxPi installations anonymously exchange structural knowledge: which datapoints answer on your system and which never do, plus the numbers of the faults of the last 90 days. No measured values, no timestamps, no address, no serial number. The packet is signed with a random key and stored on public Nostr relays (decentralised, no HoxPi server, no open port; like any web server, the relay operators see your IP address). In return you get hints from at least 3 systems of the same build. Nothing on your system is ever changed by this. Turning it off withdraws your packet. See what is sent: python3 /home/admin/hoxpi_schwarm.py --show"),False),
+         ("HoxPi-Installationen tauschen anonym Strukturwissen aus: welche Datenpunkte an deiner Anlage antworten und welche nie, dazu die Nummern der Störungen der letzten 90 Tage. Keine Messwerte, keine Zeitpunkte, keine Adresse, keine Seriennummer. Das Paket wird mit einem Zufallsschlüssel unterschrieben und auf öffentlichen Nostr-Relays abgelegt (dezentral, kein HoxPi-Server, kein offener Port; die Relay-Betreiber sehen dabei wie jeder Webserver deine IP-Adresse). Zurück bekommst du Hinweise aus mindestens 3 baugleichen Anlagen. An deiner Anlage wird dadurch nie etwas verstellt. Ausschalten zieht dein Paket zurück. Ansehen, was gesendet wird: python3 " + SCHWARM_PY + " --show",
+           "HoxPi installations anonymously exchange structural knowledge: which datapoints answer on your system and which never do, plus the numbers of the faults of the last 90 days. No measured values, no timestamps, no address, no serial number. The packet is signed with a random key and stored on public Nostr relays (decentralised, no HoxPi server, no open port; like any web server, the relay operators see your IP address). In return you get hints from at least 3 systems of the same build. Nothing on your system is ever changed by this. Turning it off withdraws your packet. See what is sent: python3 " + SCHWARM_PY + " --show"),False),
     ]
-    WATCH_CONF_F = HOXPI_HOME + "/hoval-watch/config.json"
+    WATCH_CONF_F = P.WATCH_CFG
     WATCH_DEFAULTS = {"mqtt": True, "webhook_url": None, "max_starts_per_h": 5, "ww_delta_k": 10, "ww_hours": 4}
     WATCH_LIMITS = {"max_starts_per_h": (1, 30), "ww_delta_k": (2, 30), "ww_hours": (1, 48)}
     def watch_conf(self):
@@ -1643,7 +1648,7 @@ function stoggle(on){
         try:
             body = self._read_json()
             if not isinstance(body, dict):
-                self.json_out({"ok": False, "fehler": "ungueltige Daten"}); return
+                self.json_out({"ok": False, "fehler": "ungültige Daten"}); return
             cur = self.watch_conf()
             for k, (lo, hi) in self.WATCH_LIMITS.items():
                 if k in body:
@@ -1682,7 +1687,7 @@ function stoggle(on){
         rows = [
             num("max_starts_per_h", L("Verdichter-Kurztakten ab", "Compressor short-cycling from"), L("Starts/h", "starts/h")),
             num("ww_delta_k", L("Warmwasser gilt als kalt bei Ist &lt; Soll &minus;", "Hot water counts as cold when actual &lt; setpoint &minus;"), "K"),
-            num("ww_hours", L("&hellip; und das laenger als", "&hellip; for longer than"), L("Stunden", "hours")),
+            num("ww_hours", L("&hellip; und das länger als", "&hellip; for longer than"), L("Stunden", "hours")),
             '<label style="display:flex;align-items:center;gap:.5rem;padding:.3rem 0">'
             '<span style="flex:0 0 auto;color:#5a6675;font-size:.88rem">' + L("Webhook-URL (optional, POST JSON)", "Webhook URL (optional, POST JSON)") + '</span>'
             '<input id="wc_webhook_url" type="url" placeholder="https://..." value="' + wh + '" '
@@ -1700,22 +1705,22 @@ function stoggle(on){
                 '<span style="color:#8893a2;font-size:.78rem">' + L("wirkt binnen 2 Min. (Cron)", "takes effect within 2 min (cron)") + '</span></div></div>')
 
     def api_features_apply(self):
-        # Komplette hoxpi-features.json vom Inbetriebnahme-Assistenten uebernehmen (2FA-geschuetzt via do_POST-Guard)
+        # Komplette features.json vom Inbetriebnahme-Assistenten uebernehmen (2FA-geschuetzt via do_POST-Guard)
         import os as _o
         try:
             body = self._read_json()
             if not isinstance(body, dict) or not body:
-                self.json_out({"ok": False, "fehler": "leere/ungueltige Konfiguration"}); return
+                self.json_out({"ok": False, "fehler": "leere/ungültige Konfiguration"}); return
             allowed = {"watch", "mqtt_ha", "cop_filter", "backup", "keepalive", "keepalive_dps", "assistent", "update_check"}
             a = body.get("assistent")
             if a is not None:
                 ok_keys = {"hk", "mode", "persist", "c066", "c066l", "ha", "stand"}
                 if not isinstance(a, dict) or any(k not in ok_keys for k in a) or len(json.dumps(a)) > 600:
-                    self.json_out({"ok": False, "fehler": "ungueltiger Block 'assistent'"}); return
+                    self.json_out({"ok": False, "fehler": "ungültiger Block 'assistent'"}); return
                 body["assistent"] = {k: (v if isinstance(v, (int, float, bool)) or v is None else str(v)[:80]) for k, v in a.items()}
             bad = [k for k in body if k not in allowed]
             if bad:
-                self.json_out({"ok": False, "fehler": "unbekannte Schluessel: " + ",".join(bad)}); return
+                self.json_out({"ok": False, "fehler": "unbekannte Schlüssel: " + ",".join(bad)}); return
             for k in allowed - {"keepalive_dps", "assistent"}:
                 if k in body and not isinstance(body[k], dict):
                     self.json_out({"ok": False, "fehler": "Block '" + k + "' muss ein Objekt sein"}); return
@@ -1784,15 +1789,15 @@ function stoggle(on){
         def stat(key):
             try:
                 if key == "watch":
-                    try: st = json.load(open(HOXPI_HOME + "/hoval-watch/state.json"))
+                    try: st = json.load(open(P.WATCH_STATE))
                     except Exception: st = {}
                     n = len(st.get("active", []))
                     return (L("aktiver Alarm!","active alarm!") if n else L("keine Alarme","no alarms")), (n>0)
                 if key == "sollzustand":
-                    if _o.path.exists(HOXPI_HOME + "/WARTUNG"):
+                    if _o.path.exists(P.WARTUNG):
                         return L("WARTUNG-Flag gesetzt – Wächter pausiert","maintenance flag set – guard paused"), True
                     try:
-                        with open(HOXPI_HOME + "/sollzustand.log", encoding="utf-8", errors="replace") as f:
+                        with open(P.SOLL_LOG, encoding="utf-8", errors="replace") as f:
                             kor = [l for l in f.read().splitlines() if "KORRIGIERT" in l]
                     except Exception: kor = []
                     if not kor:
@@ -1808,7 +1813,7 @@ function stoggle(on){
                     return (L("Dienst läuft","service running") if a else L("Dienst gestoppt","service stopped")), False
                 if key == "auto_update":
                     try:
-                        with open(HOXPI_HOME + "/hoxpi-autoupdate.json", encoding="utf-8") as _f: au = json.load(_f)
+                        with open(P.AUTOUPDATE_F, encoding="utf-8") as _f: au = json.load(_f)
                     except (OSError, ValueError): au = {}
                     if not isinstance(au, dict) or not au.get("checked"):
                         return L("läuft beim nächsten täglichen Lauf","runs at the next daily run"), False
@@ -1817,7 +1822,7 @@ function stoggle(on){
                     txt = {"aktuell": L("aktuell","up to date"), "aktualisiert": L("aktualisiert auf","updated to") + " " + str(au.get("installed", ""))[:12],
                            "wartezeit": L("neue Version in Wartezeit","new version in waiting period"),
                            "offline": L("GitHub nicht erreichbar","GitHub not reachable")}.get(stt) or str(au.get("text", stt))[:160]
-                    return f"{txt} · {L('geprüft','checked')} {t}", stt in ("zurueckgespielt", "paketfehler")
+                    return f"{txt} · {L('geprüft','checked')} {t}", stt in ("zurückgespielt", "paketfehler")
                 if key == "schwarm":
                     sw = schwarm_info()
                     if not sw.get("checked"):
@@ -1840,7 +1845,7 @@ function stoggle(on){
                         return f"{L('aktuell','up to date')} ({u.get('installed') or '?'}) · {L('geprüft','checked')} {t}", False
                     return L("noch nicht geprüft","not checked yet"), False
                 if key == "backup":
-                    d=HOXPI_HOME + "/hoxpi-backups"; fs=[x for x in _o.listdir(d) if x.endswith(".tar.gz")] if _o.path.isdir(d) else []
+                    d=P.BACKUP_DIR; fs=[x for x in _o.listdir(d) if x.endswith(".tar.gz")] if _o.path.isdir(d) else []
                     if fs:
                         t=datetime.datetime.fromtimestamp(max(_o.path.getmtime(_o.path.join(d,x)) for x in fs))
                         return f"{L('letztes','last')}: {t:%d.%m. %H:%M} · {len(fs)}", False
@@ -1978,7 +1983,7 @@ function ftoggle(key,on,crit){
                 self.json_out({"ok": False, "fehler": "Zu viele Versuche - 5 Minuten warten"}, 429); return
             if not totp_ok(sec, body.get("code", "")):
                 auth_fail(ip)
-                self.json_out({"ok": False, "fehler": "Code falsch - Uhrzeit am Handy pruefen und neu versuchen"}); return
+                self.json_out({"ok": False, "fehler": "Code falsch - Uhrzeit am Handy prüfen und neu versuchen"}); return
             import os as _os
             fd = _os.open(AUTH_PATH, _os.O_WRONLY | _os.O_CREAT | _os.O_TRUNC, 0o600)
             with _os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -2050,24 +2055,24 @@ function apost(url, body, msgid){
             uri = "otpauth://totp/HoxPi?secret=" + sec + "&issuer=HoxPi"
             qr = qr_svg(uri)
             out.append('<div class="note warn">' + L(
-              "Schreibaktionen (Register-Freigaben, Netzwerk, Statistik-Schalter) sind aktuell <b>ohne Anmeldung</b> moeglich - ok im vertrauensvollen Heimnetz, aber besser mit Schutz.",
+              "Schreibaktionen (Register-Freigaben, Netzwerk, Statistik-Schalter) sind aktuell <b>ohne Anmeldung</b> möglich - ok im vertrauensvollen Heimnetz, aber besser mit Schutz.",
               "Write actions (register permissions, network, statistics toggle) are currently possible <b>without sign-in</b> - fine in a trusted home network, but better protected.") + '</div>')
             out.append('<div class="domain"><div class="dh"><span class="ic">\U0001F510</span><h2>' + L("Zwei-Faktor-Schutz einrichten (empfohlen)", "Set up two-factor protection (recommended)") + '</h2></div><div class="dbody">')
             out.append('<ol style="line-height:1.9">')
-            out.append('<li>' + L("Authenticator-App oeffnen (Google Authenticator, Microsoft Authenticator, Aegis, 1Password ...)", "Open an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password ...)") + '</li>')
-            out.append('<li>' + L("QR-Code scannen", "Scan the QR code") + (' <b>' + L("oder Schluessel manuell eingeben:", "or enter the key manually:") + '</b>' if not qr else ':') + '</li></ol>')
+            out.append('<li>' + L("Authenticator-App öffnen (Google Authenticator, Microsoft Authenticator, Aegis, 1Password ...)", "Open an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password ...)") + '</li>')
+            out.append('<li>' + L("QR-Code scannen", "Scan the QR code") + (' <b>' + L("oder Schlüssel manuell eingeben:", "or enter the key manually:") + '</b>' if not qr else ':') + '</li></ol>')
             if qr:
                 out.append('<div style="background:#fff;display:inline-block;padding:10px;border:1px solid #e1e5ec;border-radius:10px">' + qr + '</div>')
             out.append('<p><code style="font-size:1.05rem;letter-spacing:1px">' + html.escape(sec) + '</code></p>')
             out.append('<p>3. ' + L("Den 6-stelligen Code aus der App eingeben:", "Enter the 6-digit code from the app:") + ' <input id="scode" inputmode="numeric" maxlength="6" style="width:90px;padding:.4rem;font-size:1.1rem;letter-spacing:2px"> '
                        '<button onclick="apost(\'/api/auth/setup\',{code:document.getElementById(\'scode\').value},\'smsg\')" style="background:#0a8f4f;color:#fff;border:0;border-radius:8px;padding:.55rem 1.2rem;font-weight:700;cursor:pointer">' + L("Aktivieren", "Enable") + '</button> <span id="smsg" style="color:#d6202f"></span></p>')
-            out.append('<div class="note">' + L("Danach verlangen alle Schreibaktionen einmalig den Code; die Anmeldung haelt 30 Tage pro Browser (Cookie). Lesen bleibt frei.", "Afterwards all write actions require the code once; the sign-in lasts 30 days per browser (cookie). Reading stays open.") + '</div>')
+            out.append('<div class="note">' + L("Danach verlangen alle Schreibaktionen einmalig den Code; die Anmeldung hält 30 Tage pro Browser (Cookie). Lesen bleibt frei.", "Afterwards all write actions require the code once; the sign-in lasts 30 days per browser (cookie). Reading stays open.") + '</div>')
             out.append('</div></div>')
         else:
             logged = self.session_ok()
             out.append('<div class="note ok">' + L("2FA ist <b>aktiv</b>. Schreibaktionen erfordern eine Anmeldung.", "2FA is <b>enabled</b>. Write actions require sign-in.") + '</div>')
             if logged:
-                out.append('<p>' + L("Du bist auf diesem Geraet <b>angemeldet</b> (30 Tage).", "You are <b>signed in</b> on this device (30 days).") + '</p>')
+                out.append('<p>' + L("Du bist auf diesem Gerät <b>angemeldet</b> (30 Tage).", "You are <b>signed in</b> on this device (30 days).") + '</p>')
             else:
                 out.append('<div class="domain"><div class="dh"><span class="ic">\U0001F511</span><h2>' + L("Anmelden", "Sign in") + '</h2></div><div class="dbody"><p>'
                            + L("6-stelliger Code aus der Authenticator-App:", "6-digit code from your authenticator app:")
@@ -2077,7 +2082,7 @@ function apost(url, body, msgid){
                        + L("Nur mit aktiver Anmeldung + aktuellem Code:", "Requires active sign-in + current code:")
                        + ' <input id="ocode" inputmode="numeric" maxlength="6" style="width:90px;padding:.4rem"> '
                        '<button onclick="apost(\'/api/auth/off\',{code:document.getElementById(\'ocode\').value},\'omsg\')" style="background:#6c7787;color:#fff;border:0;border-radius:8px;padding:.5rem 1rem;cursor:pointer">' + L("Deaktivieren", "Disable") + '</button> <span id="omsg" style="color:#d6202f"></span></p>'
-                       + '<div class="note warn">' + L("Handy verloren? Auf der Pi <code>sudo rm /home/admin/hoval-bridge/auth.json</code> ausfuehren und den Dashboard-Dienst neu starten - dann ist der Schutz zurueckgesetzt.", "Lost your phone? Run <code>sudo rm /home/admin/hoval-bridge/auth.json</code> on the Pi and restart the dashboard service to reset protection.") + '</div></div></div>')
+                       + '<div class="note warn">' + L("Handy verloren? Auf der Pi <code>sudo rm " + P.AUTH + "</code> ausführen und den Dashboard-Dienst neu starten - dann ist der Schutz zurückgesetzt.", "Lost your phone? Run <code>sudo rm " + P.AUTH + "</code> on the Pi and restart the dashboard service to reset protection.") + '</div></div></div>')
         out.append(self.feature_section())
         out.append(js)
         return "".join(out)
@@ -2105,13 +2110,13 @@ function apost(url, body, msgid){
           + '<p>' + L("Claude beenden, dann in <code>claude_desktop_config.json</code> unter <code>mcpServers</code>:", "Quit Claude, then add under <code>mcpServers</code> in <code>claude_desktop_config.json</code>:") + '</p>'
           + '<pre id="mcpjson" style="background:#f3f4f7;border:1px solid #e1e5ec;border-radius:8px;padding:.7rem .9rem;font-size:.85rem;overflow:auto">' + html.escape(pre) + '</pre>'
           + '<script>var _mj=document.getElementById("mcpjson");_mj.textContent=_mj.textContent.replace("HOSTIP",location.hostname);</script></details>'
-          + '<div class="note" style="margin-top:.8rem">' + L("Werkzeuge: Status, Diagnose, Register lesen/suchen, Historie (Grafana-Daten), Whitelist ansehen. <b>Schreiben ist standardm\u00e4\u00dfig deaktiviert</b> \u2013 aktivierbar in /home/admin/hoxpi-mcp/config.json (enable_write); jede \u00c4nderung braucht zus\u00e4tzlich eine Best\u00e4tigung und l\u00e4uft durch alle Bridge-Sicherungen. Hinweis: Claudes gehostete \u201eCustom Connectors\u201c verlangen eine \u00f6ffentliche https-Adresse \u2013 im Heimnetz ist dieser lokale Weg der richtige.",
+          + '<div class="note" style="margin-top:.8rem">' + L("Werkzeuge: Status, Diagnose, Register lesen/suchen, Historie (Grafana-Daten), Whitelist ansehen. <b>Schreiben ist standardm\u00e4\u00dfig deaktiviert</b> \u2013 aktivierbar in " + P.MCP_CFG + " (enable_write); jede \u00c4nderung braucht zus\u00e4tzlich eine Best\u00e4tigung und l\u00e4uft durch alle Bridge-Sicherungen. Hinweis: Claudes gehostete \u201eCustom Connectors\u201c verlangen eine \u00f6ffentliche https-Adresse \u2013 im Heimnetz ist dieser lokale Weg der richtige.",
               "Tools: status, diagnosis, read/search registers, history (Grafana data), view whitelist. <b>Writing is disabled by default</b> (config.json: enable_write); every change also needs explicit confirmation and passes all bridge safeguards. Note: Claude's hosted \u201cCustom Connectors\u201d require a public https address \u2013 on a home network this local route is the way to go.") + '</div>'
           + '</div></div>')
 
     def home(self):
         _cs = cache_stale_note()  # R8b
-        _stat = (f'<div class="v" style="font-size:1.05rem;color:#b26a00" title="{html.escape(_cs)}">♻️ ' + L("Warm-Cache aktiv", "warm cache active") + f" ({bridge_state().get('stale')})</div>") if _cs else ('<div class="v ok" style="font-size:1.05rem">' + L("aktiv · liest live","active · reading live") + "</div>")
+        _stat = (f'<div class="v" style="font-size:1.05rem;color:#b26a00" title="{html.escape(_cs)}">♻️ ' + L("Warm-Cache aktiv", "warm cache active") + f" ({bridge_state().get('stale')})</div>") if _cs else (('<div class="v ok" style="font-size:1.05rem">' + L("aktiv · liest live","active · reading live") + "</div>") if bridge_live() else ('<div class="v" style="font-size:1.05rem;color:#b00020">' + L("keine Daten von der Bridge","no data from the bridge") + "</div>"))
         return f"""<h1>{L("Deine Hoval-Anlage im Netzwerk","Your Hoval system on the network")}</h1>
 <p>{L("Dieser Raspberry Pi liest <b>Wärmepumpe</b> und <b>Wohnraumlüftung</b> über den Hoval-CAN-Bus aus und stellt alle Werte als <b>Modbus-TCP</b> bereit — wie der originale Hoval-Gateway. So können <b>Loxone</b> und <b>Home Assistant</b> die Anlage lesen (und gezielt steuern), ganz ohne Cloud.","This Raspberry Pi reads the <b>heat pump</b> and <b>ventilation</b> over the Hoval CAN bus and exposes every value as <b>Modbus-TCP</b> — just like the original Hoval gateway. So <b>Loxone</b> and <b>Home Assistant</b> can read (and selectively control) the system, entirely without cloud.")}</p>
 {schema()}
@@ -2134,9 +2139,13 @@ function apost(url, body, msgid){
 <h2 class="sec">{L("Die Seiten","The pages")}</h2>
 <ul>
 <li><b>Live</b> \u2013 {L("Live-Werte in Klartext, nach Bereichen gruppiert.","live values in plain text, grouped by area.")}</li>
-<li><b>{L("Alle Werte","All values")}</b> \u2013 {L("jeder dekodierte Datenpunkt mit Bezeichnung, Beschreibung (Maus drueber!) und Wert.","every decoded data point with label, description (hover!) and value.")}</li>
-<li><b>Register</b> \u2013 {L("alle 555 Register, sortier- und durchsuchbar, mit Schreibfreigabe per Haken.","all 555 registers, sortable and searchable, with write permission checkboxes.")}</li>
-<li><b>Integration</b> \u2013 {L("Loxone & Home Assistant anbinden, Netzwerk/IP einstellen, komplette Anleitung.","connect Loxone & Home Assistant, set network/IP, full guide.")}</li>
+<li><b>Display</b> \u2013 {L("Ansicht wie am Wandbedienteil und der Parameterkatalog, jeder Wert mit Alter.","wall-panel style view and the parameter catalogue, every value with its age.")}</li>
+<li><b>{L("Alle Werte","All values")}</b> \u2013 {L("jeder dekodierte Datenpunkt mit Bezeichnung, Beschreibung (Maus drüber!) und Wert.","every decoded data point with label, description (hover!) and value.")}</li>
+<li><b>Register</b> \u2013 {L("alle @@NREG@@ Register, sortier- und durchsuchbar, mit Schreibfreigabe per Haken.","all @@NREG@@ registers, sortable and searchable, with write permission checkboxes.")}</li>
+<li><b>Integration</b> \u2013 {L("Loxone, Home Assistant, Statistik (Grafana) und KI-Assistent (MCP) anbinden, komplette Anleitung.","connect Loxone, Home Assistant, statistics (Grafana) and the AI assistant (MCP), full guide.")}</li>
+<li><b>{L("Assistent","Wizard")}</b> \u2013 {L("führt Schritt für Schritt durch die Inbetriebnahme.","walks you through commissioning step by step.")}</li>
+<li><b>{L("Sicherheit","Security")}</b> \u2013 {L("Zwei-Faktor-Schutz, Funktionen ein- und ausschalten, Störungs-Wächter, Updates.","two-factor protection, switching features on and off, fault watcher, updates.")}</li>
+<li><b>{L("Verlauf","History")}</b> \u2013 {L("Diagramme über 24 Stunden, 7 und 30 Tage.","charts over 24 hours, 7 and 30 days.")}</li>
 </ul>
 <div class="domain"><div class="dh" style="background:#c2185b;background-image:linear-gradient(90deg,rgba(255,255,255,.15),rgba(255,255,255,0))"><span class="ic">\u2764\ufe0f</span><h2>{L("HoxPi unterst\u00fctzen","Support HoxPi")}</h2></div><div class="dbody">
 <p>{L("HoxPi ist kostenlos und Open Source \u2013 entwickelt in der Freizeit. Wenn es dir hilft, freue ich mich \u00fcber einen Kaffee oder eine kleine Spende. Das finanziert Test-Hardware und h\u00e4lt das Projekt am Leben.","HoxPi is free and open source \u2013 built in my spare time. If it helps you, a coffee or small donation is much appreciated. It funds test hardware and keeps the project alive.")}</p>
@@ -2308,7 +2317,7 @@ Falls deine Pi-IP nicht <code>192.0.2.50</code> ist, in der Datei oben den <code
 <b>HoxPi bridge</b> (CAN → Modbus-TCP :502), this dashboard (port 80) and optionally exporter/Prometheus/Grafana for statistics. Once set up,
 everything restarts by itself after every power cut.</p>
 <div class="note">Pi reachable on the network at <code>192.0.2.50</code> · dashboard: simply this page.
-Bridge status: running &amp; reading live.</div></div></div>
+Bridge status: @@BRIDGE_STATUS@@.</div></div></div>
 
 <div class="domain"><div class="dh" style="background:#69b41e;background-image:linear-gradient(90deg,rgba(255,255,255,.15),rgba(255,255,255,0))"><span class="ic">🟩</span><h2>3 · Connect Loxone</h2></div><div class="dbody">
 <p>In <b>Loxone Config</b> create a <b>Modbus TCP device</b> → IP <code>192.0.2.50</code>, port <code>502</code>.
@@ -2365,7 +2374,7 @@ nach außen wie ein <b>originaler Hoval-Modbus-Gateway</b> — deshalb funktioni
 <b>HoxPi-Brücke</b> (CAN → Modbus-TCP :502) , dieses Dashboard (Port 80) sowie optional Exporter/Prometheus/Grafana für die Statistik. Einmal eingerichtet
 startet alles nach jedem Strom-Aus von selbst.</p>
 <div class="note">Pi im Netzwerk erreichbar unter <code>192.0.2.50</code> · Dashboard: einfach diese Seite.
-Bridge-Status: läuft &amp; liest live.</div></div></div>
+Bridge-Status: @@BRIDGE_STATUS@@.</div></div></div>
 
 <div class="domain"><div class="dh" style="background:#69b41e;background-image:linear-gradient(90deg,rgba(255,255,255,.15),rgba(255,255,255,0))"><span class="ic">🟩</span><h2>3 · Loxone anbinden</h2></div><div class="dbody">
 <p>In <b>Loxone Config</b> ein <b>Modbus-TCP-Gerät</b> anlegen → IP <code>192.0.2.50</code>, Port <code>502</code>.

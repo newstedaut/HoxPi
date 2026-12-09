@@ -8,11 +8,11 @@ der **Inbetriebnahme-Assistent**.
 
 ## ⚡ Schnellstart (empfohlen)
 
-> **Anderer Benutzer als `admin`?** `sudo bash install.sh` installiert ins Home des aufrufenden Benutzers (`$SUDO_USER`) und schreibt
-> `HOXPI_HOME=<home>` nach `/etc/default/hoxpi`; alle Skripte, Dienste und das Backup lesen den Pfad von dort
-> (Vorrang hat die Umgebungsvariable `HOXPI_HOME`). Ohne diese Datei gilt wie bisher `/home/admin`.
-> Die Pfade `/home/admin/...` in dieser Anleitung stehen dann für dein Installationsverzeichnis.
-> *Other user than `admin`: the installer records the install directory in `/etc/default/hoxpi`; the environment variable `HOXPI_HOME` overrides it.*
+> **Wo liegt was?** `install.sh` hält sich an den Linux-Standard (FHS), unabhängig vom Benutzer, der es startet:
+> Programm `/opt/hoxpi` · Einstellungen `/etc/hoxpi` · Zustand `/var/lib/hoxpi` · Logs `/var/log/hoxpi` · Backups `/var/backups/hoxpi`.
+> Cronjobs stehen in `/etc/cron.d/hoxpi` und laufen als Systembenutzer `hoxpi`.
+> Eine Installation von vor 1.4 (alles im Home-Verzeichnis) zieht `sudo bash install.sh` selbst um; Einstellungen bleiben erhalten.
+> *Where things live: program `/opt/hoxpi`, settings `/etc/hoxpi`, state `/var/lib/hoxpi`, logs `/var/log/hoxpi`, backups `/var/backups/hoxpi`. An installation from before 1.4 is moved by `sudo bash install.sh`.*
 
 Wer nicht alles von Hand machen will: Abschnitte **1–3** (Hardware, OS, SSH) erledigen, dann übernimmt `install.sh` den Rest — Pakete, CAN-Dienst, Registerlisten, alle Dienste, Wächter, Backup, Cronjobs, optional Home Assistant/Grafana/MCP:
 
@@ -101,55 +101,33 @@ sudo apt install -y python3-paho-mqtt
 Getestete Stände: Debian 13, Python 3.13, python-can 4.6.1, pymodbus 3.6.9 (im Dauerbetrieb) sowie 3.7 bis 3.12 (automatische Tests), pyserial 3.5. pymodbus 3.13 und neuer wird nicht unterstützt.
 > ⚠ **Python 3.12 oder neuer erforderlich** (das Dashboard nutzt moderne f-strings / PEP 701). Raspberry Pi OS „Bookworm" liefert 3.11 — dann Raspberry Pi OS „Trixie" (Debian 13) nehmen oder Python 3.12+ nachinstallieren.
 
-**Programme ablegen** (aus Repo/Backup entpacken). Standard-Ablage:
-| Programm | Pfad | läuft mit |
+**Ablage (so richtet es `install.sh` ein):**
+| Was | Pfad | läuft als |
 |---|---|---|
-| Bridge (CAN↔Modbus-TCP) | `~/hoval-bridge/hoval_bridge.py` (+ `registers.json`, `whitelist.json`) | venv-Python, `--enable-write` |
-| Dashboard (Port 80) | `/usr/local/bin/hoval_status.py` | venv-Python |
-| MQTT/Home-Assistant | `~/hoval-mqtt/hoval_mqtt.py` | System-Python |
-| Prometheus-Exporter (:9101) | `~/hoval-exporter/hoval_exporter.py` | System-Python |
-| Keepalive | `~/hoval_keepalive.py` | venv-Python (Cron) |
-| Störungs-Wächter | `~/hoval_watch.py` | System-Python (Cron) |
-| Backup | `~/hoxpi_backup.sh` | bash (Cron) |
-| Feature-Schalter | `~/hoxpi-features.json` | von allen gelesen |
+| Programmdateien (Bridge, Dashboard, Exporter, MQTT, MCP, Panel, Wächter, Werkzeuge) | `/opt/hoxpi/` | – |
+| Einstellungen: `features.json`, `whitelist.json`, `sollzustand.json`, `watch.json`, `mcp.json`, `panel.json`, `auth.json` | `/etc/hoxpi/` | – |
+| Zustand: Registerlisten, Bridge-Cache, Wächter- und Schwarm-Zustand | `/var/lib/hoxpi/` | – |
+| Logs: `alerts.log`, `sollzustand.log`, `keepalive.log`, `backup.log` | `/var/log/hoxpi/` | – |
+| Nächtliche Backups (nur root lesbar) | `/var/backups/hoxpi/` | – |
+| Bridge (CAN↔Modbus-TCP :502), Dashboard (Port 80), MCP | systemd `hoval-bridge`, `hoval-status`, `hoxpi-mcp` | root |
+| MQTT/Home Assistant, Panel | systemd `hoval-mqtt`, `hoxpi-panel` | `hoxpi` |
+| Prometheus-Exporter (:9101) | systemd `hoval-exporter` | dynamischer Benutzer |
+| Keepalive, Störungs-Wächter, Sollzustand, Update-Hinweis, Schwarm | `/etc/cron.d/hoxpi` | `hoxpi` |
+| Backup, Selbstupdate | `/etc/cron.d/hoxpi` | root |
 
-> ⚠ **Wichtig beim Warten:** Der Dienst führt genau den Pfad aus der jeweiligen `.service`-Datei aus
-> (`systemctl cat <dienst> | grep ExecStart`). Es gibt teils gleichnamige Kopien im Home-Verzeichnis —
-> **immer die Datei patchen, die der Dienst wirklich startet**, sonst wirkt die Änderung nicht.
+Alle Pfade stehen an einer Stelle: `common/hoxpi_paths.py` (installiert als `/opt/hoxpi/hoxpi_paths.py`;
+`python3 /opt/hoxpi/hoxpi_paths.py` listet sie auf).
 
 ---
 
-## 5 · systemd-Dienste
+## 5 · systemd-Dienste und Cronjobs
 
-Je Programm eine Unit unter `/etc/systemd/system/`. Muster (Bridge):
-```ini
-[Unit]
-Description=Hoval CAN <-> Modbus-TCP Bridge (fuer Loxone)
-After=network-online.target can0.service
-Wants=network-online.target can0.service
-[Service]
-Type=simple
-ExecStart=/home/admin/hoval-bridge-venv/bin/python /home/admin/hoval-bridge/hoval_bridge.py --enable-write
-Restart=on-failure
-RestartSec=5
-User=root
-[Install]
-WantedBy=multi-user.target
-```
-Analog: `hoval-status` (Port 80 → root), `hoval-mqtt`, `hoval-exporter`. Dann:
+Die Units liegen im Repo unter `systemd/` und werden nach `/etc/systemd/system/` kopiert. Prüfen:
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now hoval-bridge hoval-status hoval-mqtt hoval-exporter
+systemctl status hoval-bridge hoval-status hoval-exporter hoval-mqtt hoxpi-mcp hoxpi-panel
+cat /etc/cron.d/hoxpi
 ```
-
-**Cronjobs** (`crontab -e`, User admin):
-```cron
-*/5  * * * * /usr/bin/python3 /home/admin/hoxpi_fulllog.py >/dev/null 2>&1
-*/5  * * * * /home/admin/hoval-bridge-venv/bin/python /home/admin/hoval_keepalive.py >> /tmp/keepalive.log 2>&1
-*/2  * * * * /usr/bin/python3 /home/admin/hoval_watch.py >/dev/null 2>&1
-17 3 * * *   /bin/bash /home/admin/hoxpi_backup.sh >> /home/admin/hoxpi-backups/backup.log 2>&1
-```
-(dazu optional: Takte-Tagesbilanz, Discovery-Scanner, RS485-Watchdog — je nach Ausbau.)
+Wartung: `sudo touch /etc/hoxpi/WARTUNG` hält den Sollzustands-Wächter an, `sudo rm /etc/hoxpi/WARTUNG` gibt ihn wieder frei.
 
 ---
 
@@ -182,7 +160,7 @@ Ohne 2FA funktioniert alles genauso — der Schutz ist dann „nur" das lokale H
 Jetzt kommt der **Inbetriebnahme-Assistent** — im Dashboard auf der Seite **Assistent**
 (`http://<pi-ip>/assistent`). Er fragt Heizkreise, Steuerungsart (relais-frei über Bus /
 klassisch über Kontakt / nur lesen), Home-Assistant-Nutzung und Extras ab und erzeugt die
-passende **`hoxpi-features.json`**. Am Ende schreibt der Knopf **„Auf diesem HoxPi übernehmen"**
+passende **`features.json`**. Am Ende schreibt der Knopf **„Auf diesem HoxPi übernehmen"**
 die Konfiguration direkt auf den Pi (bei aktiver 2FA nur mit Anmeldung). Die Datei
 `assistant/hoxpi_assistent.html` lässt sich auch offline im Browser öffnen — dann reiner
 Trockentest, es wird nichts geschrieben. Reihenfolge:
@@ -191,14 +169,14 @@ Trockentest, es wird nichts geschrieben. Reihenfolge:
    der Loxone Library laden. Bei Home Assistant genügt die MQTT-Integration (Auto-Discovery).
 2. **Schreibrechte:** auf der Seite **Register** die Sollwert-Register freigeben, die Loxone/HA
    schreiben soll (z. B. 1490/19482 Vorlauf-Soll, Betriebswahl, SG-Offsets).
-3. **Assistent durchlaufen** → erzeugte `hoxpi-features.json` übernehmen (Feature-Schalter auf
+3. **Assistent durchlaufen** → erzeugte `features.json` übernehmen (Feature-Schalter auf
    der Seite Sicherheit → Funktionen; einzeln jederzeit umschaltbar).
 4. **Relais-frei (falls gewählt):** Keepalive hält die Eingänge 30-046/057/066 = AUS → das
    unveränderte Hoval-Template steuert Heizen/Kühlen kontaktlos.
    Keepalive und Sollzustands-Wächter schreiben an die Anlage und sind bei einer Neuinstallation
-   **aus** – sie laufen nur mit ausdrücklichem `"enabled": true` in `hoxpi-features.json`
+   **aus** – sie laufen nur mit ausdrücklichem `"enabled": true` in `/etc/hoxpi/features.json`
    (Inbetriebnahme-Assistent oder Dashboard → Sicherheit → Funktionen). Der Wächter hat keine
-   eingebauten Werte: Register selbst in `hoxpi-sollzustand.json` eintragen.
+   eingebauten Werte: Register selbst in `/etc/hoxpi/sollzustand.json` eintragen.
 
 ---
 
@@ -207,7 +185,7 @@ Trockentest, es wird nichts geschrieben. Reihenfolge:
 - Dashboard: `http://<pi>/` · Modbus-TCP: `<pi>:502` (FC 3 lesen / FC 6 schreiben)
 - Exporter: `<pi>:9101/metrics` · MQTT-Broker: `<pi>:1883`
 - Alle Funktionen an/aus: Dashboard → **Sicherheit → Funktionen**
-- Backups: `~/hoxpi-backups/` (nächtlich) + Off-Device-Kopie
-- Dienst-Logs: `journalctl -u <dienst>` · Wächter-Alarme: `~/hoval-watch/alerts.log`
+- Backups: `/var/backups/hoxpi/` (nächtlich) + Off-Device-Kopie
+- Dienst-Logs: `journalctl -u <dienst>` · Wächter-Alarme: `/var/log/hoxpi/alerts.log`
 
 **HoxPi ist ein unabhängiges Open-Source-Projekt, nicht mit der Hoval AG verbunden.**

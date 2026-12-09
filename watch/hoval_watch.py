@@ -5,7 +5,7 @@ Läuft per Cron (*/2 Min). Liest kuratierte Register der Bridge (127.0.0.1:502),
 erkennt Störungen und Kurztakten und verteilt Alarme über mehrere Kanäle:
   - MQTT/Home Assistant (Auto-Discovery binary_sensor + Text-Sensor) — nur wenn
     in config.json aktiviert UND Broker erreichbar (HA-optional!)
-  - Logdatei ~/hoval-watch/alerts.log (immer)
+  - Logdatei /var/log/hoxpi/alerts.log (immer)
   - Optional Webhook (POST JSON) — wenn webhook_url in config.json gesetzt
 
 De-Dup über Statusdatei: gemeldet wird nur bei ZUSTANDSWECHSEL (neue Störung
@@ -15,30 +15,18 @@ bzw. Entwarnung), nicht in jeder Runde. Transiente WP-Detailstörungen
 """
 import json, os, socket, struct, time, urllib.request
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 
-HOXPI_HOME = _hoxpi_home()
-
-
-BASE_DIR = os.path.expanduser("~/hoval-watch")
-STATE_F  = os.path.join(BASE_DIR, "state.json")
-CONF_F   = os.path.join(BASE_DIR, "config.json")
-LOG_F    = os.path.join(BASE_DIR, "alerts.log")
+BASE_DIR = P.WATCH_DIR
+STATE_F  = P.WATCH_STATE
+CONF_F   = P.WATCH_CFG
+LOG_F    = P.ALERTS_LOG
 
 DEFAULT_CONF = {
     "mqtt": True,                 # MQTT/HA-Alarme senden (False = HA nicht genutzt)
@@ -214,7 +202,7 @@ def webhook(url, changed, active):
 # ---------- Main ----------
 def main():
     os.makedirs(BASE_DIR, exist_ok=True)
-    _feat = load_json(HOXPI_HOME + "/hoxpi-features.json", {})
+    _feat = load_json(P.FEATURES, {})
     if not _feat.get("watch", {}).get("enabled", True):
         if _feat.get("mqtt_ha", {}).get("enabled", True):
             try: mqtt_publish({})

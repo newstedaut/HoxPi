@@ -4,8 +4,7 @@ After=can0.service hoval-bridge.service
 Wants=can0.service
 
 [Service]
-User=__ADM__
-Environment=HOXPI_PANEL_DIR=__HOME__/hoxpi_panel
+User=hoxpi
 ExecStart=/usr/bin/python3 /opt/hoxpi/hoxpi_panel.py
 Restart=always
 RestartSec=10

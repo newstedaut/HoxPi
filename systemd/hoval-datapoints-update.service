@@ -5,4 +5,4 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 /home/admin/hoval-bridge/tools/update_datapoints.py --apply --restart
+ExecStart=/usr/bin/python3 /opt/hoxpi/update_datapoints.py --apply --restart

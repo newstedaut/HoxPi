@@ -15,41 +15,30 @@ Safety rules:
      datapoint until the controller restarts.
   6. Audit log of every write attempt (audit_writes.log).
 
-Files live in HOXPI_PANEL_DIR (default /home/admin/hoxpi_panel): config.json, status.json, page_values.json,
+Files live in HOXPI_PANEL_DIR (default /var/lib/hoxpi/panel; config /etc/hoxpi/panel.json, logs /var/log/hoxpi): config.json, status.json, page_values.json,
 cmd.json/cmd_result.json (command exchange with the dashboard), panel.log, audit_writes.log.
 """
 import errno, json, os, time, datetime, threading
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
-
-
-HOXPI_HOME = _hoxpi_home()
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 import can
 
-BASE = os.environ.get("HOXPI_PANEL_DIR", HOXPI_HOME + "/hoxpi_panel")
-CFG_F = os.path.join(BASE, "config.json")
+BASE = os.environ.get("HOXPI_PANEL_DIR", P.PANEL_DIR)
+_PENV = "HOXPI_PANEL_DIR" in os.environ      # explicit panel dir: keep everything inside it
+CFG_F = os.path.join(BASE, "config.json") if _PENV else P.PANEL_CFG
 STAT_F = os.path.join(BASE, "status.json")
 CMD_F = os.path.join(BASE, "cmd.json")
 CMD_RES_F = os.path.join(BASE, "cmd_result.json")
 VAL_F = os.path.join(BASE, "page_values.json")
 SEED_F = os.path.join(BASE, "page_values_seed.json")
-LOG_F = os.path.join(BASE, "panel.log")
-AUDIT_LOG_F = os.path.join(BASE, "audit_writes.log")
+LOG_F = os.path.join(BASE, "panel.log") if _PENV else P.PANEL_LOG
+AUDIT_LOG_F = os.path.join(BASE, "audit_writes.log") if _PENV else P.PANEL_AUDIT_LOG
 CAN_CHANNEL = os.environ.get("HOXPI_CAN", "can0")
 
 DEFAULT_CFG = {

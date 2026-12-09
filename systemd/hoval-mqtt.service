@@ -5,8 +5,8 @@ Wants=mosquitto.service
 
 [Service]
 Type=simple
-User=admin
-ExecStart=/usr/bin/python3 /home/admin/hoval-mqtt/hoval_mqtt.py
+User=hoxpi
+ExecStart=/usr/bin/python3 /opt/hoxpi/hoval_mqtt.py
 Restart=on-failure
 RestartSec=10
 
