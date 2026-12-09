@@ -54,3 +54,21 @@ def test_keepalive_off_without_explicit_true(tmp_path):
         r = subprocess.run([sys.executable, str(ROOT / "keepalive" / "hoval_keepalive.py")],
                            env=env, capture_output=True, text=True, timeout=20)
         assert r.returncode == 0 and "deaktiviert" in r.stdout, (content, r.stdout, r.stderr)
+
+
+def test_guard_runs_when_explicitly_enabled_and_configured(tmp_path, monkeypatch):
+    (tmp_path / "hoxpi-features.json").write_text('{"sollzustand": {"enabled": true}}')
+    (tmp_path / "hoxpi-sollzustand.json").write_text('{"register": {"1561": 1}}')
+    mod = _load_guard(tmp_path, monkeypatch)
+    called = []
+    def fake(*a, **k):
+        called.append(1); raise OSError("no bridge in test")
+    monkeypatch.setattr(mod.socket, "create_connection", fake)
+    assert mod.main() == 1 and called == [1]         # it tried to reach the bridge
+
+
+def test_guard_logs_config_error_only_once(tmp_path, monkeypatch):
+    (tmp_path / "hoxpi-features.json").write_text('{"sollzustand": {"enabled": true}}')
+    mod = _load_guard(tmp_path, monkeypatch)
+    mod.main(); mod.main(); mod.main()
+    assert len((tmp_path / "sollzustand.log").read_text(encoding="utf-8").splitlines()) == 1
