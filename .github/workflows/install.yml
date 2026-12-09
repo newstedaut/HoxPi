@@ -47,7 +47,11 @@ jobs:
       - name: Install release 1.3.0 in the old layout and change settings
         if: matrix.mode == 'upgrade'
         run: |
-          docker exec hx bash -c "git -C /src worktree add /old v1.3.0 && cd /old && sudo -u admin sudo bash install.sh --yes --kein-schwarm"
+          # release 1.3.0 still asks the address Hoval has since moved: hand it the list
+          curl -fL --retry 3 -o /tmp/dp.xlsx https://cdn.hoval.com/toptronice-gateway-modbus-datapoints_hybris_original.xlsx
+          docker exec hx bash -c "git -C /src worktree add /old v1.3.0"
+          docker cp /tmp/dp.xlsx hx:/old/TTE-GW-Modbus-datapoints.xlsx
+          docker exec hx bash -c "cd /old && sudo -u admin sudo bash install.sh --yes --kein-schwarm"
           docker exec hx bash /src/tests/ci/prepare_upgrade.sh
       - name: Run install.sh
         run: docker exec hx bash -c "cd /src && sudo -u admin sudo bash install.sh --yes --kein-schwarm"
