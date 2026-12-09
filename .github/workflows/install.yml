@@ -29,9 +29,12 @@ jobs:
           fetch-depth: 0
       - name: Virtual CAN module on the host
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)"
-          sudo modprobe vcan
+          sudo modprobe vcan || {
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" || sudo apt-get install -y -qq linux-modules-extra-azure
+            sudo modprobe vcan
+          }
+          lsmod | grep vcan
       - name: Start Debian 13 with systemd
         run: |
           docker build -q -t hoxpi-ci tests/ci
