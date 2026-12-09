@@ -103,8 +103,13 @@ def test_rejected_write_does_not_fake_a_reading(running):
 
 def test_state_and_cache_files_are_written(running, tmp_path):
     b, plant, port = running
-    b.write_state(); b.save_cache()
-    st = json.load(open(hb.STATE_FILE))
+    t0 = time.time()                                        # the first sweep may still be running
+    while True:
+        b.write_state(); b.save_cache()
+        st = json.load(open(hb.STATE_FILE))
+        if (st["seen_can"] >= 2 and "wez" in st["sweep_s"]) or time.time() - t0 > 5:
+            break
+        time.sleep(0.05)
     assert st["seen_can"] >= 2 and "wez" in st["sweep_s"]
     assert json.load(open(hb.CACHE_FILE))["regs"]["1497"] == 500
 
