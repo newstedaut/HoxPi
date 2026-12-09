@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HoxPi-Schwarmwissen: HoxPi-Installationen tauschen anonym Strukturwissen aus.
 
-Nur aktiv, wenn in hoxpi-features.json ausdruecklich  "schwarm": {"enabled": true}  steht
+Nur aktiv, wenn in /etc/hoxpi/features.json ausdruecklich  "schwarm": {"enabled": true}  steht
 (der Installer fragt ohne Vorgabe; im Dashboard unter Sicherheit -> Funktionen schaltbar).
 
 Was passiert (einmal am Tag per Cron, nur ausgehende Verbindungen, kein offener Port):
@@ -32,24 +32,12 @@ Betreuer: --new-project-key DATEI | --publish-relays RELAYS.json SCHLUESSELDATEI
 """
 import base64
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
-
-
-HOXPI_HOME = _hoxpi_home()
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 import hashlib
 import json
@@ -63,7 +51,9 @@ import sys
 import time
 
 HOME = HOXPI_HOME
-BRIDGE_DIR = os.environ.get("HOXPI_BRIDGE_DIR", os.path.join(HOME, "hoval-bridge"))
+_BENV = os.environ.get("HOXPI_BRIDGE_DIR")
+REG_F = os.path.join(_BENV, "registers.json") if _BENV else P.REGISTERS
+BSTATE_F = os.path.join(_BENV, "bridge_state.json") if _BENV else P.BRIDGE_STATE
 
 KIND = 30078                              # NIP-78: anwendungseigene Daten, ersetzbar je Schluessel
 D_PACKET = "hoxpi-schwarm-v1"             # Wissenspaket einer Installation
@@ -645,12 +635,11 @@ def accept_project_relays(ev, now, project_pub=None):
 
 def run(now=None, home=None, bridge_dir=None, connect=WS, project_pub=None):
     now = int(now or time.time())
-    home = home or HOME
-    bridge_dir = bridge_dir or BRIDGE_DIR
+    pp = hoxpi_paths.load({"HOXPI_HOME": home}) if home else P      # tests pass a home (legacy names)
     project_pub = PROJECT_PUB if project_pub is None else project_pub
-    f_state = os.path.join(home, "hoxpi-schwarm.json")
-    f_key = os.path.join(home, "hoxpi-schwarm.key")
-    feats = _load(os.path.join(home, "hoxpi-features.json")) or {}
+    f_state = pp.SCHWARM_F
+    f_key = pp.SCHWARM_KEY
+    feats = _load(pp.FEATURES) or {}
     st = _load(f_state)
     st = st if isinstance(st, dict) else {}
 
@@ -677,16 +666,16 @@ def run(now=None, home=None, bridge_dir=None, connect=WS, project_pub=None):
 
     key = load_key(f_key)
     pub = pubkey_gen(key).hex()
-    regs = _load(os.path.join(bridge_dir, "registers.json"))
+    regs = _load(os.path.join(bridge_dir, "registers.json") if bridge_dir else REG_F)
     keys = dp_keys(regs)
     version = None
     try:
-        with open(os.path.join(home, "hoxpi-version"), encoding="utf-8") as f:
+        with open(pp.VERSION_F, encoding="utf-8") as f:
             version = f.read(32).strip()
     except OSError:
         pass
-    packet = build_packet(regs, _load(os.path.join(bridge_dir, "bridge_state.json")), version, now,
-                          read_faults(os.path.join(home, "hoval-watch", "alerts.log"), now))
+    packet = build_packet(regs, _load(os.path.join(bridge_dir, "bridge_state.json") if bridge_dir else BSTATE_F), version, now,
+                          read_faults(pp.ALERTS_LOG, now))
     content = json.dumps(packet, separators=(",", ":"), sort_keys=True) if packet else None
     chash = hashlib.sha256(content.encode()).hexdigest() if content else None
     need_pub = bool(content) and (chash != st.get("pub_hash") or now - st.get("pub_ts", 0) > REPUBLISH_S
@@ -800,21 +789,21 @@ def main(argv):
                 print(url, "Fehler:", type(e).__name__)
         return 0 if n else 1
     if "--show" in argv:
-        regs = _load(os.path.join(BRIDGE_DIR, "registers.json"))
+        regs = _load(REG_F)
         now = time.time()
         ver = None
         try:
-            with open(os.path.join(HOME, "hoxpi-version"), encoding="utf-8") as f:
+            with open(P.VERSION_F, encoding="utf-8") as f:
                 ver = f.read(32).strip()
         except OSError:
             pass
-        p = build_packet(regs, _load(os.path.join(BRIDGE_DIR, "bridge_state.json")), ver, now,
-                         read_faults(os.path.join(HOME, "hoval-watch", "alerts.log"), now))
+        p = build_packet(regs, _load(BSTATE_F), ver, now,
+                         read_faults(P.ALERTS_LOG, now))
         print(json.dumps(p, indent=1, sort_keys=True) if p else
               "Noch kein Paket: die Bridge muss mindestens 6 Stunden laufen und aktuell sein.")
         return 0
     if "--status" in argv:
-        st = _load(os.path.join(HOME, "hoxpi-schwarm.json")) or {}
+        st = _load(P.SCHWARM_F) or {}
         st.pop("verified", None)
         print(json.dumps(st, indent=1))
         return 0
@@ -822,7 +811,7 @@ def main(argv):
     try:
         import fcntl
         import signal
-        lock = open(os.path.join(HOME, ".hoxpi-schwarm.lock"), "w")
+        lock = open(P.SCHWARM_LOCK, "w")
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         signal.alarm(RUN_LIMIT_S)
     except ImportError:

@@ -77,7 +77,7 @@ class World:
         self.urls.append(url)
         if url.endswith("latest.json"):
             return json.dumps({"version": self.latest}).encode()
-        if url.endswith(".sig.json"):
+        if url.endswith(".sig2.json"):
             return json.dumps(self.sig).encode()
         if url.endswith(".tar.gz"):
             return self.data
@@ -229,7 +229,7 @@ def test_even_signed_packages_cannot_write_elsewhere(tmp_path):
         {"v": 1, "files": [{"src": "bridge/hoval_bridge.py", "dst": "/opt/hoxpi/hoval_bridge.py", "restart": "ssh"}]},
         {"v": 1, "files": [{"src": "bridge/hoval_bridge.py", "dst": "/opt/hoxpi/hoval_bridge.py", "restart": "hoval-x; reboot"}]},
         {"v": 1, "files": [{"src": "fehlt.py", "dst": "/opt/hoxpi/hoval_bridge.py"}]},
-        {"v": 2, "files": []}, [], {"v": 1, "files": "x"},
+        {"v": 3, "files": []}, [], {"v": 1, "files": "x"},
     ]):
         w = signed_world(tmp_path / str(i), manifest=bad)
         assert w.run()["state"] == "paketfehler" and w.unchanged(), bad

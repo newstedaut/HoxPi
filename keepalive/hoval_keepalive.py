@@ -3,7 +3,7 @@
 
 Schreibt die (flüchtigen) Datenpunkte nach, die das unveränderte Hoval-Loxone-
 Template relais-/kontaktlos betreiben. WELCHE Datenpunkte geschrieben werden,
-steht in hoxpi-features.json → "keepalive_dps" — jeder einzeln ein-/ausschaltbar
+steht in /etc/hoxpi/features.json → "keepalive_dps" — jeder einzeln ein-/ausschaltbar
 (Dashboard: Sicherheit → Funktionen).
 
 Standard-Datenpunkte:
@@ -19,27 +19,15 @@ kann i.d.R. aus.
 """
 import can, time, sys, json
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 
-HOXPI_HOME = _hoxpi_home()
-
-
-FEAT = HOXPI_HOME + "/hoxpi-features.json"
+FEAT = P.FEATURES
 DEFAULT_DPS = {
     "30046": {"enabled": True, "value": 0},
     "30057": {"enabled": True, "value": 0},

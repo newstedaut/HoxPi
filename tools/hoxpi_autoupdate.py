@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HoxPi-Selbstupdate: spielt neue, vom Projekt unterschriebene Versionen von selbst ein.
 
-Nur aktiv, wenn in hoxpi-features.json ausdruecklich  "auto_update": {"enabled": true}  steht
+Nur aktiv, wenn in /etc/hoxpi/features.json ausdruecklich  "auto_update": {"enabled": true}  steht
 (der Installer fragt; im Dashboard unter Sicherheit -> Funktionen schaltbar). Laeuft als root
 einmal am Tag per /etc/cron.d/hoxpi-autoupdate.
 
@@ -24,24 +24,12 @@ Aufruf:  hoxpi_autoupdate.py            normaler Lauf (Cron, root)
 """
 import hashlib
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
-
-
-HOXPI_HOME = _hoxpi_home()
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 import io
 import json
@@ -66,6 +54,10 @@ VERSION_RE = re.compile(r"^\d{1,3}\.\d{1,3}(\.\d{1,3})?$")
 SERVICE_RE = re.compile(r"^(hoval|hoxpi)-[a-z0-9-]{1,30}$")
 SRC_RE = re.compile(r"^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+){0,4}$")
 ALLOWED_DST = ("/opt/hoxpi/", "/usr/local/lib/hoxpi/", "{HOME}/")
+# Installations in the standard layout (1.4+) read hoxpi-<v>.sig2.json. The old name
+# hoxpi-<v>.sig.json is still published, signed "by hand only", so that installations from
+# before 1.4 are told to run install.sh instead of getting half an update.
+SIG_SUFFIX = ".sig2.json"
 
 
 # --------------------------------------------------------------------------- BIP340 pruefen
@@ -200,7 +192,7 @@ def delay_days(feats):
 def check_manifest(man, home):
     """Manifest aus dem Paket pruefen -> Liste (src, dst, restart). Auch ein unterschriebenes
     Paket darf nur in die drei HoxPi-Verzeichnisse schreiben."""
-    if not isinstance(man, dict) or man.get("v") != 1 or not isinstance(man.get("files"), list) or len(man["files"]) > 200:
+    if not isinstance(man, dict) or man.get("v") not in (1, 2) or not isinstance(man.get("files"), list) or len(man["files"]) > 200:
         raise ValueError("Manifest ungueltig")
     out = []
     for e in man["files"]:
@@ -290,11 +282,14 @@ def healthy(services, bridge_state, since, systemctl=systemctl, sleep=time.sleep
 def run(now=None, home=None, root="", work=None, fetch=fetch, systemctl=systemctl, sleep=time.sleep,
         pub=None, dry=False, clock=time.time, before_apply=None):
     now = int(now or time.time())
+    explicit_home = home is not None
     home = home or HOME
     work = work or WORK
     rhome = root + home if root else home
-    f_status = os.path.join(rhome, "hoxpi-autoupdate.json")
-    feats = _load(os.path.join(rhome, "hoxpi-features.json")) or {}
+    # tests (and old callers) pass a home directory -> legacy file names below it
+    pp = hoxpi_paths.load({"HOXPI_HOME": rhome}) if (explicit_home or root) else P
+    f_status = pp.AUTOUPDATE_F
+    feats = _load(pp.FEATURES) or {}
     old = _load(f_status)
     old = old if isinstance(old, dict) else {}
     res = {"enabled": True, "checked": now, "failed": old.get("failed", []), "last_update": old.get("last_update")}
@@ -317,7 +312,7 @@ def run(now=None, home=None, root="", work=None, fetch=fetch, systemctl=systemct
                 pass
         return {"enabled": False}
     try:
-        with open(os.path.join(rhome, "hoxpi-version"), encoding="utf-8") as f:
+        with open(pp.VERSION_F, encoding="utf-8") as f:
             cur = f.read(32).strip()
     except OSError:
         cur = ""
@@ -336,7 +331,7 @@ def run(now=None, home=None, root="", work=None, fetch=fetch, systemctl=systemct
     if latest in res["failed"]:
         return done("uebersprungen", text="Version %s ist hier schon einmal fehlgeschlagen - wartet auf die naechste" % latest)
     try:
-        sig = check_sig(json.loads(fetch(BASE + "download/v%s/hoxpi-%s.sig.json" % (latest, latest), 4096).decode("utf-8")), latest, now, pub)
+        sig = check_sig(json.loads(fetch(BASE + "download/v%s/hoxpi-%s%s" % (latest, latest, SIG_SUFFIX), 4096).decode("utf-8")), latest, now, pub)
     except Exception as e:
         return done("nicht_signiert", text="Version %s hat kein gueltig unterschriebenes Paket (%s) - bitte von Hand aktualisieren" % (latest, str(e)[:60] or type(e).__name__))
     if not sig["auto"]:
@@ -370,7 +365,7 @@ def run(now=None, home=None, root="", work=None, fetch=fetch, systemctl=systemct
             if os.path.isfile(d) and not os.path.islink(d) and not _same(s, d):
                 plan.append((s, d, svc))
         res["files"] = [d[len(root):] for _, d, _ in plan]
-        vfile = os.path.join(rhome, "hoxpi-version")
+        vfile = pp.VERSION_F
         if dry:
             return done("wuerde_aktualisieren")
         # --- einspielen, mit Rueckweg ---
@@ -433,7 +428,7 @@ def _replace_or_write(path, version):
 
 def main(argv):
     if "--status" in argv:
-        print(json.dumps(_load(os.path.join(HOME, "hoxpi-autoupdate.json")) or {"enabled": False}, indent=1))
+        print(json.dumps(_load(P.AUTOUPDATE_F) or {"enabled": False}, indent=1))
         return 0
     dry = "--check" in argv
     if not dry:

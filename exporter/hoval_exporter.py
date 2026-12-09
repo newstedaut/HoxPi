@@ -2,24 +2,12 @@
 """HoxPi Prometheus-Exporter: liest kuratierte Register der Bridge (Modbus localhost:502)."""
 import http.server, socketserver, socket, struct, threading
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
-
-
-HOXPI_HOME = _hoxpi_home()
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 
 # name -> (reg, scale, signed)
@@ -126,7 +114,7 @@ COUNTER32 = ("mwh", "zyklen", "betriebsstunden")
 # 30.07.-31.08. konstant 6553,7 h (= high 1 / low 1 = Bridge-Artefakt, kein Zaehlerstand) und
 # faellt gelegentlich auf 0,0/0,1 -- das erzeugt in Grafana falsche rate()-Spitzen. Wir merken
 # uns je Metrik den hoechsten je gesehenen Rohwert und geben nie einen kleineren aus.
-# Abschaltbar mit {"counter_monoton": {"enabled": false}} in hoxpi-features.json
+# Abschaltbar mit {"counter_monoton": {"enabled": false}} in /etc/hoxpi/features.json
 # (noetig z. B. nach einem echten Zaehler-Reset, etwa bei Verdichtertausch).
 _CNT_MAX = {}
 # Keep counter maxima across restarts (otherwise e.g. operating hours fall back to 0 when the
@@ -217,9 +205,9 @@ def metrics():
     out = []
     import json as _j
     _c32 = {}
-    try: _mono = _j.load(open(HOXPI_HOME + "/hoxpi-features.json")).get("counter_monoton",{}).get("enabled",True)
+    try: _mono = _j.load(open(P.FEATURES)).get("counter_monoton",{}).get("enabled",True)
     except Exception: _mono = True
-    try: _copf = _j.load(open(HOXPI_HOME + "/hoxpi-features.json")).get("cop_filter",{}).get("enabled",True)
+    try: _copf = _j.load(open(P.FEATURES)).get("cop_filter",{}).get("enabled",True)
     except Exception: _copf = True
     # COP-Startfilter: dp 45 liefert in den ersten ~25 s eines Laufs Unsinn (Pel ~0) -> COP = 0, solange Pel < 0,5 kW
     _pel = rd(25611)
@@ -365,7 +353,7 @@ def metrics():
     # R8b (05.09.2026): Warm-Cache-Zustand der Bridge aus bridge_state.json (alle 15 s geschrieben)
     try:
         import os as _o, time as _t
-        _sf = HOXPI_HOME + "/hoval-bridge/bridge_state.json"
+        _sf = P.BRIDGE_STATE
         if _o.path.exists(_sf) and _t.time() - _o.path.getmtime(_sf) < 180:
             _st = _j.load(open(_sf))
             _vals = {"hoxpi_cache_stale": _st.get("stale"), "hoxpi_cache_loaded": _st.get("cache_loaded"),

@@ -9,39 +9,26 @@ GitHub zaehlt diese Downloads; daraus ergibt sich die Zahl aktiver Installatione
 im README. Es wird nichts heruntergeladen oder ausgefuehrt ausser dieser Datei.
 
 Abschalten: Dashboard -> Sicherheit -> Funktionen -> "Update-Hinweis" oder in
-/home/admin/hoxpi-features.json  "update_check": {"enabled": false}.
+/etc/hoxpi/features.json  "update_check": {"enabled": false}.
 
 Aufruf (Cron, einmal pro Woche):  python3 hoxpi_update_check.py
-Ergebnis: /home/admin/hoxpi-update.json (liest das Dashboard)
+Ergebnis: /var/lib/hoxpi/update.json (liest das Dashboard)
 """
 import json, os, re, sys, time, urllib.request
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
-
-
-HOXPI_HOME = _hoxpi_home()
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 
 URL = "https://github.com/newstedaut/HoxPi/releases/latest/download/latest.json"
 URL_PREFIX = "https://github.com/newstedaut/HoxPi/"
-HOME = HOXPI_HOME
-FEATURES = os.path.join(HOME, "hoxpi-features.json")
-VERSION_FILE = os.path.join(HOME, "hoxpi-version")
-OUT = os.path.join(HOME, "hoxpi-update.json")
+FEATURES = P.FEATURES
+VERSION_FILE = P.VERSION_F
+OUT = P.UPDATE_F
 VERSION_RE = re.compile(r"^\d{1,3}\.\d{1,3}(\.\d{1,3})?$")
 
 

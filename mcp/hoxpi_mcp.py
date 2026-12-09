@@ -12,30 +12,17 @@ Wertebereich, Rate-Limit, Kalt-Cache).
 """
 import json, socket, struct, subprocess, threading, urllib.request, urllib.parse
 
-def _hoxpi_home():
-    """Install directory of HoxPi: $HOXPI_HOME, else HOXPI_HOME= in /etc/default/hoxpi
-    (written by install.sh), else /home/admin (old default, unchanged for existing installs)."""
-    import os as _o
-    h = _o.environ.get("HOXPI_HOME", "").strip()
-    if not h:
-        try:
-            with open("/etc/default/hoxpi", encoding="utf-8") as _f:
-                for _l in _f:
-                    if _l.startswith("HOXPI_HOME="):
-                        h = _l.split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-        except OSError:
-            pass
-    return (h or "/home/admin").rstrip("/")
-
-
-HOXPI_HOME = _hoxpi_home()
+import os as _os, sys as _sys
+_here = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path[:0] = [_here, _os.path.join(_here, "..", "common")]
+import hoxpi_paths
+P = hoxpi_paths.load()          # every HoxPi path in one place (common/hoxpi_paths.py, Issue #6)
+HOXPI_HOME = P.HOME
 
 import time as _time
 from mcp.server.fastmcp import FastMCP
 
-BRIDGE_DIR = HOXPI_HOME + "/hoval-bridge"
-CONFIG_PATH = HOXPI_HOME + "/hoxpi-mcp/config.json"
+CONFIG_PATH = P.MCP_CFG
 PROM_URL = "http://127.0.0.1:9090"
 
 def _config():
@@ -178,21 +165,21 @@ class AccessGuard:
 _cache = {}
 def _regmap():
     if "regs" not in _cache:
-        rows = json.load(open(f"{BRIDGE_DIR}/registers.json", encoding="utf-8"))
+        rows = json.load(open(P.REGISTERS, encoding="utf-8"))
         _cache["regs"] = {r["reg"]: r for r in rows}
     return _cache["regs"]
 
 def _texts():
     if "texts" not in _cache:
         try:
-            _cache["texts"] = json.load(open(f"{BRIDGE_DIR}/reg_texts.json", encoding="utf-8"))
+            _cache["texts"] = json.load(open(P.REG_TEXTS, encoding="utf-8"))
         except Exception:
             _cache["texts"] = {}
     return _cache["texts"]
 
 def _whitelist():
     try:
-        return set(json.load(open(f"{BRIDGE_DIR}/whitelist.json", encoding="utf-8")).get("allowed", []))
+        return set(json.load(open(P.WHITELIST, encoding="utf-8")).get("allowed", []))
     except Exception:
         return set()
 
@@ -321,7 +308,7 @@ _FRISCHE_REGS = {
 def _datenfrische():
     try:
         import json as _js, os as _o, time as _t   # bewusst lokal: keine Annahme ueber die Importe der Datei
-        _sf = HOXPI_HOME + "/hoval-bridge/bridge_state.json"
+        _sf = P.BRIDGE_STATE
         if not _o.path.exists(_sf) or _t.time() - _o.path.getmtime(_sf) > 180:
             return {"bridge_zustand": "bridge_state.json fehlt oder ist veraltet",
                     "tote_felder": None, "verstummte_felder": None}
@@ -513,12 +500,12 @@ def set_whitelist(reg: int, allow: bool, confirm: bool = False) -> dict:
     if not r or str(r.get("writable")).lower() != "yes":
         return {"fehler": "Register ist laut Hoval-Katalog nicht schreibbar"}
     import tempfile, os
-    p = f"{BRIDGE_DIR}/whitelist.json"
+    p = P.WHITELIST
     wl = _whitelist()
     (wl.add(reg) if allow else wl.discard(reg))
     data = {"allowed": sorted(wl), "hinweis": "Verwaltet via Dashboard/MCP.",
             "geaendert": _time.strftime("%Y-%m-%dT%H:%M:%S")}
-    fd, tmp = tempfile.mkstemp(dir=BRIDGE_DIR)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(P.WHITELIST))
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1)
     os.chmod(tmp, 0o644)  # welt-lesbar: MQTT-Dienst (User admin) muss die Liste lesen koennen
