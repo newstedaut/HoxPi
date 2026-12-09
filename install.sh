@@ -340,6 +340,8 @@ else
   echo "$CRONLINES" >> "$TMPCRON"
   crontab -u "$ADM" "$TMPCRON"; rm -f "$TMPCRON"
   echo "Cronjobs fuer $ADM eingetragen (Keepalive */5, Waechter */2, Sollzustand */5, Backup 03:17, Update-Hinweis woechentlich)."
+  echo "Hinweis: Keepalive und Sollzustands-Waechter schreiben an die Anlage und sind bei einer Neuinstallation AUS."
+  echo "         Einschalten: Dashboard -> Sicherheit -> Funktionen (Sollzustand: Register vorher in $HOME_ADM/hoxpi-sollzustand.json eintragen)."
 fi
 
 # ---------------------------------------------------------------------------

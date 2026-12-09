@@ -195,6 +195,10 @@ Trockentest, es wird nichts geschrieben. Reihenfolge:
    der Seite Sicherheit → Funktionen; einzeln jederzeit umschaltbar).
 4. **Relais-frei (falls gewählt):** Keepalive hält die Eingänge 30-046/057/066 = AUS → das
    unveränderte Hoval-Template steuert Heizen/Kühlen kontaktlos.
+   Keepalive und Sollzustands-Wächter schreiben an die Anlage und sind bei einer Neuinstallation
+   **aus** – sie laufen nur mit ausdrücklichem `"enabled": true` in `hoxpi-features.json`
+   (Inbetriebnahme-Assistent oder Dashboard → Sicherheit → Funktionen). Der Wächter hat keine
+   eingebauten Werte: Register selbst in `hoxpi-sollzustand.json` eintragen.
 
 ---
 

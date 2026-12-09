@@ -18,9 +18,9 @@ OFF BY DEFAULT (Issue #4): the guard only runs with an explicit
   hoxpi-features.json -> "sollzustand": {"enabled": true}  (dashboard: Security -> Features)
 and only writes registers that are listed in the config. A missing, unreadable or empty config
 means: do nothing. There are no built-in default values any more.
-Maintenance: create the file /home/admin/WARTUNG -> the guard does nothing (only a log line).
+Maintenance: create the file <HOXPI_HOME>/WARTUNG -> the guard does nothing (only a log line).
 Delete the file afterwards -> the guard restores the target state again.
-Log: /home/admin/sollzustand.log (deviations, corrections and errors only).
+Log: <HOXPI_HOME>/sollzustand.log (deviations, corrections and errors only).
 """
 import socket, struct, json, os, time, sys
 
@@ -100,12 +100,18 @@ def main():
     if not feature_enabled():
         return 0
     loaded, err = load_config()
-    if loaded is None:
-        if err: log(err)
-        return 0 if err is None else 1
-    regs, need = loaded
     try: state = json.load(open(STATE))
     except Exception: state = {}
+    if loaded is None:
+        if err is None:
+            return 0
+        if not state.get("_cfgerr"):            # log once, not every 5 min
+            log(err)
+            try: json.dump({"_cfgerr": True}, open(STATE, "w"))
+            except OSError: pass
+        return 1
+    state.pop("_cfgerr", None)
+    regs, need = loaded
     if os.path.exists(FLAG):
         if state.get("_wartung") != True:
             log("WARTUNG-Flag vorhanden → Wächter pausiert (Datei %s löschen zum Fortsetzen)" % FLAG)
