@@ -51,8 +51,10 @@ try:
 except Exception:
     F = {}
 
-# Master-Schalter
-if not F.get("keepalive", {}).get("enabled", True):
+# Master-Schalter: nur ein ausdrueckliches true schaltet ein (Issue #4) - fehlende/kaputte
+# features.json oder fehlender Schluessel = AUS, damit eine Neuinstallation nichts an der Anlage schreibt.
+_k = F.get("keepalive")
+if not (isinstance(_k, dict) and _k.get("enabled") is True):
     print("%s keepalive deaktiviert (features.json)" % time.strftime("%F %T")); sys.exit(0)
 
 dps = F.get("keepalive_dps") or DEFAULT_DPS

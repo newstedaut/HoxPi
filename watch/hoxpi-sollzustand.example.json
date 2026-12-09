@@ -1,6 +1,8 @@
 {
-  "_doku": "Target state of the Hoval basic operating mode, restored by hoval_sollzustand.py (cron */5, user admin). Registers must be on the bridge whitelist. Pause the guard: create the file /home/admin/WARTUNG. Values below are the reference system (relay-free Loxone control) - adapt them to your system or remove registers you do not want guarded.",
-  "register": {
+  "_doku": "Target state of the Hoval basic operating mode, restored by hoval_sollzustand.py (cron */5). OFF by default: needs \"sollzustand\": {\"enabled\": true} in hoxpi-features.json AND registers in \"register\" below. Registers must be on the bridge whitelist. Pause the guard: create the file <HOXPI_HOME>/WARTUNG.",
+  "register": {},
+  "_beispiel_referenzanlage": {
+    "_hinweis": "Values of the reference system (relay-free Loxone control). NOT a recommendation - 1478 = 4 means constant heating demand via bus. Copy into \"register\" only what matches YOUR system.",
     "1561": 1,
     "1478": 4,
     "27510": 3,
