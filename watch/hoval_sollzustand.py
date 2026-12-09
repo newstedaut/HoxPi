@@ -9,13 +9,15 @@ TWICE in a row (= 10 min) — protects against a cold bridge cache right after b
 against short transients. Writing = FC6 through the bridge, so whitelist / value range /
 rate limit of the bridge still apply (the register must be on the whitelist!).
 
-Configuration: /home/admin/hoxpi-sollzustand.json  (see watch/hoxpi-sollzustand.example.json)
-  {"register": {"1561": 1, "1478": 4, "27510": 3, "27546": 2}, "bestaetigungen": 2}
-  1561 operating mode heat generator = 1 automatic · 1478 operating mode HC1 = 4 constant
-  27510 control strategy = 3 constant · 27546 Smart-Grid trigger = 2 system bus
-  Adapt the register list to YOUR system — these are the values of the reference system.
+Configuration: <HOXPI_HOME>/hoxpi-sollzustand.json  (see watch/hoxpi-sollzustand.example.json)
+  {"register": {"<reg>": <value>, ...}, "bestaetigungen": 2}
+  The shipped config has an EMPTY register list. The example file contains the values of the
+  reference system under "_beispiel_referenzanlage" — copy only what fits YOUR system.
 
-Feature switch: hoxpi-features.json -> "sollzustand": {"enabled": true}  (dashboard: Security -> Features)
+OFF BY DEFAULT (Issue #4): the guard only runs with an explicit
+  hoxpi-features.json -> "sollzustand": {"enabled": true}  (dashboard: Security -> Features)
+and only writes registers that are listed in the config. A missing, unreadable or empty config
+means: do nothing. There are no built-in default values any more.
 Maintenance: create the file /home/admin/WARTUNG -> the guard does nothing (only a log line).
 Delete the file afterwards -> the guard restores the target state again.
 Log: /home/admin/sollzustand.log (deviations, corrections and errors only).
@@ -49,7 +51,6 @@ STATE = HOME + "/.sollzustand_state.json"
 LOG = HOME + "/sollzustand.log"
 FLAG = HOME + "/WARTUNG"
 HOST, PORT, UNIT = "127.0.0.1", 502, 1
-DEFAULT = {"register": {"1561": 1, "1478": 4, "27510": 3, "27546": 2}, "bestaetigungen": 2}
 
 def log(msg):
     line = "%s %s\n" % (time.strftime("%F %T"), msg)
@@ -77,18 +78,32 @@ def write(sock, reg, val, tid):
     mb(sock, struct.pack(">BHh", 6, reg, val), tid)
 
 def feature_enabled():
+    """Only an explicit true switches the guard on (missing file/key = off)."""
     try:
-        return bool(json.load(open(FEAT)).get("sollzustand", {}).get("enabled", True))
+        f = json.load(open(FEAT)).get("sollzustand")
+        return isinstance(f, dict) and f.get("enabled") is True
     except Exception:
-        return True
+        return False
+
+def load_config():
+    """Target registers from the config. Missing/invalid/empty -> None (guard does nothing)."""
+    try:
+        cfg = json.load(open(CFG))
+        regs = {int(k): int(v) for k, v in (cfg.get("register") or {}).items()}
+    except Exception as e:
+        return None, "Konfiguration %s nicht lesbar (%s) - kein Eingriff" % (CFG, e)
+    if not regs:
+        return None, None
+    return (regs, int(cfg.get("bestaetigungen", 2))), None
 
 def main():
     if not feature_enabled():
         return 0
-    try: cfg = json.load(open(CFG))
-    except Exception: cfg = DEFAULT
-    regs = {int(k): int(v) for k, v in cfg.get("register", DEFAULT["register"]).items()}
-    need = int(cfg.get("bestaetigungen", 2))
+    loaded, err = load_config()
+    if loaded is None:
+        if err: log(err)
+        return 0 if err is None else 1
+    regs, need = loaded
     try: state = json.load(open(STATE))
     except Exception: state = {}
     if os.path.exists(FLAG):

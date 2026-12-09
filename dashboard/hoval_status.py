@@ -1608,12 +1608,12 @@ function stoggle(on){
          ("Sichert nächtlich alle Skripte & Configs versioniert (die letzten 14 Stände).",
            "Backs up all scripts & configs nightly, versioned (last 14)."),False),
         ("keepalive","⚙️",("Bus-Ansteuerung (Keepalive)","Bus control (keepalive)"),
-         ("Hält Regelstrategie 3 und die bus-getriebene Konstantanforderung (Eingänge 30-046/057/066 = AUS). Nötig für die relais-freie Heiz-/Kühlsteuerung über Loxone.",
-           "Keeps control strategy 3 and the bus-driven constant demand (inputs 30-046/057/066 = OFF). Required for relay-free heating/cooling control via Loxone."),True),
+         ("Vorgabe AUS. Hält Regelstrategie 3 und die bus-getriebene Konstantanforderung (Eingänge 30-046/057/066 = AUS). Nötig für die relais-freie Heiz-/Kühlsteuerung über Loxone.",
+           "Off by default. Keeps control strategy 3 and the bus-driven constant demand (inputs 30-046/057/066 = OFF). Required for relay-free heating/cooling control via Loxone."),True),
         # Backlog R5: Sollzustands-Waechter (hoval_sollzustand.py, Cron */5) - stellt die Grund-Betriebsart selbst wieder her
         ("sollzustand","\U0001F6E1",("Sollzustands-Wächter","Setpoint-state guard"),
-         ("Stellt nach Stromausfall oder Wartung die Grund-Betriebsart selbst wieder her (z. B. 1561 Automatik, 1478 Konstant, 27510 Strategie 3, 27546 Systembus) – Register in /home/admin/hoxpi-sollzustand.json, Schreiben nur über die Bridge-Whitelist. Pause: Datei /home/admin/WARTUNG anlegen.",
-           "Restores the basic operating mode by itself after a power cut or service visit (e.g. 1561 automatic, 1478 constant, 27510 strategy 3, 27546 system bus) – registers in /home/admin/hoxpi-sollzustand.json, writes only via the bridge whitelist. Pause: create the file /home/admin/WARTUNG."),False),
+         ("Vorgabe AUS. Stellt nach Stromausfall oder Wartung die Grund-Betriebsart selbst wieder her – nur die Register, die du selbst in hoxpi-sollzustand.json einträgst (Beispielwerte der Referenzanlage stehen dort getrennt), Schreiben nur über die Bridge-Whitelist. Pause: Datei /home/admin/WARTUNG anlegen.",
+           "Off by default. Restores the basic operating mode by itself after a power cut or service visit – only the registers you enter yourself in hoxpi-sollzustand.json (reference-system example values are kept separately there), writes only via the bridge whitelist. Pause: create the file /home/admin/WARTUNG."),False),
         ("update_check","\U0001F514",("Update-Hinweis","Update notice"),
          ("Fragt einmal pro Woche bei GitHub, ob es eine neue HoxPi-Version gibt, und zeigt sie hier oben an. Dabei wird nichts über deine Anlage übertragen; GitHub zählt nur den Abruf (daraus entsteht die Zahl aktiver Installationen im README).",
            "Checks GitHub once a week for a new HoxPi version and shows it at the top of this page. Nothing about your system is sent; GitHub only counts the download (this gives the number of active installations in the README)."),False),
@@ -1851,7 +1851,7 @@ function stoggle(on){
         for key,icon,title,desc,crit in self.FEAT_META:
             title = L(*title); desc = L(*desc)
             on = bool(feats.get(key, {}).get("enabled", True))
-            if key in ("schwarm", "auto_update"):      # nur ein ausdrueckliches true gilt
+            if key in ("schwarm", "auto_update", "keepalive", "sollzustand"):  # nur ein ausdrueckliches true gilt (Issue #4)
                 on = isinstance(feats.get(key), dict) and feats[key].get("enabled") is True
             sline, alarm = stat(key)
             pill_bg = "#fdeaea" if alarm else ("#eafaf1" if on else "#f0f1f4")
