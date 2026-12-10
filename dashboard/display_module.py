@@ -221,7 +221,9 @@ def display_api(qs_dict=None):
                            ("raum_soll", "1_0_3051", 10.0)):
         v, a = gv(key, div)
         home[name] = {"v": v, "age": a, "alt": (a is None or a > MAX_LIVE_AGE_S)}
-    home["hk_name"] = "Heizkreis 1"
+    # name of the heating circuit as the owner calls it ("hk_name" in the panel settings), e.g. "Untergeschoss"
+    hk = _load_json(CFG_F, {}).get("hk_name")
+    home["hk_name"] = hk.strip()[:28] if isinstance(hk, str) and hk.strip() else "Heizkreis 1"
     st = bridge.get(STATUS_HK1_REG)
     home["mode_text"] = (ST_HC.get(st[0], "Status %d" % st[0]) if st and st[1] <= MAX_LIVE_AGE_S else None)
 
@@ -323,7 +325,7 @@ def display_page(lang="de"):
 
 _PAGE = r"""
 <style>
-.tte-wrap{display:flex;justify-content:center;padding:12px 0 30px;font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none}
+.tte-wrap{display:flex;justify-content:center;align-items:flex-start;padding:12px 0 30px;font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none}
 .tte-bezel{background:#f8fafc;border:14px solid #f1f5f9;border-radius:22px;box-shadow:0 24px 55px rgba(0,0,0,.35),inset 0 2px 4px rgba(255,255,255,.9);padding:26px 32px 32px 58px;max-width:980px;width:100%;position:relative;box-sizing:border-box}
 .tte-brand{position:absolute;right:34px;top:6px;display:flex;align-items:center;gap:3px;font-weight:900;font-size:.95rem;letter-spacing:.5px}
 .tte-brand .hox{color:#1e293b}.tte-brand .pi{color:#16a34a;background:#dcfce7;padding:1px 5px;border-radius:4px}
@@ -358,7 +360,7 @@ _PAGE = r"""
 .orig-house-svg{width:220px;height:220px}
 .right-top{display:flex;flex-direction:column;justify-content:center;height:45%;cursor:pointer}
 .ww-row{display:flex;align-items:center;gap:16px}
-.tap-svg{width:52px;height:52px}.ww-val{font-size:2.8rem;font-weight:800;color:#38bdf8;line-height:1}
+.tap-svg{width:52px;height:52px;flex:none}.ww-val{font-size:2.6rem;font-weight:800;color:#38bdf8;line-height:1;white-space:nowrap}
 .right-bot{display:flex;flex-direction:column;justify-content:flex-end;height:55%}
 .kwl-row{display:flex;align-items:center;gap:14px;font-size:1.5rem;font-weight:700;color:#38bdf8;cursor:pointer;margin-bottom:12px}
 .kwl-row:hover{color:#bae6fd}.kwl-icon{width:32px;height:32px}
@@ -400,6 +402,19 @@ _PAGE = r"""
 .tte-m input{width:100%;background:#02142b;border:1.5px solid #03426d;color:#fff;padding:10px 12px;border-radius:6px;font-size:1.2rem;font-weight:700;box-sizing:border-box}
 .tte-m button{padding:8px 16px;border-radius:6px;font-weight:700;border:0;cursor:pointer;font-size:.88rem;margin-left:8px}
 .tte-note{font-size:.75rem;color:#64748b;text-align:center;margin-top:6px}
+.fs-btn{background:transparent;border:0;color:#7dd3fc;cursor:pointer;padding:3px 4px;line-height:0;border-radius:4px}
+.fs-btn:hover{background:#03426d;color:#fff}.fs-btn svg{width:18px;height:18px}
+/* Vollbild: dieselbe Seite, die Konsole fuellt den Bildschirm (Handy, Wandtablet). Schalter oben rechts oder Adresse /display#voll */
+.tte-wrap.fs{position:fixed;inset:0;z-index:9000;background:#000a17;padding:0;align-items:center;justify-content:center;overflow:hidden}
+.tte-wrap.fs .tte-bezel{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;max-width:none;flex:none}
+.tte-wrap.fs .tte-brand,.tte-wrap.fs .tte-led,.tte-wrap.fs .tte-note{display:none}
+.tte-wrap.fs .tte-scr{border:0;border-radius:0}
+.tte-wrap.fs.hoch .orig-home{flex-direction:column}
+.tte-wrap.fs.hoch .orig-col{width:100%;border-right:0;box-sizing:border-box}
+.tte-wrap.fs.hoch .orig-col-left{flex:0 0 27%;border-bottom:1px solid #0284c7}
+.tte-wrap.fs.hoch .orig-col-mid{flex:0 0 45%;border-bottom:1px solid #0284c7}
+.tte-wrap.fs.hoch .orig-col-right{flex:1;flex-direction:row;align-items:center;gap:12px}
+.tte-wrap.fs.hoch .right-top,.tte-wrap.fs.hoch .right-bot{height:auto;width:50%}
 </style>
 
 <div class="tte-wrap">
@@ -415,6 +430,9 @@ _PAGE = r"""
     <div class="tte-topbar-right">
      <span id="panelTxt" title="Zustand des Panel-Dienstes (hoxpi-panel)"></span>
      <span id="topClock">--:--</span>
+     <button class="fs-btn" id="fsBtn" onclick="setFs(!fsOn(), true)" title="Vollbild ein/aus (Adresse für Handy/Tablet: /display#voll)" aria-label="Vollbild">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsIco" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+     </button>
      <span style="font-size:1.1rem;cursor:pointer" onclick="openMenuPage(1)" title="Menü">⚙️</span>
     </div>
    </div>
@@ -427,7 +445,7 @@ _PAGE = r"""
         <span id="hkNameLbl">Heizkreis 1</span> <span style="font-size:.9rem">˅</span>
        </div>
        <div class="tte-drop-m" id="hkDrop" style="top:44px;left:18px">
-        <div class="tte-drop-item active" onclick="closeDrops()">● Heizkreis 1</div>
+        <div class="tte-drop-item active" onclick="closeDrops()">● <span id="hkNameDrop">Heizkreis 1</span></div>
         <div class="tte-drop-item" style="color:#64748b">○ weitere Heizkreise: noch nicht unterstützt</div>
        </div>
       </div>
@@ -662,13 +680,54 @@ function fmtAge(a){
  if(a < 86400) return 'vor ' + Math.round(a/3600) + ' h';
  return 'vor ' + Math.round(a/86400) + ' d';
 }
+const FS_KEY = 'hoxpi_display_vollbild';
+function fsOn(){ const w = document.querySelector('.tte-wrap'); return !!w && w.classList.contains('fs'); }
 function fitScreen(){
- const w = document.querySelector('.tte-wrap'), b = document.querySelector('.tte-bezel');
- if(!w || !b) return;
- b.style.transform=''; w.style.height='';
+ const w = document.querySelector('.tte-wrap'), b = document.querySelector('.tte-bezel'), s = document.querySelector('.tte-scr');
+ if(!w || !b || !s) return;
+ b.style.transform=''; b.style.transformOrigin=''; b.style.width=''; b.style.maxWidth=''; w.style.height=''; w.style.justifyContent='';
+ s.style.width=''; s.style.height='';
+ if(fsOn()){
+  // Konsole auf ein festes Entwurfsmass legen und auf den Bildschirm skalieren: quer wie das Wandbedienteil, hochkant gestapelt
+  const vw = window.innerWidth, vh = window.innerHeight, hoch = vh > vw * 1.15;
+  w.classList.toggle('hoch', hoch);
+  // Hoehe folgt dem Seitenverhaeltnis des Bildschirms (in Grenzen), damit kein Rand bleibt
+  const dw = hoch ? 480 : 880, lim = hoch ? [760, 1100] : [440, 640];
+  const dh = Math.max(lim[0], Math.min(lim[1], Math.round(dw * vh / vw)));
+  s.style.width = dw+'px'; s.style.height = dh+'px'; b.style.width = dw+'px';
+  b.style.transformOrigin = 'center center'; b.style.transform = 'scale('+Math.min(vw/dw, vh/dh)+')';
+  return;
+ }
+ w.classList.remove('hoch');
  const need = 900, have = w.clientWidth;
  if(have < need){ const k = have/need; b.style.width=need+'px'; b.style.maxWidth='none'; b.style.transform='scale('+k+')'; b.style.transformOrigin='top left'; w.style.justifyContent='flex-start'; w.style.height=(b.offsetHeight*k+40)+'px'; }
- else { b.style.width=''; b.style.maxWidth=''; w.style.justifyContent='center'; }
+ else { w.style.justifyContent='center'; }
+}
+function setFs(on, byUser){
+ const w = document.querySelector('.tte-wrap'); if(!w) return;
+ w.classList.toggle('fs', on);
+ document.body.style.overflow = on ? 'hidden' : '';
+ document.getElementById('fsIco').setAttribute('d', on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+ try { localStorage.setItem(FS_KEY, on ? '1' : '0'); } catch(e){}
+ if(byUser){
+  // echtes Browser-Vollbild (ohne Adressleiste) geht nur nach einem Tipp des Benutzers
+  try {
+   if(on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+   if(!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  } catch(e){}
+ }
+ fitScreen();
+}
+function initFs(){
+ let want = location.hash === '#voll';
+ try { if(!want && location.hash !== '#normal') want = localStorage.getItem(FS_KEY) === '1'; } catch(e){}
+ if(!want) return;
+ setFs(true, false);
+ // beim ersten Tipp die Adressleiste ausblenden (Start ueber Lesezeichen oder Startbildschirm)
+ document.addEventListener('pointerdown', function once(){
+  document.removeEventListener('pointerdown', once);
+  try { if(fsOn() && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch(e){}
+ });
 }
 window.addEventListener('resize', fitScreen);
 
@@ -791,6 +850,7 @@ function poll(){
   setHome('kwlVal', h.kwl_mod, ' %', 0);
   setHome('kwlHum', h.feuchte, ' %', 0);
   document.getElementById('hkNameLbl').textContent = h.hk_name || 'Heizkreis 1';
+  document.getElementById('hkNameDrop').textContent = h.hk_name || 'Heizkreis 1';
   document.getElementById('modeLbl').textContent = h.mode_text || '—';
  }).catch(() => setOffline(true));
  if(document.getElementById('viewService').style.display === 'flex') loadKat();
@@ -799,6 +859,7 @@ function poll(){
 setInterval(poll, 5000);
 poll();
 renderMenuGrid();
+initFs();
 fitScreen();
 setTimeout(fitScreen, 300);
 </script>
