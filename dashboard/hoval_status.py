@@ -545,6 +545,16 @@ def _tmpfile(target):
     import tempfile as _tf
     fd, tmp = _tf.mkstemp(prefix=".hoxpi-", suffix=".tmp", dir=os.path.dirname(target) or ".")
     os.close(fd)
+    # mkstemp legt mit 600 an. Rechte und Besitzer des Ziels uebernehmen, sonst koennen die
+    # Cronjobs des Dienstbenutzers (Keepalive, Sollzustand, Waechter) die Datei nach dem
+    # ersten Speichern im Dashboard nicht mehr lesen.
+    try:
+        st = os.stat(target)
+        os.chmod(tmp, st.st_mode & 0o777)
+        try: os.chown(tmp, st.st_uid, st.st_gid)
+        except OSError: pass
+    except OSError:
+        os.chmod(tmp, 0o664)
     return tmp
 
 # ---------- 2FA (TOTP) für Schreibaktionen ----------

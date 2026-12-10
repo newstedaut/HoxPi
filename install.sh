@@ -260,7 +260,11 @@ if [ -n "$OLD_HOME" ] && [ -d "$OLD_HOME" ]; then
   mv_old "$OLD_HOME/discovery_data/discovery_found.json" "$STATE/discovery/discovery_found.json"
   mv_old "$OLD_HOME/hoxpi_panel/panel.log"     "$LOGD/panel.log"
   mv_old "$OLD_HOME/hoxpi_panel/audit_writes.log" "$LOGD/panel_audit_writes.log"
-  if [ -d "$OLD_HOME/hoxpi_panel" ]; then for x in "$OLD_HOME"/hoxpi_panel/*; do [ -e "$x" ] && mv_old "$x" "$STATE/panel/$(basename "$x")"; done; fi
+  # Zustand des Panel-Dienstes (Kataloge, Seitenwerte, Bilder). Programm, Sicherungskopien und
+  # Bytecode gehoeren nicht nach /var/lib und bleiben im alten Verzeichnis liegen.
+  if [ -d "$OLD_HOME/hoxpi_panel" ]; then for x in "$OLD_HOME"/hoxpi_panel/*; do
+    case "$(basename "$x")" in *.py|*.py.*|*.bak*|__pycache__|config.json*|panel.log*|audit_writes.log*) continue ;; esac
+    [ -e "$x" ] && mv_old "$x" "$STATE/panel/$(basename "$x")"; done; fi
   if [ -d "$OLD_HOME/hoxpi-backups" ]; then for x in "$OLD_HOME"/hoxpi-backups/*; do [ -e "$x" ] && mv_old "$x" "$BAK/$(basename "$x")"; done; fi
   if [ "$DRY" = "1" ]; then echo "  [dry-run] alte Programmkopien, Cronzeilen und den Link $OLD_HOME/hoval-bridge entfernen"
   else
@@ -272,6 +276,8 @@ if [ -n "$OLD_HOME" ] && [ -d "$OLD_HOME" ]; then
     rmdir "$OLD_HOME/hoval-watch" "$OLD_HOME/hoxpi-mcp" "$OLD_HOME/hoxpi_panel" "$OLD_HOME/hoval-mqtt" "$OLD_HOME/hoxpi-backups" \
           "$OLD_HOME/discovery_data" /usr/local/lib/hoxpi 2>/dev/null || true
     OLD_USER=$(stat -c %U "$OLD_HOME" 2>/dev/null || echo "")
+    # Wer die Einstellungen bisher in seinem Home bearbeitet hat, darf das in /etc/hoxpi weiterhin (Gruppe)
+    if [ -n "$OLD_USER" ] && [ "$OLD_USER" != "root" ] && id "$OLD_USER" >/dev/null 2>&1; then usermod -aG "$SVC" "$OLD_USER" || true; fi
     if [ -n "$OLD_USER" ] && crontab -u "$OLD_USER" -l >/dev/null 2>&1; then
       TMPCRON=$(mktemp)
       crontab -u "$OLD_USER" -l | grep -vE "hoval_keepalive|hoval_watch\.py|hoval_sollzustand|hoxpi_backup|hoxpi_update_check|hoxpi_schwarm" > "$TMPCRON" || true
@@ -427,7 +433,9 @@ if [ "$DRY" != "1" ]; then
   for n in features.json sollzustand.json whitelist.json labels.json watch.json; do
     [ -f "$ETC/$n" ] && { chown "root:$SVC" "$ETC/$n"; chmod 664 "$ETC/$n"; }
   done
-  for n in auth.json mcp.json; do [ -f "$ETC/$n" ] && { chown root:root "$ETC/$n"; chmod 600 "$ETC/$n"; }; done
+  [ -f "$ETC/auth.json" ] && { chown root:root "$ETC/auth.json"; chmod 600 "$ETC/auth.json"; }
+  # mcp.json enthaelt das Zugangstoken: nur root und der Dienstbenutzer (der MCP-Server laeuft nicht als root)
+  [ -f "$ETC/mcp.json" ] && { chown "root:$SVC" "$ETC/mcp.json"; chmod 640 "$ETC/mcp.json"; }
   [ -f "$ETC/panel.json" ] && { chown "root:$SVC" "$ETC/panel.json"; chmod 660 "$ETC/panel.json"; }
   chown -R "$SVC:$SVC" "$STATE" "$LOGD"
   chown -R root:root "$CODE"
@@ -548,7 +556,7 @@ if ask "MCP-Server installieren (KI-Assistenten wie Claude koennen die Anlage in
   elif [ "$DRY" = "1" ]; then echo "  [dry-run] $ETC/mcp.json anlegen: {\"enable_write\": false, \"port\": 8808, \"token\": \"<zufall>\"}"
   else MCPTOK=$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40)
   printf '{"enable_write": false, "port": 8808, "token": "%s"}\n' "$MCPTOK" > "$ETC/mcp.json"
-  chmod 600 "$ETC/mcp.json"; chown root:root "$ETC/mcp.json"
+  chown "root:$SVC" "$ETC/mcp.json"; chmod 640 "$ETC/mcp.json"
   echo "  MCP-Token (im KI-Client als 'Authorization: Bearer <token>' eintragen): $MCPTOK"; fi
   install_unit systemd/hoxpi-mcp.service
   run systemctl daemon-reload
