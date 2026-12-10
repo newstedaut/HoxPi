@@ -191,7 +191,15 @@ XLSX_URL="https://cdn.hoval.com/toptronice-gateway-modbus-datapoints_hybris_orig
 # zweite Quelle, falls Hoval die erste umzieht (die alte Adresse leitete im Dezember 2026 auf einen nicht mehr vorhandenen Host um)
 XLSX_URL2="https://www.hoval.com/misc/TTE/TTE-GW-Modbus-datapoints.xlsx"
 XLSX=$(ls ./*.xlsx 2>/dev/null | head -1 || true)
-if [ -z "$XLSX" ]; then
+# Die Liste wird nur gebraucht, um die Registertabelle zu erzeugen. Gibt es schon eine (erneuter Lauf,
+# Umzug einer alten Installation), geht es ohne - auch ohne Internet.
+HAVE_REG=""
+for r in "$STATE/registers.json" "$CODE/registers.json" "${OLD_HOME:-/nonexistent}/hoval-bridge/registers.json"; do
+  [ -s "$r" ] && [ -s "$(dirname "$r")/reg_texts.json" ] && HAVE_REG="$r" && break
+done
+if [ -z "$XLSX" ] && [ -n "$HAVE_REG" ]; then
+  echo "Registertabelle vorhanden ($HAVE_REG) - die Datenpunktliste wird nicht gebraucht."
+elif [ -z "$XLSX" ]; then
   echo "Keine xlsx gefunden. Bitte die offizielle Hoval-Datenpunktliste herunterladen"
   echo "  $XLSX_URL"
   echo "und neben install.sh legen (wird aus Urheberrechtsgruenden nicht mitgeliefert)."
@@ -216,7 +224,7 @@ if [ -z "$XLSX" ]; then
     die "Ohne Datenpunktliste geht es nicht weiter."
   fi
 fi
-echo "Nutze: $XLSX"
+[ -n "$XLSX" ] && echo "Nutze: $XLSX"
 
 # ---------------------------------------------------------------------------
 # 3) Dateien installieren

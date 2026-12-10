@@ -378,22 +378,36 @@ def _ruecklauf():
         v = _scaled(31895)[0]
     return v
 
+CORE_SERVICES = ("hoval-bridge", "hoval-status", "hoval-exporter")
+OPTIONAL_SERVICES = ("prometheus", "grafana-server", "hoval-mqtt", "mosquitto", "hoxpi-panel")
+
+def service_hints(dienste):
+    """Hinweise aus den Dienstzustaenden: Kerndienste muessen laufen; optionale Dienste werden nur
+    gemeldet, wenn systemd sie als abgestuerzt fuehrt (inactive = nicht eingerichtet oder abgeschaltet)."""
+    h = []
+    if dienste.get("hoval-bridge") != "active":
+        h.append("KRITISCH: Bridge läuft nicht - keine Verbindung zur Wärmepumpe!")
+    for s in CORE_SERVICES[1:]:
+        if s in dienste and dienste[s] != "active":
+            h.append(f"Dienst {s} läuft nicht ({dienste[s] or '?'}) - journalctl -u {s}")
+    for s in OPTIONAL_SERVICES:
+        if dienste.get(s) == "failed":
+            h.append(f"Dienst {s} ist abgestürzt - journalctl -u {s}")
+    return h
+
 @mcp.tool()
 def diagnose() -> dict:
     """Gesundheits-Check: Dienste, Störcodes, Plausibilität (Wasserdruck etc.).
     Liefert eine Liste konkreter Hinweise."""
     dienste = {}
-    for s in ("hoval-bridge", "hoval-status", "hoval-exporter", "prometheus",
-              "grafana-server", "hoval-mqtt", "mosquitto"):
+    for s in CORE_SERVICES + OPTIONAL_SERVICES:
         try:
             dienste[s] = subprocess.run(["systemctl", "is-active", s],
                                         capture_output=True, text=True, timeout=5).stdout.strip()
         except Exception:
             dienste[s] = "?"
     st = get_status()
-    hinweise = []
-    if dienste.get("hoval-bridge") != "active":
-        hinweise.append("KRITISCH: Bridge läuft nicht - keine Verbindung zur Wärmepumpe!")
+    hinweise = service_hints(dienste)
     if st.get("fehlercode") not in (0, 255, None):
         hinweise.append(f"Fehlercode vom Automaten: {st['fehlercode']} (Hoval-Display prüfen)")
     code = (st.get("wp_detailstatus") or {}).get("code")

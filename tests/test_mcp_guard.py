@@ -94,3 +94,22 @@ def test_get_requests_pass_without_body_inspection():
 def test_whitelist_tool_is_not_offered_by_default():
     names = [t.name for t in asyncio.run(hoxpi_mcp.mcp.list_tools())]
     assert "set_whitelist" not in names and "write_register" in names and "get_status" in names
+
+
+# ---- diagnose: service hints ----
+def test_service_hints_name_a_stopped_core_service_and_a_failed_optional_one():
+    h = hoxpi_mcp.service_hints({"hoval-bridge": "active", "hoval-status": "active", "hoval-exporter": "inactive",
+                                 "hoval-mqtt": "failed", "grafana-server": "inactive", "hoxpi-panel": "active"})
+    assert any("hoval-exporter" in x for x in h)          # core service not running
+    assert any("hoval-mqtt" in x for x in h)              # optional service crashed
+    assert not any("grafana" in x for x in h)             # optional and simply not installed/used
+
+
+def test_service_hints_quiet_when_everything_runs():
+    assert hoxpi_mcp.service_hints({"hoval-bridge": "active", "hoval-status": "active", "hoval-exporter": "active",
+                                    "prometheus": "inactive"}) == []
+
+
+def test_bridge_down_is_the_critical_hint():
+    h = hoxpi_mcp.service_hints({"hoval-bridge": "failed", "hoval-status": "active", "hoval-exporter": "active"})
+    assert h and h[0].startswith("KRITISCH") and len(h) == 1

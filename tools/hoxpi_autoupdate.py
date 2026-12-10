@@ -3,11 +3,11 @@
 
 Nur aktiv, wenn in /etc/hoxpi/features.json ausdruecklich  "auto_update": {"enabled": true}  steht
 (der Installer fragt; im Dashboard unter Sicherheit -> Funktionen schaltbar). Laeuft als root
-einmal am Tag per /etc/cron.d/hoxpi-autoupdate.
+einmal am Tag per /etc/cron.d/hoxpi.
 
 Sicherheitskette (jeder Schritt muss stimmen, sonst passiert nichts):
   1. latest.json vom GitHub-Release nennt die neueste Version (wie beim Update-Hinweis).
-  2. Zum Release gehoert eine Signaturdatei hoxpi-<Version>.sig.json. Sie ist mit dem
+  2. Zum Release gehoert eine Signaturdatei hoxpi-<Version>.sig2.json. Sie ist mit dem
      Projektschluessel unterschrieben (BIP340/Schnorr). Der geheime Schluessel liegt NICHT bei
      GitHub: Wer nur das GitHub-Konto uebernimmt, kann keinen Code auf die Anlagen bringen.
   3. Das Paket hoxpi-<Version>.tar.gz muss in Groesse und SHA-256 zur Signaturdatei passen.
