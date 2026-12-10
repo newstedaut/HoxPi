@@ -587,8 +587,11 @@ for s in hoval-bridge hoval-status hoval-exporter; do
 done
 if systemctl is-active --quiet can0; then echo "OK:   can0 hochgefahren"
 else warn "can0 nicht aktiv - ohne CAN-Adapter liefert die Bridge keine Werte."; fi
-if curl -fs -o /dev/null --max-time 5 http://127.0.0.1/; then echo "OK:   Dashboard antwortet auf Port 80"
-else warn "Dashboard antwortet nicht auf Port 80 (journalctl -u hoval-status)."; fi
+# Port des Dashboards: 80, ausser ein eigener Unit-Zusatz setzt HOXPI_HTTP_PORT (z. B. hinter einem Login-Proxy)
+DPORT=$(systemctl show -p Environment --value hoval-status 2>/dev/null | tr ' ' '\n' | sed -n 's/^HOXPI_HTTP_PORT=//p' | tail -1)
+DPORT=${DPORT:-80}
+if curl -fs -o /dev/null --max-time 5 "http://127.0.0.1:$DPORT/"; then echo "OK:   Dashboard antwortet auf Port $DPORT"
+else warn "Dashboard antwortet nicht auf Port $DPORT (journalctl -u hoval-status)."; fi
 
 echo ""
 echo "=== Fertig === ($WARN Warnung(en))"
