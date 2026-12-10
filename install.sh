@@ -235,15 +235,20 @@ if [ -n "$OLD_HOME" ] && [ -d "$OLD_HOME" ]; then
   [ "$DRY" = "1" ] || systemctl stop hoval-bridge hoval-status hoval-exporter hoval-mqtt hoxpi-mcp hoxpi-panel 2>/dev/null || true
   mv_old "$OLD_HOME/hoxpi-features.json"       "$ETC/features.json"
   mv_old "$OLD_HOME/hoxpi-sollzustand.json"    "$ETC/sollzustand.json"
-  mv_old "$CODE/whitelist.json"                "$ETC/whitelist.json"
-  mv_old "$CODE/auth.json"                     "$ETC/auth.json"
-  mv_old "$CODE/labels.json"                   "$ETC/labels.json"
-  mv_old "$CODE/modbus_allow_ip"               "$ETC/modbus_allow_ip"
+  # Bridge-Verzeichnis der alten Installation: /opt/hoxpi (install.sh) oder ein echtes
+  # Verzeichnis <home>/hoval-bridge (Einrichtung von Hand nach der frueheren Anleitung)
+  for B in "$CODE" "$OLD_HOME/hoval-bridge"; do
+    [ -d "$B" ] || continue
+    mv_old "$B/whitelist.json"                 "$ETC/whitelist.json"
+    mv_old "$B/auth.json"                      "$ETC/auth.json"
+    mv_old "$B/labels.json"                    "$ETC/labels.json"
+    mv_old "$B/modbus_allow_ip"                "$ETC/modbus_allow_ip"
+    for n in bridge_state.json cache_last.json registers.json reg_texts.json datapoints_version.json; do mv_old "$B/$n" "$STATE/$n"; done
+  done
   mv_old "$OLD_HOME/hoval-watch/config.json"   "$ETC/watch.json"
   mv_old "$OLD_HOME/hoxpi-mcp/config.json"     "$ETC/mcp.json"
   mv_old "$OLD_HOME/hoxpi_panel/config.json"   "$ETC/panel.json"
   mv_old "$OLD_HOME/WARTUNG"                   "$ETC/WARTUNG"
-  for n in bridge_state.json cache_last.json registers.json reg_texts.json datapoints_version.json; do mv_old "$CODE/$n" "$STATE/$n"; done
   mv_old "$OLD_HOME/hoval-watch/state.json"    "$STATE/watch/state.json"
   mv_old "$OLD_HOME/hoval-watch/alerts.log"    "$LOGD/alerts.log"
   mv_old "$OLD_HOME/.sollzustand_state.json"   "$STATE/sollzustand_state.json"
