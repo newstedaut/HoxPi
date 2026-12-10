@@ -18,7 +18,10 @@ for f in hoxpi_paths.py VERSION hoval_bridge.py hoval_status.py hoval_exporter.p
          hoxpi_mcp.py hoxpi_panel.py hoxpi_assistent.html; do chk "program file $f" test -f "/opt/hoxpi/$f"; done
 for f in features.json sollzustand.json whitelist.json mcp.json panel.json; do chk "config $f" test -f "/etc/hoxpi/$f"; done
 chk "registers generated"               test -s /var/lib/hoxpi/registers.json
-chk "mcp.json readable by root only"    test "$(stat -c %a /etc/hoxpi/mcp.json)" = 600
+chk "mcp.json not world readable"       test "$(stat -c %a:%U:%G /etc/hoxpi/mcp.json)" = 640:root:hoxpi
+chk "MCP server does not run as root"   test "$(systemctl show -p User --value hoxpi-mcp)" = hoxpi
+chk "MCP server answers on its port"    bash -c 'for i in 1 2 3 4 5 6 7 8 9 10; do (exec 3<>/dev/tcp/127.0.0.1/8808) 2>/dev/null && exit 0; sleep 2; done; exit 1'
+chk "features.json readable for hoxpi"  runuser -u hoxpi -- test -r /etc/hoxpi/features.json
 chk "cron file"                         test -f /etc/cron.d/hoxpi
 chk "cron runs jobs as hoxpi"           grep -q ' hoxpi /usr/bin/python3 /opt/hoxpi/hoval_keepalive.py' /etc/cron.d/hoxpi
 chk "nothing left in a home directory"  bash -c '! ls /home/*/hoxpi-features.json /home/*/hoval_keepalive.py /home/*/hoval-bridge /home/*/hoxpi-mcp-venv 2>/dev/null | grep -q .'
