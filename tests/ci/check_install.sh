@@ -60,6 +60,8 @@ if [ "${1:-}" = upgrade ]; then
   chk "whitelist marker kept"           grep -q '31337' /etc/hoxpi/whitelist.json
   chk "MCP token kept"                  bash -c 'grep -q "$(cat /root/mcp_token_before)" /etc/hoxpi/mcp.json'
   chk "watch config kept"               grep -q '"ci_marker"' /etc/hoxpi/watch.json
+  chk "own Prometheus config kept"      grep -q ci_marker /etc/prometheus/prometheus.yml
+  chk "own register table kept"         grep -q ci_marker /var/lib/hoxpi/registers.json
   chk "old cron lines removed"          bash -c '! crontab -u admin -l 2>/dev/null | grep -Eq "hoval_keepalive|hoval_watch|hoxpi_backup|hoxpi_schwarm|hoxpi_update_check"'
   chk "foreign cron line kept"          bash -c 'crontab -u admin -l | grep -q ci_foreign_job'
   chk "old backups moved"               bash -c 'ls /var/backups/hoxpi | grep -q ci_old_backup'

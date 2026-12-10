@@ -282,8 +282,12 @@ fi
 if [ "$DRY" = "1" ]; then echo "  [dry-run] /etc/default/hoxpi: HOXPI_LAYOUT=fhs"
 else echo "HOXPI_LAYOUT=fhs" > /etc/default/hoxpi; chmod 644 /etc/default/hoxpi; fi
 run install -m 644 common/hoxpi_paths.py VERSION "$CODE/"
-run python3 tools/gen_registers.py "$XLSX" "1,520,143" "$STATE/registers.json"
-run python3 tools/gen_reg_texts.py "$XLSX" "$STATE/registers.json" "$STATE/reg_texts.json"
+# Eine vorhandene Registertabelle bleibt (sie kann fuer andere Unit-IDs erzeugt oder ergaenzt sein);
+# aktualisiert wird sie mit update_datapoints.py, nicht durch einen erneuten Lauf von install.sh.
+if [ -s "$STATE/registers.json" ]; then echo "  $STATE/registers.json vorhanden - bleibt unveraendert"
+else run python3 tools/gen_registers.py "$XLSX" "1,520,143" "$STATE/registers.json"; fi
+if [ -s "$STATE/reg_texts.json" ]; then echo "  $STATE/reg_texts.json vorhanden - bleibt unveraendert"
+else run python3 tools/gen_reg_texts.py "$XLSX" "$STATE/registers.json" "$STATE/reg_texts.json"; fi
 run install -m 755 bridge/hoval_bridge.py "$CODE/"
 # whitelist nur beim ersten Mal (anlagenspezifisch, nie ueberschreiben)
 if [ -f "$ETC/whitelist.json" ]; then echo "  whitelist.json vorhanden - bleibt unveraendert"
@@ -475,7 +479,14 @@ STEP="5) Prometheus + Grafana"
 echo "--- 5) Optional: Statistik (Prometheus + Grafana) ---"
 if ask "Grafana-Statistik installieren (ca. 150 MB)?"; then
   run apt-get install -y --no-install-recommends prometheus
-  run install -m 644 prometheus/prometheus.yml /etc/prometheus/prometheus.yml
+  # Eine eigene Prometheus-Konfiguration bleibt; die mitgelieferte liegt dann daneben.
+  if [ -f /etc/prometheus/prometheus.yml ] && grep -q hoval /etc/prometheus/prometheus.yml \
+     && ! cmp -s prometheus/prometheus.yml /etc/prometheus/prometheus.yml; then
+    run install -m 644 prometheus/prometheus.yml /etc/prometheus/prometheus.yml.hoxpi-neu
+    warn "/etc/prometheus/prometheus.yml ist angepasst und bleibt; die mitgelieferte Fassung liegt als prometheus.yml.hoxpi-neu daneben."
+  else
+    run install -m 644 prometheus/prometheus.yml /etc/prometheus/prometheus.yml
+  fi
   if grep -q retention /etc/default/prometheus 2>/dev/null; then :
   elif [ "$DRY" = "1" ]; then echo "  [dry-run] /etc/default/prometheus: ARGS=\"--storage.tsdb.retention.time=400d\" anhaengen"
   else echo 'ARGS="--storage.tsdb.retention.time=400d"' >> /etc/default/prometheus; fi
