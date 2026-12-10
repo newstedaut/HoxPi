@@ -13,5 +13,10 @@ mkdir -p /home/admin/hoval-watch /home/admin/hoxpi-backups
 echo '{"ci_marker": 1}' > /home/admin/hoval-watch/config.json
 chown -R admin /home/admin/hoval-watch
 touch /home/admin/hoxpi-backups/hoxpi_ci_old_backup.tar.gz
+echo "# ci_marker own scrape job" >> /etc/prometheus/prometheus.yml
+python3 - <<'PY'
+import json
+p = "/opt/hoxpi/registers.json"; d = json.load(open(p)); d.append(dict(d[0], reg=65000, name_de="ci_marker")) if isinstance(d, list) else None; json.dump(d, open(p, "w"))
+PY
 (crontab -u admin -l 2>/dev/null; echo "0 5 * * * /bin/true # ci_foreign_job") | crontab -u admin -
 echo "--- crontab admin before the upgrade"; crontab -u admin -l
