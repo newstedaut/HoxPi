@@ -39,7 +39,11 @@ chk "exporter metrics"                  curl -fs -o /dev/null --max-time 10 http
 chk "bridge writes its state file"      test -s /var/lib/hoxpi/bridge_state.json
 
 echo "== jobs as the service user"
-chk "keepalive is off by default"       bash -c 'sudo -u hoxpi python3 /opt/hoxpi/hoval_keepalive.py | grep -q deaktiviert'
+if [ "${1:-}" = upgrade ]; then   # release 1.3.0 switched the keepalive on - the move must keep that choice
+  chk "keepalive still on after the move" bash -c '! sudo -u hoxpi python3 /opt/hoxpi/hoval_keepalive.py 2>&1 | grep -q deaktiviert'
+else
+  chk "keepalive is off by default"     bash -c 'sudo -u hoxpi python3 /opt/hoxpi/hoval_keepalive.py | grep -q deaktiviert'
+fi
 chk "guard is off by default"           sudo -u hoxpi python3 /opt/hoxpi/hoval_sollzustand.py
 chk "fault watcher runs"                sudo -u hoxpi python3 /opt/hoxpi/hoval_watch.py
 chk "watch state written"               test -s /var/lib/hoxpi/watch/state.json
