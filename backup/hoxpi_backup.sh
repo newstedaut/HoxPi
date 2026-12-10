@@ -1,7 +1,7 @@
 #!/bin/bash
 # HoxPi configuration backup - nightly from /etc/cron.d/hoxpi (root, 03:17).
 # Saves what makes this installation yours: everything in /etc/hoxpi, the keys and small state
-# files from /var/lib/hoxpi, the systemd units, the cron file and the Prometheus/Grafana/Mosquitto
+# files and the register table from /var/lib/hoxpi, the systemd units with their drop-ins, the cron file and the Prometheus/Grafana/Mosquitto
 # configuration, plus MANIFEST.txt (file <- source, md5) and system_info.txt for a restore.
 # Program files are not saved - they come from the release (VERSION is recorded).
 # No virtual environments, logs or measurement data. Keeps the last 14 archives.
@@ -35,6 +35,10 @@ put() {
 for f in "$ETC"/*; do put "$f" etc-hoxpi; done
 for n in schwarm.key schwarm.json autoupdate.json update.json datapoints_version.json sollzustand_state.json \
          hoxpi-schwarm.key hoxpi-schwarm.json; do put "$STATE/$n" var-lib-hoxpi; done
+# the register table can be generated for other unit ids or extended by hand - install.sh keeps it, so it is saved
+put "$(p REGISTERS)" var-lib-hoxpi
+put "$(p REG_TEXTS)" var-lib-hoxpi
+put "$STATE/discovery/discovery_found.json" var-lib-hoxpi/discovery
 put "$(p PANEL_DIR)/bedienteil_katalog.csv" var-lib-hoxpi/panel
 put /var/lib/private/hoxpi-exporter/cnt_max.json var-lib-hoxpi-exporter
 put "$(p VERSION_F)" .
@@ -43,6 +47,11 @@ put /etc/cron.d/hoxpi cron
 for f in /etc/systemd/system/hoval-*.service /etc/systemd/system/hoval-*.timer /etc/systemd/system/hoxpi-*.service \
          /etc/systemd/system/can0.service /etc/systemd/system/can0-watchdog.service \
          /etc/systemd/system/grafana-server.service.d/override.conf; do put "$f" systemd; done
+# own additions to the units (drop-ins), e.g. another dashboard port behind a login proxy
+for d in /etc/systemd/system/hoval-*.service.d /etc/systemd/system/hoxpi-*.service.d; do
+  [ -d "$d" ] || continue
+  for f in "$d"/*.conf; do put "$f" "systemd/$(basename "$d")"; done
+done
 put /etc/prometheus/prometheus.yml                  prometheus
 put /etc/grafana/provisioning/datasources/hoxpi.yaml grafana
 put /etc/grafana/provisioning/dashboards/hoxpi.yaml grafana

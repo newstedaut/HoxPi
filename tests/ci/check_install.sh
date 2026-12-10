@@ -59,6 +59,7 @@ chk "self-update check mode"            python3 /opt/hoxpi/hoxpi_autoupdate.py -
 chk "backup runs"                       bash /opt/hoxpi/hoxpi_backup.sh
 chk "backup archive exists"             bash -c 'ls /var/backups/hoxpi/hoxpi_*.tar.gz'
 chk "backup contains the configuration" bash -c 'tar tzf "$(ls -1t /var/backups/hoxpi/hoxpi_*.tar.gz | head -1)" | grep -q etc-hoxpi/features.json'
+chk "backup contains the register table" bash -c 'tar tzf "$(ls -1t /var/backups/hoxpi/hoxpi_*.tar.gz | head -1)" | grep -q var-lib-hoxpi/registers.json'
 
 if [ "${1:-}" = upgrade ]; then
   echo "== settings survived the move"
