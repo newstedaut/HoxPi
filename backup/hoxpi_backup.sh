@@ -36,6 +36,7 @@ for f in "$ETC"/*; do put "$f" etc-hoxpi; done
 for n in schwarm.key schwarm.json autoupdate.json update.json datapoints_version.json sollzustand_state.json \
          hoxpi-schwarm.key hoxpi-schwarm.json; do put "$STATE/$n" var-lib-hoxpi; done
 put "$(p PANEL_DIR)/bedienteil_katalog.csv" var-lib-hoxpi/panel
+put /var/lib/private/hoxpi-exporter/cnt_max.json var-lib-hoxpi-exporter
 put "$(p VERSION_F)" .
 put /etc/default/hoxpi etc-default
 put /etc/cron.d/hoxpi cron

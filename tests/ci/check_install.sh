@@ -36,6 +36,7 @@ chk "assistant page"                    curl -fs -o /dev/null --max-time 10 http
 chk "footer shows the version"          bash -c 'curl -fs http://127.0.0.1/ | grep -q "HoxPi $(cat /opt/hoxpi/VERSION)"'
 chk "modbus port 502 open"              bash -c 'exec 3<>/dev/tcp/127.0.0.1/502'
 chk "exporter metrics"                  curl -fs -o /dev/null --max-time 10 http://127.0.0.1:9101/metrics
+chk "exporter has its own state directory" test -d /var/lib/private/hoxpi-exporter
 chk "bridge writes its state file"      test -s /var/lib/hoxpi/bridge_state.json
 
 echo "== jobs as the service user"
