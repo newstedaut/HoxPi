@@ -120,7 +120,9 @@ _CNT_MAX = {}
 # Keep counter maxima across restarts (otherwise e.g. operating hours fall back to 0 when the
 # controller answers 0 after a restart). Stored next to this script.
 import os as _os_cm, json as _json_cm, time as _time_cm
-_CNT_FILE = _os_cm.path.join(_os_cm.path.dirname(_os_cm.path.abspath(__file__)), "cnt_max.json")
+# systemd gives the exporter its own writable directory (StateDirectory=hoxpi-exporter); the program
+# directory is read-only for it. Without systemd (tests, by hand) the file stays next to the script.
+_CNT_FILE = _os_cm.path.join(_os_cm.environ.get("STATE_DIRECTORY", "").split(":")[0] or _os_cm.path.dirname(_os_cm.path.abspath(__file__)), "cnt_max.json")
 _CNT_SAVE = [0.0]
 _CNT_JUMP = {}
 try:
