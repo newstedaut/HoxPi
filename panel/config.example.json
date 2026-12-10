@@ -6,5 +6,6 @@
   "nachts_senden": false,
   "nachts_schreiben": false,
   "abo_0x44": false,
-  "active_page": "standard"
+  "active_page": "standard",
+  "hk_name": "Heizkreis 1"
 }
