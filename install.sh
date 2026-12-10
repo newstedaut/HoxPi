@@ -178,7 +178,9 @@ fi
 STEP="1) Pakete"
 echo "--- 1) Pakete ---"
 run apt-get update
-run apt-get install -y python3 python3-can python3-pymodbus python3-openpyxl python3-qrcode python3-paho-mqtt can-utils curl
+# --no-upgrade: fehlende Pakete installieren, vorhandene nicht nebenbei auf eine neue Version heben
+# (ein erneuter Lauf von install.sh soll z. B. kein Grafana-Update ausloesen)
+run apt-get install -y --no-upgrade python3 python3-can python3-pymodbus python3-openpyxl python3-qrcode python3-paho-mqtt can-utils curl
 
 # ---------------------------------------------------------------------------
 # 2) Hoval-Datenpunktliste
@@ -467,7 +469,7 @@ run systemctl restart hoval-bridge hoval-status hoval-exporter
 STEP="4b) Home Assistant / MQTT"
 echo "--- 4b) Optional: Home Assistant (MQTT-Auto-Discovery) ---"
 if ask "Home-Assistant-Anbindung per MQTT installieren (empfohlen, wenn HA genutzt wird)?"; then
-  run apt-get install -y mosquitto mosquitto-clients
+  run apt-get install -y --no-upgrade mosquitto mosquitto-clients
   run install -m 755 mqtt/hoval_mqtt.py "$CODE/"
   install_unit systemd/hoval-mqtt.service
   run systemctl daemon-reload
@@ -480,49 +482,13 @@ else
   echo "Uebersprungen - spaeter jederzeit nachinstallierbar (oder im Dashboard abschaltbar)."
 fi
 
+# Panel und MCP-Server stehen vor der Statistik: bei einem Umzug sind ihre Dienste angehalten und sollen
+# nicht auf die (lange) Paketinstallation von Prometheus/Grafana warten.
 # ---------------------------------------------------------------------------
-# 5) Optional: Prometheus + Grafana
+# 4c) Optional: Panel-Dienst fuer die Seite /display
 # ---------------------------------------------------------------------------
-STEP="5) Prometheus + Grafana"
-echo "--- 5) Optional: Statistik (Prometheus + Grafana) ---"
-if ask "Grafana-Statistik installieren (ca. 150 MB)?"; then
-  run apt-get install -y --no-install-recommends prometheus
-  # Eine eigene Prometheus-Konfiguration bleibt; die mitgelieferte liegt dann daneben.
-  if [ -f /etc/prometheus/prometheus.yml ] && grep -q hoval /etc/prometheus/prometheus.yml \
-     && ! cmp -s prometheus/prometheus.yml /etc/prometheus/prometheus.yml; then
-    run install -m 644 prometheus/prometheus.yml /etc/prometheus/prometheus.yml.hoxpi-neu
-    warn "/etc/prometheus/prometheus.yml ist angepasst und bleibt; die mitgelieferte Fassung liegt als prometheus.yml.hoxpi-neu daneben."
-  else
-    run install -m 644 prometheus/prometheus.yml /etc/prometheus/prometheus.yml
-  fi
-  if grep -q retention /etc/default/prometheus 2>/dev/null; then :
-  elif [ "$DRY" = "1" ]; then echo "  [dry-run] /etc/default/prometheus: ARGS=\"--storage.tsdb.retention.time=400d\" anhaengen"
-  else echo 'ARGS="--storage.tsdb.retention.time=400d"' >> /etc/default/prometheus; fi
-  run mkdir -p /etc/apt/keyrings
-  if [ "$DRY" = "1" ]; then
-    echo "  [dry-run] Grafana-APT-Key nach /etc/apt/keyrings/grafana.gpg + Quelle /etc/apt/sources.list.d/grafana.list"
-  else
-    curl -fsSL --retry 3 https://apt.grafana.com/gpg.key | gpg --batch --yes --dearmor -o /etc/apt/keyrings/grafana.gpg \
-      || die "Grafana-Signaturschluessel nicht ladbar (Netz?). Grafana spaeter nachinstallieren, Rest ist fertig."
-    echo "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main" > /etc/apt/sources.list.d/grafana.list
-  fi
-  run apt-get update
-  run apt-get install -y grafana
-  run install -m 644 grafana/datasource-hoxpi.yaml /etc/grafana/provisioning/datasources/hoxpi.yaml
-  run install -m 644 grafana/dashboards-hoxpi.yaml /etc/grafana/provisioning/dashboards/hoxpi.yaml
-  run install -d -o grafana -g grafana /var/lib/grafana/dashboards
-  run install -m 644 -o grafana -g grafana grafana/dashboard-hoxpi.json /var/lib/grafana/dashboards/hoxpi.json
-  run mkdir -p /etc/systemd/system/grafana-server.service.d
-  run install -m 644 grafana/grafana-override.conf /etc/systemd/system/grafana-server.service.d/override.conf
-  run systemctl daemon-reload
-  run systemctl enable --now prometheus grafana-server
-fi
-
-# ---------------------------------------------------------------------------
-# 5b) Optional: Panel-Dienst fuer die Seite /display
-# ---------------------------------------------------------------------------
-STEP="5b) Panel-Dienst"
-echo "--- 5b) Optional: Panel-Dienst (Seite /display mit eigenen Bus-Abfragen) ---"
+STEP="4c) Panel-Dienst"
+echo "--- 4c) Optional: Panel-Dienst (Seite /display mit eigenen Bus-Abfragen) ---"
 echo "Die Seite /display funktioniert auch ohne ihn (Werte aus der Bridge). Der Dienst startet im"
 echo "Modus 'trocken' (sendet nichts). Live-Betrieb und Schreiben erst bewusst in /etc/hoxpi/panel.json einschalten."
 if ask "Panel-Dienst installieren (startet trocken)?"; then
@@ -537,10 +503,10 @@ if ask "Panel-Dienst installieren (startet trocken)?"; then
 fi
 
 # ---------------------------------------------------------------------------
-# 6) Optional: MCP-Server
+# 4d) Optional: MCP-Server
 # ---------------------------------------------------------------------------
-STEP="6) MCP-Server"
-echo "--- 6) Optional: KI-Schnittstelle (MCP-Server) ---"
+STEP="4d) MCP-Server"
+echo "--- 4d) Optional: KI-Schnittstelle (MCP-Server) ---"
 if ask "MCP-Server installieren (KI-Assistenten wie Claude koennen die Anlage inspizieren)?"; then
   VENV=$CODE/mcp-venv
   if [ "$DRY" = "1" ]; then
@@ -562,6 +528,44 @@ if ask "MCP-Server installieren (KI-Assistenten wie Claude koennen die Anlage in
   run systemctl daemon-reload
   run systemctl enable hoxpi-mcp
   run systemctl restart hoxpi-mcp
+fi
+
+# ---------------------------------------------------------------------------
+# 5) Optional: Prometheus + Grafana
+# ---------------------------------------------------------------------------
+STEP="5) Prometheus + Grafana"
+echo "--- 5) Optional: Statistik (Prometheus + Grafana) ---"
+if ask "Grafana-Statistik installieren (ca. 150 MB)?"; then
+  run apt-get install -y --no-upgrade --no-install-recommends prometheus
+  # Eine eigene Prometheus-Konfiguration bleibt; die mitgelieferte liegt dann daneben.
+  if [ -f /etc/prometheus/prometheus.yml ] && grep -q hoval /etc/prometheus/prometheus.yml \
+     && ! cmp -s prometheus/prometheus.yml /etc/prometheus/prometheus.yml; then
+    run install -m 644 prometheus/prometheus.yml /etc/prometheus/prometheus.yml.hoxpi-neu
+    warn "/etc/prometheus/prometheus.yml ist angepasst und bleibt; die mitgelieferte Fassung liegt als prometheus.yml.hoxpi-neu daneben."
+  else
+    run install -m 644 prometheus/prometheus.yml /etc/prometheus/prometheus.yml
+  fi
+  if grep -q retention /etc/default/prometheus 2>/dev/null; then :
+  elif [ "$DRY" = "1" ]; then echo "  [dry-run] /etc/default/prometheus: ARGS=\"--storage.tsdb.retention.time=400d\" anhaengen"
+  else echo 'ARGS="--storage.tsdb.retention.time=400d"' >> /etc/default/prometheus; fi
+  run mkdir -p /etc/apt/keyrings
+  if [ "$DRY" = "1" ]; then
+    echo "  [dry-run] Grafana-APT-Key nach /etc/apt/keyrings/grafana.gpg + Quelle /etc/apt/sources.list.d/grafana.list"
+  else
+    curl -fsSL --retry 3 https://apt.grafana.com/gpg.key | gpg --batch --yes --dearmor -o /etc/apt/keyrings/grafana.gpg \
+      || die "Grafana-Signaturschluessel nicht ladbar (Netz?). Grafana spaeter nachinstallieren, Rest ist fertig."
+    echo "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main" > /etc/apt/sources.list.d/grafana.list
+  fi
+  run apt-get update
+  run apt-get install -y --no-upgrade grafana
+  run install -m 644 grafana/datasource-hoxpi.yaml /etc/grafana/provisioning/datasources/hoxpi.yaml
+  run install -m 644 grafana/dashboards-hoxpi.yaml /etc/grafana/provisioning/dashboards/hoxpi.yaml
+  run install -d -o grafana -g grafana /var/lib/grafana/dashboards
+  run install -m 644 -o grafana -g grafana grafana/dashboard-hoxpi.json /var/lib/grafana/dashboards/hoxpi.json
+  run mkdir -p /etc/systemd/system/grafana-server.service.d
+  run install -m 644 grafana/grafana-override.conf /etc/systemd/system/grafana-server.service.d/override.conf
+  run systemctl daemon-reload
+  run systemctl enable --now prometheus grafana-server
 fi
 
 # ---------------------------------------------------------------------------
