@@ -19,11 +19,34 @@ import hoxpi_autoupdate as A   # noqa: E402
 import hoxpi_schwarm as S      # noqa: E402
 
 
+TEXT_SUFFIX = (".py", ".sh", ".json", ".service", ".timer", ".conf", ".yml", ".yaml", ".md", ".txt", ".html", "VERSION")
+
+
+def windows_line_endings(data):
+    """Textdateien im Paket, die CRLF enthalten. git archive wandelt unter Windows (core.autocrlf)
+    die Zeilenenden um; ein solches Paket ersetzt beim Selbstupdate jede Datei und macht Shell-Skripte unbrauchbar."""
+    import io
+    import tarfile
+    bad = []
+    try:
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as t:
+            for m in t:
+                if m.isfile() and m.name.endswith(TEXT_SUFFIX) and b"\r\n" in t.extractfile(m).read():
+                    bad.append(m.name)
+    except tarfile.TarError:
+        return []          # kein Tar-Archiv: das faellt bei der Pruefung im Updater auf, nicht hier
+    return bad
+
+
 def sign(tar_path, version, key, created=None, auto=True):
     with open(tar_path, "rb") as f:
         data = f.read()
     if not A.VERSION_RE.match(version) or not 0 < len(data) <= A.MAX_TAR:
         raise ValueError("Version oder Paketgroesse ungueltig")
+    crlf = windows_line_endings(data)
+    if crlf:
+        raise ValueError("Paket enthaelt Windows-Zeilenenden (%d Dateien, z. B. %s) - mit "
+                         "'git -c core.autocrlf=false archive ...' neu bauen" % (len(crlf), crlf[0]))
     created = int(created or time.time())
     sha = hashlib.sha256(data).hexdigest()
     sig = S.schnorr_sign(A.release_digest(version, sha, len(data), created, auto), key, os.urandom(32)).hex()

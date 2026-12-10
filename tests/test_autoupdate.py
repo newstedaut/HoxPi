@@ -278,3 +278,40 @@ def test_sign_tool_roundtrip(tmp_path):
         A.check_sig(dict(doc, auto=False), "1.3.0", NOW, PUB)
     with pytest.raises(ValueError):
         R.sign(str(tp), "keine-version", KEY)
+
+
+# ---- found by the reference installation on 10.12.2026 ----
+def test_bridge_report_is_looked_for_where_the_layout_keeps_it(tmp_path):
+    """In the standard layout the bridge writes /var/lib/hoxpi/bridge_state.json, not next to its program."""
+    import hoxpi_paths
+    pp = hoxpi_paths.load({"HOXPI_ROOT": str(tmp_path)})
+    files = A.bridge_state_files(pp, str(tmp_path) + "/opt/hoxpi/hoval_bridge.py")
+    assert pp.BRIDGE_STATE in files and pp.BRIDGE_STATE.endswith("/var/lib/hoxpi/bridge_state.json")
+    os.makedirs(os.path.dirname(pp.BRIDGE_STATE))
+    open(pp.BRIDGE_STATE, "w").write("{}")
+    t = time.time()
+    os.utime(pp.BRIDGE_STATE, (t + 5, t + 5))
+    ok, why = A.healthy(["hoval-bridge"], files, t, systemctl=lambda *a: (0, "active"), sleep=lambda s: None)
+    assert ok, why
+
+
+def test_bridge_report_missing_everywhere_still_fails(tmp_path):
+    import hoxpi_paths
+    pp = hoxpi_paths.load({"HOXPI_ROOT": str(tmp_path)})
+    files = A.bridge_state_files(pp, str(tmp_path) + "/opt/hoxpi/hoval_bridge.py")
+    ok, why = A.healthy(["hoval-bridge"], files, time.time(), systemctl=lambda *a: (0, "active"), sleep=lambda s: None)
+    assert not ok and "Zustandsbericht" in why
+
+
+def test_package_with_windows_line_endings_is_not_signed(tmp_path):
+    """git archive on Windows (core.autocrlf) converts line endings - such a package must never be signed."""
+    import io, tarfile
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as t:
+        for name, data in (("hoxpi-9.9.9/VERSION", b"9.9.9\n"), ("hoxpi-9.9.9/backup/hoxpi_backup.sh", b"#!/bin/bash\r\necho x\r\n")):
+            ti = tarfile.TarInfo(name); ti.size = len(data)
+            t.addfile(ti, io.BytesIO(data))
+    p = tmp_path / "p.tar.gz"
+    p.write_bytes(buf.getvalue())
+    with pytest.raises(ValueError, match="Zeilenenden"):
+        R.sign(str(p), "9.9.9", KEY)

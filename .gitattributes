@@ -1,0 +1,9 @@
+# Line endings are LF everywhere - also in a Windows checkout and in 'git archive' there.
+# A release package with CRLF replaces every file on self-update and breaks shell scripts.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.xlsx binary
+*.gz binary
+*.ttf binary
+*.woff2 binary
