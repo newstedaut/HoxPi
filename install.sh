@@ -478,7 +478,7 @@ if ask "Grafana-Statistik installieren (ca. 150 MB)?"; then
   if [ "$DRY" = "1" ]; then
     echo "  [dry-run] Grafana-APT-Key nach /etc/apt/keyrings/grafana.gpg + Quelle /etc/apt/sources.list.d/grafana.list"
   else
-    curl -fsSL --retry 3 https://apt.grafana.com/gpg.key | gpg --dearmor -o /etc/apt/keyrings/grafana.gpg \
+    curl -fsSL --retry 3 https://apt.grafana.com/gpg.key | gpg --batch --yes --dearmor -o /etc/apt/keyrings/grafana.gpg \
       || die "Grafana-Signaturschluessel nicht ladbar (Netz?). Grafana spaeter nachinstallieren, Rest ist fertig."
     echo "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main" > /etc/apt/sources.list.d/grafana.list
   fi

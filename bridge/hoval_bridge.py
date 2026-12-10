@@ -941,7 +941,7 @@ def install_modbus_ip_filter(spec):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--can", default="can0")
-    ap.add_argument("--registers", default=os.path.join(os.path.dirname(__file__), "registers.json"))
+    ap.add_argument("--registers", default=os.path.join(os.path.dirname(__file__), "registers.json") if P.LEGACY else P.REGISTERS)
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=502)
     ap.add_argument("--allow-ip", default="",
