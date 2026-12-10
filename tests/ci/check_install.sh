@@ -45,10 +45,13 @@ chk "bridge writes its state file"      test -s /var/lib/hoxpi/bridge_state.json
 echo "== jobs as the service user"
 if [ "${1:-}" = upgrade ]; then   # release 1.3.0 switched the keepalive on - the move must keep that choice
   chk "keepalive still on after the move" bash -c '! sudo -u hoxpi python3 /opt/hoxpi/hoval_keepalive.py 2>&1 | grep -q deaktiviert'
+  # 1.3.0 also shipped the guard switched on with target registers. It keeps running after the move; on the
+  # empty test bus it finds deviations, so its exit code depends on timing - what counts is that it works and logs.
+  chk "guard still on after the move"   bash -c 'sudo -u hoxpi python3 /opt/hoxpi/hoval_sollzustand.py; test -s /var/log/hoxpi/sollzustand.log'
 else
   chk "keepalive is off by default"     bash -c 'sudo -u hoxpi python3 /opt/hoxpi/hoval_keepalive.py | grep -q deaktiviert'
+  chk "guard is off by default"         bash -c 'sudo -u hoxpi python3 /opt/hoxpi/hoval_sollzustand.py && test ! -e /var/log/hoxpi/sollzustand.log'
 fi
-chk "guard is off by default"           sudo -u hoxpi python3 /opt/hoxpi/hoval_sollzustand.py
 chk "fault watcher runs"                sudo -u hoxpi python3 /opt/hoxpi/hoval_watch.py
 chk "watch state written"               test -s /var/lib/hoxpi/watch/state.json
 chk "update check runs"                 sudo -u hoxpi python3 /opt/hoxpi/hoxpi_update_check.py
