@@ -258,9 +258,21 @@ def _replace(src, dst):
     os.replace(tmp, dst)
 
 
+def bridge_state_files(pp, bridge_py):
+    """Wo die Bridge ihren Zustandsbericht schreibt: am Platz des Layouts (Standard-Layout:
+    /var/lib/hoxpi) und - fuer Installationen von vor 1.4 - neben dem Programm."""
+    out = []
+    for f in (getattr(pp, "BRIDGE_STATE", None), os.path.join(os.path.dirname(bridge_py), "bridge_state.json")):
+        if f and f not in out:
+            out.append(f)
+    return out
+
+
 def healthy(services, bridge_state, since, systemctl=systemctl, sleep=time.sleep, now=time.time, wait=20, rounds=3):
     """Alle neu gestarteten Dienste muessen ueber mehrere Pruefungen hinweg laufen; die Bridge
-    muss ausserdem wieder ihren Zustandsbericht schreiben."""
+    muss ausserdem wieder ihren Zustandsbericht schreiben (bridge_state: Datei oder Liste moeglicher Dateien)."""
+    if isinstance(bridge_state, str):
+        bridge_state = [bridge_state]
     for _ in range(rounds):
         sleep(wait)
         for s in services:
@@ -268,11 +280,12 @@ def healthy(services, bridge_state, since, systemctl=systemctl, sleep=time.sleep
                 return False, "Dienst %s laeuft nicht" % s
     if bridge_state:
         for _ in range(12):
-            try:
-                if os.path.getmtime(bridge_state) >= since:
-                    return True, ""
-            except OSError:
-                pass
+            for f in bridge_state:
+                try:
+                    if os.path.getmtime(f) >= since:
+                        return True, ""
+                except OSError:
+                    pass
             sleep(15)
         return False, "Bridge schreibt keinen Zustandsbericht"
     return True, ""
@@ -391,7 +404,7 @@ def run(now=None, home=None, root="", work=None, fetch=fetch, systemctl=systemct
             bridge_state = None
             for _, d, svc in plan:
                 if svc == "hoval-bridge" and svc in services:
-                    bridge_state = os.path.join(os.path.dirname(d), "bridge_state.json")
+                    bridge_state = bridge_state_files(pp, d)
             ok, why = healthy(services, bridge_state, t0, systemctl, sleep, clock)
         except Exception as e:
             ok, why = False, "Fehler beim Einspielen: " + type(e).__name__
