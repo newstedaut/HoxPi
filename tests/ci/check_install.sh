@@ -72,7 +72,9 @@ if [ "${1:-}" = upgrade ]; then
   chk "old cron lines removed"          bash -c '! crontab -u admin -l 2>/dev/null | grep -Eq "hoval_keepalive|hoval_watch|hoxpi_backup|hoxpi_schwarm|hoxpi_update_check"'
   chk "foreign cron line kept"          bash -c 'crontab -u admin -l | grep -q ci_foreign_job'
   chk "old backups moved"               bash -c 'ls /var/backups/hoxpi | grep -q ci_old_backup'
+  cp /etc/cron.d/hoxpi /tmp/cron_before
   chk "second run changes nothing"      bash -c 'cd /src && bash install.sh --yes --kein-schwarm >/tmp/second.log 2>&1 && grep -q ci_marker /etc/hoxpi/features.json'
+  chk "second run keeps the cron times" cmp -s /tmp/cron_before /etc/cron.d/hoxpi
 fi
 echo
 [ "$FAIL" = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"

@@ -407,14 +407,17 @@ open(p, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
 PYEOF
   fi
 fi
+# Zufaellige Zeiten, damit nicht alle Pis gleichzeitig fragen - bei einem erneuten Lauf bleiben die einmal
+# gewaehlten Zeiten stehen (keep_time liest sie aus der vorhandenen /etc/cron.d/hoxpi).
+keep_time() {
+  local t
+  t=$(grep -v '^#' /etc/cron.d/hoxpi 2>/dev/null | grep -F " $CODE/$1 " | head -1 | awk '{print $1,$2,$3,$4,$5}')
+  if [ -n "$t" ]; then echo "$t"; else echo "$2"; fi
+}
 CRONLINES="$CRONLINES
-$(( RANDOM % 60 )) $(( RANDOM % 24 )) * * * root /usr/bin/python3 $CODE/hoxpi_autoupdate.py >/dev/null 2>&1"
-SW_MIN=$(( RANDOM % 60 )); SW_STD=$(( RANDOM % 24 ))
-CRONLINES="$CRONLINES
-$SW_MIN $SW_STD * * * $SVC /usr/bin/python3 $CODE/hoxpi_schwarm.py >/dev/null 2>&1"
-UPD_MIN=$(( RANDOM % 60 )); UPD_STD=$(( RANDOM % 24 )); UPD_TAG=$(( RANDOM % 7 ))
-CRONLINES="$CRONLINES
-$UPD_MIN $UPD_STD * * $UPD_TAG $SVC /usr/bin/python3 $CODE/hoxpi_update_check.py >/dev/null 2>&1"
+$(keep_time hoxpi_autoupdate.py "$(( RANDOM % 60 )) $(( RANDOM % 24 )) * * *") root /usr/bin/python3 $CODE/hoxpi_autoupdate.py >/dev/null 2>&1
+$(keep_time hoxpi_schwarm.py "$(( RANDOM % 60 )) $(( RANDOM % 24 )) * * *") $SVC /usr/bin/python3 $CODE/hoxpi_schwarm.py >/dev/null 2>&1
+$(keep_time hoxpi_update_check.py "$(( RANDOM % 60 )) $(( RANDOM % 24 )) * * $(( RANDOM % 7 ))") $SVC /usr/bin/python3 $CODE/hoxpi_update_check.py >/dev/null 2>&1"
 if [ "$DRY" = "1" ]; then
   echo "  [dry-run] /etc/cron.d/hoxpi schreiben:"
   echo "$CRONLINES" | sed 's/^/             /'
