@@ -38,3 +38,17 @@ def test_page_has_a_full_screen_switch_and_no_second_page(dm):
     page = dm.display_page("de")
     assert 'id="fsBtn"' in page and "#voll" in page and "requestFullscreen" in page
     assert "align-items:flex-start" in page          # the frame must not be squeezed when the page is scaled down
+
+
+def test_humidity_is_read_from_the_extract_air_datapoint(dm):
+    """HomeVent reports the humidity of the extract air on 50/0/37600; 40652 never carried a value."""
+    import time
+    vals = {"50_0_37600": {"fg": 50, "fn": 0, "dp": 37600, "val": 58, "ts": time.time()}}
+    (dm._tmp / "page_values.json").write_text(json.dumps(vals), encoding="utf-8")
+    f = dm.display_api({})["home"]["feuchte"]
+    assert f["v"] == 58 and f["alt"] is False
+
+
+def test_console_icons_do_not_inherit_the_chart_margins(dm):
+    """The dashboard centres charts with svg{margin:auto}; in the console that tears icon and value apart."""
+    assert ".tte-wrap svg{margin:0" in dm.display_page("de")
