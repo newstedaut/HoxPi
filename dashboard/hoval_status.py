@@ -14,6 +14,11 @@ try:
 except ImportError:
     verlauf_page = lambda *a: "<p>verlauf_module.py fehlt</p>"
     _vah = lambda q: (503, b'{"error":"module missing"}', "application/json")
+try:
+    from verlauf_module import auswertung_page, auswertung_api
+except ImportError:                     # verlauf_module.py missing or older than 1.5
+    auswertung_page = lambda *a: "<p>verlauf_module.py fehlt oder ist zu alt</p>"
+    auswertung_api = lambda q: (503, b'{"ok":false,"fehler":"module missing"}', "application/json", {})
 from urllib.parse import urlparse, parse_qs
 try:
     from display_module import display_page, display_api, display_set_api
@@ -1079,6 +1084,7 @@ def page(title, active, body, refresh=False, path="/"):
                                 ("integration","/integration","Integration"),
                                 ("assistent","/assistent",L("Assistent","Wizard")),
                                 ("sicherheit","/sicherheit",L("Sicherheit","Security")),("verlauf","/verlauf",L("Verlauf","History")),
+                                ("auswertung","/auswertung",L("Auswertung","Analysis")),
                                 ])
     sw = (f'<div class="langsw">'
           f'<a class="{"on" if lg=="de" else ""}" href="{path}?lang=de" title="Deutsch">{FLAG_DE}</a>'
@@ -1309,6 +1315,11 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type","application/json; charset=utf-8")
             self.send_header("Cache-Control","no-store")
             self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
+        if p == "/api/auswertung":
+            st, bd, ct, extra = auswertung_api(q)
+            self.send_response(st); self.send_header("Content-Type", ct)
+            for hk, hv in extra.items(): self.send_header(hk, hv)
+            self.send_header("Content-Length", str(len(bd))); self.end_headers(); self.wfile.write(bd); return
         if p == "/api/verlauf_data":
             st, body, ct = _vah(q)
             bd = body if isinstance(body, bytes) else body.encode()
@@ -1322,6 +1333,7 @@ class H(http.server.BaseHTTPRequestHandler):
         elif p in ("/integration","/loxone","/homeassistant","/anleitung"): body, rf, act = self.integration() + self.stats_section() + self.mcp_section() + self.netz_section() + self.anleitung().replace('<h1>', '<h2 class="sec" style="font-size:1.35rem;margin-top:2.2rem">', 1).replace('</h1>', '</h2>', 1), False, "integration"
         elif p == "/sicherheit": body, rf, act = self.sicherheit(), False, "sicherheit"
         elif p == "/verlauf": body, rf, act = verlauf_page(curlang()), False, "verlauf"
+        elif p == "/auswertung": body, rf, act = auswertung_page(curlang()), False, "auswertung"
         elif p == "/display": body, rf, act = display_page(curlang()), False, "display"
         else:                body, rf, act = self.home(), False, "home"
         out = page(act.title(), act, body, rf, path=p).encode("utf-8")
