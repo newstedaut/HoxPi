@@ -217,7 +217,7 @@ def display_api(qs_dict=None):
 
     home = {}
     for name, key, div in (("aussen", "0_0_0", 10.0), ("raum_ist", "1_0_1", 10.0), ("vl_ist", "10_1_7", 10.0),
-                           ("ww_ist", "2_0_4", 10.0), ("kwl_mod", "50_0_40651", 1.0), ("feuchte", "50_0_40652", 1.0),
+                           ("ww_ist", "2_0_4", 10.0), ("kwl_mod", "50_0_40651", 1.0), ("feuchte", "50_0_37600", 1.0),
                            ("raum_soll", "1_0_3051", 10.0)):
         v, a = gv(key, div)
         home[name] = {"v": v, "age": a, "alt": (a is None or a > MAX_LIVE_AGE_S)}
@@ -402,6 +402,8 @@ _PAGE = r"""
 .tte-m input{width:100%;background:#02142b;border:1.5px solid #03426d;color:#fff;padding:10px 12px;border-radius:6px;font-size:1.2rem;font-weight:700;box-sizing:border-box}
 .tte-m button{padding:8px 16px;border-radius:6px;font-weight:700;border:0;cursor:pointer;font-size:.88rem;margin-left:8px}
 .tte-note{font-size:.75rem;color:#64748b;text-align:center;margin-top:6px}
+/* the dashboard centres its charts with "svg{margin:auto}"; inside the console that pushes icon and value apart */
+.tte-wrap svg{margin:0;max-width:none}
 .fs-btn{background:transparent;border:0;color:#7dd3fc;cursor:pointer;padding:3px 4px;line-height:0;border-radius:4px}
 .fs-btn:hover{background:#03426d;color:#fff}.fs-btn svg{width:18px;height:18px}
 /* Vollbild: dieselbe Seite, die Konsole fuellt den Bildschirm (Handy, Wandtablet). Schalter oben rechts oder Adresse /display#voll */
