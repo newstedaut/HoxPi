@@ -129,6 +129,10 @@ Special thanks to:
 - **Dr. Andreas Schmitz (Akkudoktor)** and the [Akkudoktor-EOS](https://github.com/Akkudoktor-EOS/EOS) project (Apache-2.0) — the analysis page follows his idea of deriving a heat pump's map from measurements and handing it to a predictive planner, and exports it in the EOS profile format. No code was copied. Thank you!
 - The whole **Hoval / Loxone / Home Assistant** community — and everyone who tests, reports and improves HoxPi. 🙏
 
+## Development
+
+How HoxPi is built (components, data flow, the single write gate, where to change what): [ARCHITECTURE.md](ARCHITECTURE.md). How to contribute and which checks CI runs: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Support
 
 HoxPi is free and develops in my spare time. If it saves you the commercial gateway, consider [buying me a coffee ☕](https://buymeacoffee.com/quantumglitch) or [donating via PayPal](https://www.paypal.com/donate/?hosted_button_id=HWBBHDSVD3MCC) — it funds test hardware and keeps the project going.
@@ -249,6 +253,10 @@ Besonderer Dank an:
 - **[ivantichy/loxone-mcp-proxy](https://github.com/ivantichy/loxone-mcp-proxy)** für die Loxone-MCP-Grundlage.
 - **Dr. Andreas Schmitz (Akkudoktor)** und das Projekt [Akkudoktor-EOS](https://github.com/Akkudoktor-EOS/EOS) (Apache-2.0) — die Auswertungsseite folgt seiner Idee, das Kennfeld einer Wärmepumpe aus Messdaten zu bilden und einer vorausschauenden Planung zu geben, und gibt es im EOS-Profilformat aus. Es wurde kein Code übernommen. Danke!
 - Die gesamte **Hoval- / Loxone- / Home-Assistant-Community** — und alle, die HoxPi testen, Fehler melden und verbessern. 🙏
+
+## Mitentwickeln
+
+Aufbau von HoxPi (Bauteile, Datenfluss, das einzige Schreibtor, wo man was ändert): [ARCHITECTURE.md](ARCHITECTURE.md). Mitarbeit und die Prüfungen der CI: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Unterstützen
 
