@@ -1074,6 +1074,139 @@ def installed_version():
 AUTOUPDATE_PY = "/usr/local/lib/hoxpi/hoxpi_autoupdate.py" if P.LEGACY else os.path.join(P.CODE, "hoxpi_autoupdate.py")
 SCHWARM_PY = os.path.join(P.HOME if P.LEGACY else P.CODE, "hoxpi_schwarm.py")
 
+ROOM_PAGE = r"""<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HoxPi · Wohnraum</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#081621;color:#f6fafb;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100%,1500px);margin:auto;padding:3vw;display:flex;flex-direction:column;gap:2.4vh;min-height:100vh;min-height:100svh}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,button{color:inherit;text-decoration:none;background:none;border:0;font:inherit;min-height:44px;display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+a{font-size:clamp(19px,2.4vw,36px);font-weight:650;letter-spacing:-.04em}
+svg{display:block}[hidden]{display:none}button{padding:8px 12px;border-radius:12px;background:#ffffff0b}
+header time{font-weight:550;font-size:clamp(20px,2.6vw,42px)}
+.hero{border-radius:24px;position:relative;overflow:hidden;background:linear-gradient(125deg,#18364d,#355675);isolation:isolate;flex:1;display:flex;flex-direction:column;align-items:start;justify-content:center;min-height:205px;padding:3vw 4vw}
+.land{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(95deg,#102a40 0%,#102a40ee 20%,#102a4000 76%);z-index:-1}
+h1,p{margin:0}h1{font-size:clamp(17px,2.3vw,34px);font-weight:500;max-width:85%;overflow-wrap:anywhere}
+#main{font-size:clamp(70px,min(13vw,20vh),186px);line-height:1.15;letter-spacing:-.06em;font-weight:450}
+small{font-size:.46em;letter-spacing:0;font-weight:400;vertical-align:top;display:inline-block;margin:.26em 0 0 .23em}
+#mode{font-size:clamp(15px,1.9vw,30px);color:#abf2df}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw}
+article{background:#102634;border:1px solid #203644;border-radius:18px;padding:1.8vw}
+.label{display:flex;align-items:center;gap:.55em;color:#c5d6e0;font-size:clamp(14px,1.65vw,26px)}
+.label svg{width:1.35em;height:1.35em;stroke:var(--tone);stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.value{font-size:clamp(31px,4.2vw,68px);letter-spacing:-.045em;margin-top:.18em;font-weight:500}
+footer{color:#b4cad6;font-size:clamp(14px,1.5vw,24px)}
+#status:before{content:'';display:inline-block;width:.65em;height:.65em;border-radius:100%;background:#79e7c6;margin-right:.65em}
+#status.warn:before{background:#ffc487}
+@media(max-width:650px){.cards{grid-template-columns:1fr 1fr;gap:10px}main{padding:16px;gap:14px}article{padding:15px}.hero{padding:22px;justify-content:flex-start}.land{inset:auto 0 0;height:auto;aspect-ratio:1.55}.hero:after{background:linear-gradient(#17344c 0%,#17344c max(28%,100% - 51vw),transparent 80%)}footer{flex-wrap:wrap;gap:5px}}
+@media(max-height:550px) and (min-width:651px){main{padding:12px 20px;gap:10px}.hero{padding:12px 26px;min-height:155px}article{padding:12px 16px}}
+</style></head>
+<body><main>
+<header><a href="/" aria-label="HoxPi Start"><svg width="35" height="32" viewBox="0 0 36 32" fill="none" stroke="#83e9d2" stroke-width="3" stroke-linejoin="round"><path d="M3 27V14L18 3l15 11v13H22V16h-8v11Z"/></svg>HoxPi</a>
+<div class="row"><time id="clock"></time><button id="full" aria-label="Vollbild"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></header>
+<section class="hero">
+<svg class="land" aria-hidden="true" viewBox="0 0 1000 340" preserveAspectRatio="xMaxYMid slice">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1b3958"/><stop offset=".46" stop-color="#5a839e"/><stop offset=".77" stop-color="#eab697"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffe4c1" stop-opacity=".5"/><stop offset="1" stop-color="#ffdeb4" stop-opacity="0"/></radialGradient>
+<path id="pine" d="M0 0l-4 12h2l-5 10h3l-6 12h20L4 22h3L2 12h2Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H1000V340H0Z"/>
+<circle cx="822" cy="104" r="118" fill="url(#glow)"/><circle cx="822" cy="104" r="31" fill="#ffefd7"/>
+<g fill="#e1f3ff" opacity=".8"><circle cx="621" cy="66" r="1.5"/><circle cx="905" cy="80" r="1.2"/><circle cx="720" cy="95" r="1"/><circle cx="550" cy="105" r="1"/><circle cx="774" cy="44" r="1.4"/><circle cx="946" cy="112" r="1.6"/></g>
+<path fill="#68809a" d="M0 340L490 136 615 214 719 160 756 175 794 154 858 187 990 105 1000 115V340H210Z"/>
+<path fill="#365777" d="M0 340L515 171 544 182 660 83 700 139 719 144 764 191 831 233 947 146 1000 177V340Z"/>
+<path fill="#9bb6cb" d="M660 83L616 174 626 177 570 247 698 184 709 207 691 145Z"/>
+<path fill="#ffe5ce" d="M660 83L700 139 719 144 764 191 701 156 683 132 683 149 664 115 645 135Z"/>
+<path fill="#d2dfeb" d="M660 83L573 157 611 140 622 143 633 124 643 126Z"/>
+<path fill="#203f5c" d="M310 340L570 194 587 211 608 203 736 270 911 186 945 198 1000 155V340Z"/>
+<path fill="#152e45" d="M360 340L584 247 722 289 800 257 896 247 1000 197V340Z"/>
+<path fill="#0c2133" d="M500 340Q790 327 1000 249V340Z"/>
+<g id="trees" fill="#0c2133"></g>
+</svg>
+<h1 id="label">Raumtemperatur</h1><div id="main">–</div><p id="mode"></p></section>
+<div class="cards" id="cards"></div>
+<footer><span id="status" class="warn" role="status">Verbinde …</span><span id="detail"></span></footer>
+</main><script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const en=new URLSearchParams(location.search).get('lang')==='en';
+const tr=(de,english)=>en?english:de;
+document.documentElement.lang=tr('de','en');
+document.title='HoxPi · '+tr('Wohnraum','Room');
+const fields=[
+ ['aussen',tr('Außen','Outside'),'#9dcef8','M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M17 19l-1-4 4-1M4 14l4 1-1 4M17 5l-1 4 4 1'],
+ ['ww_ist',tr('Warmwasser','Hot water'),'#f7bc84','M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13ZM8 15q0 3 3 3'],
+ ['vl_ist',tr('Vorlauf','Flow'),'#ff9983','M5 4v16M10 4v16M15 4v16M20 4v16M2 8h20M2 16h20'],
+ ['kwl_mod',tr('Lüftung','Ventilation'),'#81e3cd','M2 8h12a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M2 16h7a3 3 0 1 1-3 3']
+];
+byId('cards').innerHTML=fields.map(([id,label,color,path])=>
+ '<article><div class="label"><svg viewBox="0 0 24 24" style="--tone:'+color+'"><path d="'+path+'"/></svg>'+label+'</div><div class="value" id="'+id+'">–</div></article>').join('');
+for(let i=0;i<93;i++){
+ const x=520+i*5.4, scale=.23+((i*73)%29)/32+(x-520)/1300;
+ const tree=document.createElementNS('http://www.w3.org/2000/svg','use');
+ tree.setAttribute('href','#pine');
+ tree.setAttribute('transform','translate('+x+' '+(345-.00037*(x-500)**2-32*scale)+') scale('+scale+')');
+ byId('trees').append(tree);
+}
+const fmt=(n,d=1)=>n.toFixed(d).replace('.',tr(',','.'));
+const live=item=>item && item.alt===false && Number.isFinite(item.age) && item.age>=0 && Number.isFinite(item.v);
+function reading(id,item,percent=false){
+ const el=byId(id);
+ el.textContent=live(item)?fmt(item.v,percent?0:1):'–';
+ if(live(item)){
+  const unit=document.createElement('small');
+  unit.textContent=percent?'%':'°C';el.append(unit);
+ }
+}
+function render(data){
+ const h=data?.home||{};
+ const room=live(h.raum_ist)||!live(h.aussen);
+ byId('label').textContent=room?tr('Raumtemperatur','Room temperature'):tr('Außentemperatur','Outdoor temperature');
+ reading('main',room?h.raum_ist:h.aussen);
+ for(const [id] of fields)reading(id,h[id],id==='kwl_mod');
+ const first=document.querySelector('.label');
+ first.lastChild.textContent=room?fields[0][1]:tr('Luftfeuchte','Humidity');
+ first.querySelector('path').setAttribute('d',room?fields[0][3]:fields[1][3]);
+ if(!room)reading('aussen',h.feuchte,true);
+ byId('mode').textContent=[h.mode_text,live(h.raum_soll)?tr('Raumziel ','Room target ')+fmt(h.raum_soll.v)+' °C':''].filter(Boolean).join('   ·   ');
+ byId('detail').textContent=room&&live(h.feuchte)?tr('Luftfeuchte ','Humidity ')+fmt(h.feuchte.v,0)+' %':'';
+ const items=[h.raum_ist,...fields.map(([id])=>h[id])];
+ if(live(h.feuchte))items.push(h.feuchte);
+ if(live(h.raum_soll))items.push(h.raum_soll);
+ const fresh=items.filter(live);
+ const status=byId('status');
+ status.className=fresh.length===items.length?'':'warn';
+ status.textContent=!data?tr('Keine Verbindung','Disconnected'):!fresh.length?tr('Keine aktuellen Werte','No recent data'):
+   (fresh.length<items.length?tr('Werte fehlen','Partial data'):tr('Ältester Wert','Oldest reading'))+' · '+Math.max(...fresh.map(i=>i.age))+' s';
+}
+const clock=()=>byId('clock').textContent=new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+clock();setInterval(clock,10000);
+const full=byId('full');
+document.querySelector('header a').ariaLabel=tr('HoxPi Start','HoxPi home');
+full.ariaLabel=tr('Vollbild','Full screen');
+full.hidden=!document.fullscreenEnabled;
+full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{full.style.display='none'}};
+async function poll(){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),8000);
+ try{
+  const response=await fetch('/api/display',{cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  if(!data.ok||!data.home)throw Error();
+  render(data);
+ }catch{render(null)}
+ finally{clearTimeout(timeout);setTimeout(poll,15000)}
+}
+poll();
+</script></body></html>"""
+
+
 def page(title, active, body, refresh=False, path="/"):
     if "@@" in body:
         body = (body.replace("@@BRIDGE_STATUS@@", L("läuft &amp; liest live", "running &amp; reading live") if bridge_live()
@@ -1083,6 +1216,7 @@ def page(title, active, body, refresh=False, path="/"):
     lg = curlang()
     nav = "".join(f'<a class="{ "act" if active==k else "" }" href="{u}">{t}</a>'
                   for k,u,t in [("home","/",L("Start","Home")),("werte","/werte","Live"),("display","/display","Display"),
+                                ("room","/wohnraum?lang="+lg,L("Wohnraum","Room")),
                                 ("alle","/alle",L("Alle Werte","All values")),
                                 ("register","/register",L("Register","Registers")),
                                 ("integration","/integration","Integration"),
@@ -1314,6 +1448,13 @@ class H(http.server.BaseHTTPRequestHandler):
                     self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
             self.send_response(404); self.send_header("Content-Type","text/plain; charset=utf-8"); self.end_headers()
             self.wfile.write("hoxpi_assistent.html nicht gefunden (gehört nach /opt/hoxpi/)".encode()); return
+        if p == "/wohnraum":
+            data = ROOM_PAGE.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type","text/html; charset=utf-8")
+            self.send_header("Cache-Control","no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers(); self.wfile.write(data); return
         if p == "/api/display":
             data = json.dumps(display_api(q), ensure_ascii=False).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type","application/json; charset=utf-8")
