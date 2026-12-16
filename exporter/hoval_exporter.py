@@ -218,7 +218,8 @@ def metrics():
         w = rd(reg)
         if not w: continue
         v = w[0]
-        if v in (0x8000, 0xFFFF): continue
+        # AF1 and HomeVent intake use signed tenths. 0xffff means -0.1 °C here.
+        if v == 0x8000 or (v == 0xFFFF and not (sg and reg in (1477, 23632))): continue
         if name == "hoval_ruecklauf_c" and v == 0:  # 1535 nach Netz-Ein stumm (0 = kein Wert) -> WP-Ruecklauf 60-7-258 (S32)
             w2 = rd(31894, 2)
             if not w2 or len(w2) < 2: continue
@@ -419,5 +420,6 @@ class H(http.server.BaseHTTPRequestHandler):
 class Srv(socketserver.ThreadingTCPServer):
     allow_reuse_address = True; daemon_threads = True
 
-with Srv(("", 9101), H) as s:
-    s.serve_forever()
+if __name__ == "__main__":
+    with Srv(("", 9101), H) as s:
+        s.serve_forever()

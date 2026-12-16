@@ -812,7 +812,11 @@ def read_all(regs):
     if vals: _allcache["t"] = now; _allcache["v"] = vals
     return vals
 
-def fmt(raw, unit, dec, signed):
+def _missing_word(raw, reg, signed):
+    # AF1 and HomeVent intake use signed tenths. 0xffff means -0.1 °C here.
+    return raw == 0x8000 or (raw == 0xFFFF and not (signed and reg in (1477, 23632)))
+
+def fmt(raw, unit, dec, signed, reg=None):
     if raw is None: return "—", "muted"
     if unit == "ST_HC":  return st_txt(ST_HC, ST_HC_EN, raw), ("bad" if raw == 12 else "ok")
     if unit == "ST_DHW": return st_txt(ST_DHW, ST_DHW_EN, raw), ("bad" if raw == 5 else "ok")
@@ -833,7 +837,7 @@ def fmt(raw, unit, dec, signed):
         # reg 18768: U8, 0 = keine Anforderung, >0 = Anforderung aktiv
         if raw == 0xFF: return "—", "muted"
         return (L("ja", "yes"), "ok") if raw else (L("nein", "no"), "muted")
-    if raw in (0xFFFF, 0x8000): return "—", "muted"
+    if _missing_word(raw, reg, signed): return "—", "muted"
     if (not signed) and dec == 0 and raw == 0xFF: return "—", "muted"
     v = raw - 65536 if (signed and raw > 32767) else raw
     if dec: v = v / (10 ** dec)
@@ -845,7 +849,7 @@ def decode_reg(r, raw):
     if raw is None: return "—", True
     t = (r.get("type") or "").upper(); dec = r.get("decimal") or 0
     if t in ("U32", "S32"): return "—", True
-    if raw in (0xFFFF, 0x8000): return "—", True
+    if _missing_word(raw, r.get("reg"), t == "S16"): return "—", True
     if t in ("U8", "S8"): raw &= 0xFF
     if t == "U8" and dec == 0 and raw == 0xFF: return "—", True
     v = raw
@@ -2207,7 +2211,7 @@ function apost(url, body, msgid){
                         txt = enum_txt(reg, raw) if raw is not None else "—"
                         cls = "val" if raw is not None else "muted"
                     else:
-                        txt, cls = fmt(raw, unit, dec, signed)
+                        txt, cls = fmt(raw, unit, dec, signed, reg)
                         if reg in KK_REGS and _kk_st:
                             txt, cls = "—", "muted"
                         if reg == 1539 and _kw is not None:
@@ -2263,7 +2267,7 @@ function apost(url, body, msgid){
             for _,items in subs:
                 for reg,name,unit,dec,signed in items:
                     if reg is None: continue
-                    txt,_c = fmt(vals.get(reg) if ok else None, unit, dec, signed)
+                    txt,_c = fmt(vals.get(reg) if ok else None, unit, dec, signed, reg)
                     typ = m.get(reg,{}).get("type","?")
                     d = html.escape(desc(reg, name, unit, m.get(reg,{}).get("writable")))
                     rows += (f"<tr><td><code>{reg}</code></td><td title=\"{d}\" style=\"cursor:help\">{html.escape(name)}</td>"
