@@ -131,7 +131,7 @@ Special thanks to:
 
 ## Development
 
-How HoxPi is built (components, data flow, the single write gate, where to change what): [ARCHITECTURE.md](ARCHITECTURE.md). How to contribute and which checks CI runs: [CONTRIBUTING.md](CONTRIBUTING.md).
+How HoxPi is built (components, data flow, write safeguards, where to change what): [ARCHITECTURE.md](ARCHITECTURE.md). How to contribute and which checks CI runs: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Support
 
@@ -256,7 +256,7 @@ Besonderer Dank an:
 
 ## Mitentwickeln
 
-Aufbau von HoxPi (Bauteile, Datenfluss, das einzige Schreibtor, wo man was ändert): [ARCHITECTURE.md](ARCHITECTURE.md). Mitarbeit und die Prüfungen der CI: [CONTRIBUTING.md](CONTRIBUTING.md).
+Aufbau von HoxPi (Bauteile, Datenfluss, Schutzregeln für Schreibzugriffe, wo man was ändert): [ARCHITECTURE.md](ARCHITECTURE.md). Mitarbeit und die Prüfungen der CI: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Unterstützen
 

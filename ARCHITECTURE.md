@@ -13,7 +13,7 @@ It describes the code as it is today (release see `VERSION`). Planned restructur
                          ┌─────────────────────────┴──────────────────────────┐
                          │                                                    │
                 hoval-bridge (bridge/)                           hoxpi-panel (panel/)  optional,
-        CAN ⇄ Modbus TCP :502, the single write gate             DRY by default: second operating
+        CAN ⇄ Modbus TCP :502, Modbus write gate                 DRY by default: second operating
                          │                                       panel on the bus for /display
      Modbus TCP 127.0.0.1:502 (FC3 read, FC6 write)
    ┌──────────┬──────────┬───────────┬─────────────┬───────────────┬──────────────┐
@@ -23,7 +23,7 @@ exporter    mqtt        mcp        dashboard      watch/           external Modb
 ```
 
 **Rule of thumb:** only two programs talk to the CAN bus – the **bridge** and the optional **panel daemon**.
-Everything else talks to the bridge over Modbus TCP and therefore goes through the bridge's write checks.
+Modbus clients use the bridge and its write checks. The panel daemon uses CAN directly and applies its own write safeguards.
 
 ## 2. Components
 
@@ -50,12 +50,12 @@ Everything else talks to the bridge over Modbus TCP and therefore goes through t
 
 ## 3. Who may write to the heating system
 
-Writing is the part that can do harm, so it has one gate:
+HoxPi currently has two write paths: Modbus through the bridge, and direct CAN through the optional panel daemon.
 
 1. **Bridge (`bridge/hoval_bridge.py`, `on_write`)** – every Modbus write passes the **whitelist** (`/etc/hoxpi/whitelist.json`; if the file is broken (invalid JSON), all writes are blocked; if it does not exist, the built-in default list `WRITE_WHITELIST` applies), the value range, a rate limit and the cold-cache check (no writes right after start before the bus has answered).
 2. **Modbus client filter** – addresses given with `--allow-ip` or in `/etc/hoxpi/modbus_allow_ip` limit who may connect to port 502.
 3. **Callers** (mqtt, mcp, watch, keepalive, sollzustand) write only through the bridge. MCP writing is additionally off by default and limited to `write_clients`.
-4. **Panel daemon** – the only other CAN sender; dry by default, see its safety rules in the file header.
+4. **Panel daemon** – sends nothing in its default dry mode. When enabled for live operation, it writes directly to CAN, not through Modbus. Its own safeguards include a fixed allowlist of three HK1 room setpoints, a code check, a night lock, read-back verification and an audit log. See the header of `panel/hoxpi_panel.py`.
 
 The automatic writers – keepalive, setpoint guard, MCP writing and the panel daemon – are **off on a fresh installation** and have to be switched on deliberately (dashboard: Security → Features, or their config file).
 
@@ -78,7 +78,7 @@ All paths come from `common/hoxpi_paths.py` – never hard-code a path.
 |---|---|
 | support a new value / register | `tools/gen_registers.py` (built from the official datapoint list), then the consumer (`exporter/`, `mqtt/`, `dashboard/`) |
 | change how values are decoded | `bridge/hoval_bridge.py`: `decode_value`, `to_registers` |
-| change write protection | `bridge/hoval_bridge.py`: `current_whitelist`, `RegMap.writable`, `Bridge.on_write`; tests in `tests/test_bridge.py`, `tests/test_mcp_guard.py` |
+| change write protection | For Modbus: `bridge/hoval_bridge.py` (`current_whitelist`, `RegMap.writable`, `Bridge.on_write`); tests in `tests/test_bridge.py`, `tests/test_mcp_guard.py`. For the direct-CAN panel: `panel/hoxpi_panel.py`. |
 | add a dashboard page | `dashboard/hoval_status.py` (routing), own module like `verlauf_module.py` |
 | add a file or setting | `common/hoxpi_paths.py`, `install.sh`, `update-manifest.json` |
 
@@ -86,19 +86,22 @@ All paths come from `common/hoxpi_paths.py` – never hard-code a path.
 
 One pull request per step, no behaviour change, CI green before merge:
 
-1. `WriteGuard` (whitelist) and `ClientIpFilter` as separate, tested classes.
+1. Extract `WriteGuard` and `ClientIpFilter` into separate, tested classes. The shared guard is intended to let the bridge and panel reuse write validation while retaining their separate CAN connections and existing safeguards.
 2. Value ↔ register conversion as its own module.
 3. Domain logic (frozen detection, warm cache, polling) as its own layer.
 4. `hoxpi_can`: CAN protocol and response matching without sockets/globals (last – highest risk).
 5. `hoval_bridge.py` = command line + wiring only; read-only debug CLI.
 6. Then the other large files (`dashboard/hoval_status.py`), duplicates and the `display/` leftovers.
 
+### Possible future direction
+
+The bridge, panel and setpoint guard could eventually run on separate devices behind a common interface. This is not part of the current roadmap.
+
 ---
 
 ## Kurzfassung (Deutsch)
 
-HoxPi besteht aus der **Bridge** (CAN ⇄ Modbus TCP, einziges Schreibtor mit Whitelist, Wertebereich, Rate-Limit und Kalt-Cache-Sperre)
-und Programmen, die nur über die Bridge lesen und schreiben: **Exporter** (Prometheus), **MQTT** (Home Assistant), **MCP** (KI),
-**Dashboard** (Weboberfläche), **Wächter/Keepalive/Sollzustand** (Cron). Direkt am CAN-Bus sind nur die Bridge und das optionale,
-standardmäßig stumme **Bedienteil** (`panel/`). Die automatischen Schreiber (Keepalive, Sollzustand, MCP-Schreiben, Bedienteil) sind nach einer Neuinstallation aus. Pfade stehen nur in
+Die **Bridge** verbindet den CAN-Bus mit Modbus TCP. Sie prüft alle Modbus-Schreibzugriffe anhand von Whitelist, Wertebereich, Rate-Limit und Kalt-Cache-Sperre.
+Das optionale **Bedienteil** (`panel/`) ist standardmäßig stumm. Im Live-Betrieb schreibt es direkt auf den CAN-Bus und hat eigene Schutzregeln.
+Die automatischen Schreibfunktionen (Keepalive, Sollzustand, MCP-Schreiben, Bedienteil) sind nach einer Neuinstallation deaktiviert. Pfade stehen nur in
 `common/hoxpi_paths.py`. Der Ordner `display/` wird nicht installiert (Altbestand). Der geplante Umbau steht in Abschnitt 6.

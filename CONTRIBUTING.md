@@ -1,14 +1,14 @@
 # Contributing to HoxPi
 
 Thanks for helping. HoxPi talks to a real heating system, so the rules below are mostly about not breaking anyone's heating.
-Start with [ARCHITECTURE.md](ARCHITECTURE.md) – it shows the components, the data flow and the single write gate.
+Start with [ARCHITECTURE.md](ARCHITECTURE.md) – it shows the components, the data flow and write safeguards.
 
 ## Before you change code
 
 - **Security problems:** do not open a public issue – use *Security → Report a vulnerability* (see [SECURITY.md](SECURITY.md)).
 - **Bigger changes:** open an issue first and describe the idea; small fixes can go straight to a pull request.
-- **Writing to the heating system** only ever goes through the bridge (`bridge/hoval_bridge.py`, whitelist + value range + rate limit + cold cache).
-  Do not add a second write path, and keep every new writing feature **off by default**.
+- **Modbus writes** must go through the bridge (`bridge/hoval_bridge.py`, whitelist + value range + rate limit + cold cache).
+  The existing optional panel writes directly to CAN and has its own safeguards. Do not add another write path, and keep every new writing feature **off by default**.
 - **Paths** come from `common/hoxpi_paths.py` only. No hard-coded `/home/...`, `/opt/...` or `/etc/...` in other files.
 - **New files that get installed** must be added to `install.sh` and `update-manifest.json`.
 
@@ -23,7 +23,7 @@ python -m pytest -q tests
 ```
 
 CI runs these (`.github/workflows/tests.yml`) and a real installation on Debian – fresh install and upgrade (`.github/workflows/install.yml`).
-A pull request is merged only when both are green. If the install test fails, that is a bug in the product, not in the test.
+For code changes, both workflows must be green before merging. Changes limited to these Markdown files do not trigger either workflow. If the install test fails, that is a bug in the product, not in the test.
 
 ## Pull requests
 
